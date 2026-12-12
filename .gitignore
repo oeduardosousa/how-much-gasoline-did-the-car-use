@@ -1,2 +1,28 @@
-﻿.env*
+.env*
 !.env.example
+
+# dependencies
+/node_modules
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+/build
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# raw source PDFs (downloaded by scripts/data/fetch-pbe.ts; not redistributed)
+/data/raw/
