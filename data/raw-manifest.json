@@ -1,0 +1,116 @@
+{
+  "pbev-2026": {
+    "bytes": 4262130,
+    "sha256": "b09b91b0a3a67e13b89ff4f396ee9a6dca0b835f033ed39ac0ec9fff72da61ff",
+    "retrievedAt": "2026-12-12T17:01:59.117Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf/@@download/file"
+  },
+  "pbev-2025": {
+    "bytes": 819370,
+    "sha256": "9528deace7d2cdf9db07d640eb086ef8191d35ef17f4ed467df08f7a57b1f39b",
+    "retrievedAt": "2026-12-12T17:01:59.346Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2025-mar-11.pdf/@@download/file"
+  },
+  "pbev-2024": {
+    "bytes": 940859,
+    "sha256": "729f52c7959e72c74ca458c0023e812b48db5dcbddd8cc7ab19a3f0092bf3ffc",
+    "retrievedAt": "2026-12-12T17:01:59.603Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/pbe-veicular-2024-1.pdf/@@download/file"
+  },
+  "pbev-2023": {
+    "bytes": 1129221,
+    "sha256": "04516e05656096455169655119e9a662a7de1f40bce4ed3d6cefa65fd96b0bc4",
+    "retrievedAt": "2026-12-12T17:01:59.888Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/pbe-veicular-2023.pdf/@@download/file"
+  },
+  "pbev-2022": {
+    "bytes": 517938,
+    "sha256": "64cadc11a252641f2568c0f0e5d5749189505d7a1f10a30a375e9f38f83b87fd",
+    "retrievedAt": "2026-12-12T17:02:00.021Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/pbe-veicular-2022.pdf/@@download/file"
+  },
+  "pbev-2021": {
+    "bytes": 429588,
+    "sha256": "3c2350a98cb5182f6d4c165be310f4edf4eb9b3162a92bf089be2a8005e2b6b7",
+    "retrievedAt": "2026-12-12T17:02:00.179Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2021/@@download/file"
+  },
+  "pbev-2020": {
+    "bytes": 1694592,
+    "sha256": "b68ec4d79993badc6e89f9b19e99f19695b365e840b33321326beed7f7ed03a7",
+    "retrievedAt": "2026-12-12T17:02:00.636Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2020/@@download/file"
+  },
+  "pbev-2019": {
+    "bytes": 3058197,
+    "sha256": "d2168ac4bdd266a483468390d501565186e36949eff0c37f61fbc419be5d8804",
+    "retrievedAt": "2026-12-12T17:02:01.362Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2019/@@download/file"
+  },
+  "pbev-2018": {
+    "bytes": 3364644,
+    "sha256": "73b4213fc9821eaf50eeb2142f0eff539a43fae9856e63ccfe2ee72d4fb5d5d4",
+    "retrievedAt": "2026-12-12T17:02:02.149Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2018/@@download/file"
+  },
+  "pbev-2017": {
+    "bytes": 3121446,
+    "sha256": "951c6b7fd4d6bb11c660816ae391f7129ed47e5aba558236d20398ece8b09f74",
+    "retrievedAt": "2026-12-12T17:02:02.878Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2017/@@download/file"
+  },
+  "pbev-2016": {
+    "bytes": 1585709,
+    "sha256": "7d81d15d864e080f3fcf1e1da3a276581df3c3208492c243cf1dc391cc50e50d",
+    "retrievedAt": "2026-12-12T17:02:03.275Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2016/@@download/file"
+  },
+  "pbev-2015": {
+    "bytes": 1189389,
+    "sha256": "f25a59e0da99ed17be7bfb2993795fd10a7e6575cb7ed93a335d5c804146fbaf",
+    "retrievedAt": "2026-12-12T17:02:03.610Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2015/@@download/file"
+  },
+  "pbev-2014": {
+    "bytes": 1045416,
+    "sha256": "0d0e054899c53035133533da3e91a08aebd42cbfaa73c535cb115a03cf8dfb72",
+    "retrievedAt": "2026-12-12T17:02:03.907Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2014/@@download/file"
+  },
+  "pbev-2013": {
+    "bytes": 805329,
+    "sha256": "40e6bae5e3ef1b26b67e9c5d8c26afad526104602739769a78aa1bec15411620",
+    "retrievedAt": "2026-12-12T17:02:04.124Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2013/@@download/file"
+  },
+  "pbev-2012": {
+    "bytes": 425899,
+    "sha256": "bfc0d6bec14afcf3ad56430966202edafe302c8d084edc7d0e37ccb42bf42772",
+    "retrievedAt": "2026-12-12T17:02:04.259Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2012/@@download/file"
+  },
+  "pbev-2011": {
+    "bytes": 563381,
+    "sha256": "7aca0345b97ec833515b822cc6a5f9be71fdd0124c739a42c9f55d4d963739d8",
+    "retrievedAt": "2026-12-12T17:02:04.432Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2011/@@download/file"
+  },
+  "pbev-2010": {
+    "bytes": 489228,
+    "sha256": "ab5f25c803c3ba89d8860b11b4d9589d2c3177f14e22a398ad66c559a2b1a80b",
+    "retrievedAt": "2026-12-12T17:02:04.560Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2010/@@download/file"
+  },
+  "pbev-2009": {
+    "bytes": 478968,
+    "sha256": "2f946fca8373ad8cd1dff761f9953ae2a9605d466877e0bc291a06fda4e15a81",
+    "retrievedAt": "2026-12-12T17:02:04.691Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/veiculos-leves-2009/@@download/file"
+  },
+  "pbev-metodologia": {
+    "bytes": 19795,
+    "sha256": "cf9a7e054cb8cc5f7595171a069840f151eaef5f620b6bf1ac697c5c1e2ef35b",
+    "retrievedAt": "2026-12-12T17:02:04.737Z",
+    "url": "https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/metodologia-para-divulgacao-de-dados-de-consumo-veicular/@@download/file"
+  }
+}

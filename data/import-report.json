@@ -1,0 +1,1254 @@
+{
+  "generatedAt": "2026-12-12",
+  "perYear": {
+    "2009": {
+      "parsed": 30,
+      "kept": 30,
+      "merged": 0,
+      "rejected": 0,
+      "flagged": 0,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2010": {
+      "parsed": 67,
+      "kept": 66,
+      "merged": 0,
+      "rejected": 1,
+      "flagged": 0,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2011": {
+      "parsed": 83,
+      "kept": 83,
+      "merged": 0,
+      "rejected": 0,
+      "flagged": 0,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2012": {
+      "parsed": 205,
+      "kept": 204,
+      "merged": 1,
+      "rejected": 0,
+      "flagged": 0,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2013": {
+      "parsed": 448,
+      "kept": 447,
+      "merged": 1,
+      "rejected": 0,
+      "flagged": 3,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2014": {
+      "parsed": 599,
+      "kept": 595,
+      "merged": 4,
+      "rejected": 0,
+      "flagged": 2,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2015": {
+      "parsed": 692,
+      "kept": 692,
+      "merged": 0,
+      "rejected": 0,
+      "flagged": 5,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 0,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2016": {
+      "parsed": 1102,
+      "kept": 1018,
+      "merged": 3,
+      "rejected": 0,
+      "flagged": 6,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 81,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2017": {
+      "parsed": 735,
+      "kept": 613,
+      "merged": 39,
+      "rejected": 0,
+      "flagged": 4,
+      "electric": 0,
+      "plug-in-hybrid": 0,
+      "diesel": 75,
+      "unknown-fuel": 8,
+      "conflicting-row": 0
+    },
+    "2018": {
+      "parsed": 790,
+      "kept": 694,
+      "merged": 9,
+      "rejected": 0,
+      "flagged": 8,
+      "electric": 3,
+      "plug-in-hybrid": 0,
+      "diesel": 78,
+      "unknown-fuel": 6,
+      "conflicting-row": 0
+    },
+    "2019": {
+      "parsed": 684,
+      "kept": 595,
+      "merged": 1,
+      "rejected": 0,
+      "flagged": 8,
+      "electric": 3,
+      "plug-in-hybrid": 0,
+      "diesel": 85,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2020": {
+      "parsed": 1034,
+      "kept": 845,
+      "merged": 9,
+      "rejected": 1,
+      "flagged": 24,
+      "electric": 14,
+      "plug-in-hybrid": 0,
+      "diesel": 165,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2021": {
+      "parsed": 1117,
+      "kept": 837,
+      "merged": 17,
+      "rejected": 0,
+      "flagged": 0,
+      "electric": 32,
+      "plug-in-hybrid": 45,
+      "diesel": 186,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2022": {
+      "parsed": 785,
+      "kept": 492,
+      "merged": 17,
+      "rejected": 0,
+      "flagged": 0,
+      "electric": 60,
+      "plug-in-hybrid": 47,
+      "diesel": 169,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2023": {
+      "parsed": 961,
+      "kept": 596,
+      "merged": 8,
+      "rejected": 0,
+      "flagged": 0,
+      "electric": 106,
+      "plug-in-hybrid": 76,
+      "diesel": 175,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2024": {
+      "parsed": 1046,
+      "kept": 572,
+      "merged": 8,
+      "rejected": 1,
+      "flagged": 0,
+      "electric": 146,
+      "plug-in-hybrid": 121,
+      "diesel": 198,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    },
+    "2025": {
+      "parsed": 893,
+      "kept": 477,
+      "merged": 10,
+      "rejected": 4,
+      "flagged": 0,
+      "electric": 174,
+      "plug-in-hybrid": 90,
+      "diesel": 137,
+      "unknown-fuel": 0,
+      "conflicting-row": 1
+    },
+    "2026": {
+      "parsed": 1106,
+      "kept": 613,
+      "merged": 12,
+      "rejected": 3,
+      "flagged": 0,
+      "electric": 208,
+      "plug-in-hybrid": 123,
+      "diesel": 147,
+      "unknown-fuel": 0,
+      "conflicting-row": 0
+    }
+  },
+  "warnings": [
+    "2012 p18: header but no km/L values",
+    "2011 p12: header but no km/L values",
+    "2010 p11: header but no km/L values",
+    "2009 p8: no data rows",
+    "2009 p9: header but no km/L values",
+    "2009 p10: header but no km/L values",
+    "2009 p11: header but no km/L values"
+  ],
+  "rejected": [
+    {
+      "year": 2026,
+      "page": 2,
+      "row": "VW | POLO | TRACK 1.0 MPI | 1.0-12V | M - 5 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "page": 2,
+      "row": "VW | POLO | TRACK ROBUST 1.0 MPI | 1.0-12V | M - 5 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "page": 9,
+      "row": "VW | SAVEIRO | SAVEIRO CABINE SIMPLES ROBUST MF | 1.6-16V | M - 5 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "page": 2,
+      "row": "CHEVROLET | ONIX (MY26) | LTZ | 1.0T - 12V | A-6 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "page": 2,
+      "row": "CHEVROLET | ONIX (MY26) | PREMIER | 1.0T - 12V | A-6 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "page": 2,
+      "row": "CHEVROLET | ONIX (MY26) | RS | 1.0T - 12V | A-6 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "page": 6,
+      "row": "Mercedes-Benz | EQS 450 4M |  |  | DCT-7 | G | E null/null G 12.0/14.0",
+      "issues": [
+        "propulsion cell \"ELÉTRICO Híbrido\""
+      ]
+    },
+    {
+      "year": 2025,
+      "page": 11,
+      "row": "FIAT | TORO | ENDUR T270 AT (MY26) | 1.3T-16V | A-6 | F | E null/null G null/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        },
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "ethanol km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "page": 7,
+      "row": "BMW | X1 | sDrive 20i X Line | 2.0 - 16V | A-7 | G | E null/null G 2.3/null",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "schema",
+          "detail": "gasoline km/L missing"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 5,
+      "row": "BMW | i3 | 120 REX | 647 8V | A 1 | G | E null/null G 42,6/41,9",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "km-per-litre-impossible",
+          "detail": "gasoline city 42.6"
+        },
+        {
+          "level": "reject",
+          "rule": "km-per-litre-impossible",
+          "detail": "gasoline highway 41.9"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 19,
+      "row": "Maserati | Quattroporte |  | 4.0-32V | A-8 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 51,
+      "row": "Maserati | Granturismo |  | 4.7-32V | A-6 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 51,
+      "row": "Maserati | Grancabrio |  | 4.7-32V | A-6 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 51,
+      "row": "Lamborghini | Huracan | 2W | 5.0-40V | DCT - 7 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 51,
+      "row": "Lamborghini | Huracan | 2S | 5.0-40V | DCT - 7 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 51,
+      "row": "Lamborghini | Huracan | PF | 5.0-40V | DCT - 7 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 19,
+      "row": "Maserati | Quattroporte |  | 4.0-32V | A-8 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 45,
+      "row": "Maserati | Levante | - | 3.0-24V | A-8 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 45,
+      "row": "Maserati | Levante | S | 3.0-24V | A-8 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 46,
+      "row": "Maserati | Granturismo |  | 4.7-32V | A-6 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 46,
+      "row": "Maserati | Grancabrio |  | 4.7-32V | A-6 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 46,
+      "row": "Lamborghini | Huracan | 2W | 5.0-40V | DCT - 7 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 46,
+      "row": "Lamborghini | Huracan | 2S | 5.0-40V | DCT - 7 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 46,
+      "row": "Lamborghini | Huracan | PF | 5.0-40V | DCT - 7 |  | E null/null G null/null",
+      "issues": [
+        "fuel code \"\""
+      ]
+    },
+    {
+      "year": 2010,
+      "page": 2,
+      "row": "FIAT | Siena | Tetrafuel | 1.4 - 8V | M-5 | F 3 GNV (km/m ) | E 6,4/7,5 G 9,5/10,7",
+      "issues": [
+        {
+          "level": "reject",
+          "rule": "parse",
+          "detail": "several values in ethanolCity: 6,4 10,7"
+        },
+        {
+          "level": "reject",
+          "rule": "parse",
+          "detail": "several values in ethanolHighway: 7,5 13,2"
+        }
+      ]
+    }
+  ],
+  "flagged": [
+    {
+      "year": 2020,
+      "page": 6,
+      "row": "TOYOTA | Prius | NGA | 1.8 16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 6,
+      "row": "TOYOTA | Prius | NGA Top | 1.8 16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 6,
+      "row": "LEXUS | CT200H | CT200H | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 6,
+      "row": "LEXUS | CT200H | F SPORT | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 9,
+      "row": "TOYOTA | Corolla | Altis Premium H | 1.8 16V | CVT | F | E 10,9/9,9 G 16,3/14,5",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.3 > highway 14.5"
+        },
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "ethanol city 10.9 > highway 9.9"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 9,
+      "row": "TOYOTA | Corolla | Altis HV | 1.8 16V | CVT | F | E 10,9/9,9 G 16,3/14,5",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.3 > highway 14.5"
+        },
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "ethanol city 10.9 > highway 9.9"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 11,
+      "row": "VOLVO | S90 | T8 Inscription | 2.0 16V Turbo | A 8 | G | E null/null G 21,3/25,6",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.6"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 11,
+      "row": "VOLVO | S90 | T8 R Design | 2.0 16V Turbo | A 8 | G | E null/null G 21,3/25,6",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.6"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 13,
+      "row": "TOYOTA | RAV4H | SX AWD | 2.5 16V | CVT | G | E null/null G 14,3/12,8",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 14.3 > highway 12.8"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 13,
+      "row": "TOYOTA | RAV4H | S AWD | 2.5 16V | CVT | G | E null/null G 14,3/12,8",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 14.3 > highway 12.8"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 13,
+      "row": "LEXUS | NX300H | Luxury | 2.5 16V | CVT | G | E null/null G 12,6/11,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 12.6 > highway 11.1"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 13,
+      "row": "LEXUS | NX300H | F Sport | 2.5 16V | CVT | G | E null/null G 12,6/11,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 12.6 > highway 11.1"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 13,
+      "row": "LEXUS | NX300H | Dynamic | 2.5 16V | CVT | G | E null/null G 12,6/11,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 12.6 > highway 11.1"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 14,
+      "row": "BMW | 530e | IPerformance | 2.0 16V | A 8 | G | E null/null G 22,0/26,4",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 26.4"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 21,
+      "row": "VOLVO | XC40 | T5H RDesign | 1.5 12V | DCT 7 | G | E null/null G 24,5/22,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 24.5 > highway 22.3"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 21,
+      "row": "VOLVO | XC40 | T5H Momentum | 1.5 12V | DCT 7 | G | E null/null G 24,5/22,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 24.5 > highway 22.3"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 21,
+      "row": "VOLVO | XC40 | T5H Inscription | 1.5 12V | DCT 7 | G | E null/null G 24,5/22,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 24.5 > highway 22.3"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 24,
+      "row": "LEXUS | UX250H | Luxury | 2.0 16V | CVT | G | E null/null G 16,7/14,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.7 > highway 14.7"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 24,
+      "row": "LEXUS | UX250H | F Sport | 2.0 16V | CVT | G | E null/null G 16,7/14,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.7 > highway 14.7"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 24,
+      "row": "LEXUS | UX250H | Dynamic | 2.0 16V | CVT | G | E null/null G 16,7/14,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.7 > highway 14.7"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 30,
+      "row": "LEXUS | RX450H | L Luxury | 3.5 24V | CVT | G | E null/null G 11,6/10,4",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 11.6 > highway 10.4"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 30,
+      "row": "LEXUS | RX450H | F Sport | 3.5 24V | CVT | G | E null/null G 11,6/10,4",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 11.6 > highway 10.4"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 46,
+      "row": "MINI | Cabrio | JCW | 2.0 16V | A 8 | G | E null/null G 10,9/10,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 10.9 > highway 10.1"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "page": 47,
+      "row": "BMW | i8 | Roadster | 1.5 12V | A 6 | G | E null/null G 24,2/27,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 27.2"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 5,
+      "row": "TOYOTA | PRIUS | NGA / NGA Top | 1.8-16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 5,
+      "row": "LEXUS | CT200H | CT200H / F SPORT | 1.8-16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 7,
+      "row": "BMW | i3 | REX 94Ah | 0.6 - 8v | A-1 | G | E null/null G 24,9/21,5",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 24.9 > highway 21.5"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 14,
+      "row": "LEXUS | NX300H | LUXURY / F-SPORT / DYNAMIC | 2.5 - 16V | CVT | G | E null/null G 12,6/11,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 12.6 > highway 11.1"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 14,
+      "row": "LEXUS | ES300H | - | 2.5 - 16V | CVT | G | E null/null G 16,3/15,5",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.3 > highway 15.5"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 15,
+      "row": "VOLVO | S90 | T8 Inscription T8 R-Design | 2.0-16V | A-8 | G | E null/null G 21,3/25,6",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.6"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 45,
+      "row": "PORSCHE | Panamera | 4EHYB / 4EHST | 2.9-24V | DCT-8 | G | E null/null G 17,8/25,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.7"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "page": 45,
+      "row": "PORSCHE | Panamera | 4EHEX | 2.9-24V | DCT-8 | G | E null/null G 17,8/25,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.7"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 6,
+      "row": "TOYOTA | PRIUS | NGA / NGA Top | 1.8-16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 6,
+      "row": "LEXUS | CT200H | CT200H / F SPORT | 1.8-16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 9,
+      "row": "BMW | i3 | REX 94Ah | 0.65 - 8v | A-1 | G | E null/null G 24,9/21,5",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 24.9 > highway 21.5"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 15,
+      "row": "VOLVO | S90 | T8 INSCRIPT T8 R-DESIGN | 2.0-16V | A-8 | G | E null/null G 21,3/25,6",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.6"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 16,
+      "row": "LEXUS | NX300H | LUXURY / F-SPORT / DYNAMIC | 2.5 - 16V | CVT | G | E null/null G 12,6/11,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 12.6 > highway 11.1"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 49,
+      "row": "PORSCHE | PANAMERA | 4EHYB | 2.9-24V | DCT-8 | G | E null/null G 17,8/25,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.7"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 49,
+      "row": "PORSCHE | PANAMERA | 4EHEX | 2.9-24V | DCT-8 | G | E null/null G 17,8/25,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.7"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "page": 49,
+      "row": "PORSCHE | PANAMERA | 4EHST | 2.9-24V | DCT-8 | G | E null/null G 17,8/25,7",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline highway 25.7"
+        }
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 6,
+      "row": "TOYOTA | PRIUS | NGA / NGA Top | 1.8-16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 6,
+      "row": "LEXUS | CT200H | CT200H / F SPORT | 1.8-16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 36,
+      "row": "LAND ROVER | DISCOVERY SPORT | SI4 S/ SI4 SE/ SI4 HSE/ SI4 HSE L/ SI4 SE 7L/ HSE 7L/ HSEL 7L | 2,0L - 16 V | A- 9 | G | E 7,2/9,6 G 10,3/13,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "fuel-code-mismatch",
+          "detail": "gasoline car with ethanol figures (ignored)"
+        }
+      ]
+    },
+    {
+      "year": 2017,
+      "page": 45,
+      "row": "Lamborghini | Aventador |  | 6.5-48V | DCT - 7 | G | E null/null G 3,3/6,8",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline city 3.3"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "page": 11,
+      "row": "LEXUS | CT200H | CT200H | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "page": 11,
+      "row": "LEXUS | CT200H | F Sport | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "page": 12,
+      "row": "TOYOTA | Prius | NGA | 1.8 16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "page": 12,
+      "row": "TOYOTA | Prius | NGA Top | 1.8 16V | CVT | G | E null/null G 18,9/17,0",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 18.9 > highway 17"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "page": 41,
+      "row": "MITSUBISHI | L200 Triton | HPE 4X4 | 3.5 24V | A 4 | F | E 3,2/3,9 G 4,8/5,6",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "ethanol city 3.2"
+        },
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "ethanol highway 3.9"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "page": 43,
+      "row": "LAMBORGHINI | Aventador |  | 6.5 48V | DCT 7 | G | E null/null G 3,3/6,8",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline city 3.3"
+        }
+      ]
+    },
+    {
+      "year": 2015,
+      "page": 8,
+      "row": "LEXUS | CT200h | CT200H | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2015,
+      "page": 8,
+      "row": "LEXUS | CT200h | F Sport | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2015,
+      "page": 9,
+      "row": "TOYOTA | Prius |  | 1.8 16V | CVT | G | E null/null G 15,7/14,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.3"
+        }
+      ]
+    },
+    {
+      "year": 2015,
+      "page": 15,
+      "row": "FORD | Fusion | Hydrid | 2.0 16V | CVT | G | E null/null G 16,6/15,1",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 16.6 > highway 15.1"
+        }
+      ]
+    },
+    {
+      "year": 2015,
+      "page": 31,
+      "row": "LAMBORGHINI | Aventador |  | 6.5 48V | DCT 7 | G | E null/null G 3,3/6,8",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline city 3.3"
+        }
+      ]
+    },
+    {
+      "year": 2014,
+      "page": 9,
+      "row": "LEXUS | CT200h |  | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2014,
+      "page": 9,
+      "row": "TOYOTA | Prius |  | 1.8 16V | CVT | G | E null/null G 15,7/14,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.3"
+        }
+      ]
+    },
+    {
+      "year": 2013,
+      "page": 7,
+      "row": "LEXUS | CT200h |  | 1.8 16V | CVT | G | E null/null G 15,7/14,2",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.2"
+        }
+      ]
+    },
+    {
+      "year": 2013,
+      "page": 7,
+      "row": "TOYOTA | Prius |  | 1.8 16V | CVT | G | E null/null G 15,7/14,3",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "city-above-highway",
+          "detail": "gasoline city 15.7 > highway 14.3"
+        }
+      ]
+    },
+    {
+      "year": 2013,
+      "page": 18,
+      "row": "LAMBORGHINI | Aventador |  | 6.5 48V | A 7 | G | E null/null G 3,3/6,8",
+      "issues": [
+        {
+          "level": "flag",
+          "rule": "km-per-litre-unusual",
+          "detail": "gasoline city 3.3"
+        }
+      ]
+    }
+  ]
+}

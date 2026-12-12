@@ -27,7 +27,7 @@ The project must prove four things, equally:
 
 ## Features
 
-1. **Pick a car.** Searchable by brand, model, year and version. If a car has no data, the user types their own km/L; the app never guesses silently.
+1. **Pick a car.** Searchable by brand, model, year and version. If a car has no data, the user types their own km/L; the app never guesses silently. The car picker states plainly that the catalogue only holds cars from 2009 onwards (the first year Inmetro published), so older cars need their own km/L. The year range shown comes from the car JSON's coverage metadata, not a hard-coded number, so it stays true if a year is added or dropped.
 2. **Route.** Google Maps place autocomplete for origin, destination and up to 10 ordered stops (add, remove, reorder). Total and per-leg distance, route drawn on the map. Or type the distance manually.
 3. **Describe the trip in your own words.** Gemini extracts city/highway share, traffic, air conditioning, load and driving style. Missing essentials are asked for, not guessed.
 4. **Review extracted details.** Every extracted field is editable before calculating.
@@ -42,6 +42,7 @@ Units everywhere: km, litres, km/L, R$. Number formatting follows the active loc
 ## Acceptance criteria
 
 - [ ] A visitor reaches a result from the first screen without scrolling to find the calculator.
+- [ ] The site states, in all three languages, that the catalogue covers only cars from 2009 onwards (range read from the car JSON), and points older cars to manual km/L.
 - [ ] Every number shown traces to the car JSON, the user's input, Maps distance, or a cited/approved factor. Results carry an "estimate" label and a range.
 - [ ] Calculation functions are pure and covered by unit tests; 5 sample trips recalculated by hand match the site.
 - [ ] Gemini runs only on the server, returns schema-validated JSON, never returns litres or prices, and handles vague, contradictory and malicious descriptions in all three languages (mocked tests).
