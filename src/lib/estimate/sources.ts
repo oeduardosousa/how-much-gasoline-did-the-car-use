@@ -1,8 +1,9 @@
 /**
  * Every figure the estimate uses, with where it comes from. A factor is
  * either "cited" (a published source states the number) or an
- * "assumption" (no source states it; the owner must approve it, and the
- * result lists it so the UI can label it).
+ * "assumption" (no source states it). An assumption is used only after the
+ * owner approves it, with the date in approvedOn, and every result lists it
+ * so the UI can label it.
  */
 
 export type SourceId = "inmetro-method" | "inmetro-2026-table" | "doe-consumer-guide" | "afdc-driving";
@@ -43,6 +44,8 @@ export type FactorId =
 export type Factor = {
   id: FactorId;
   status: "cited" | "derived" | "assumption";
+  /** For assumptions: the date the owner approved it (ISO). */
+  approvedOn?: string;
   /** What the figure is, in plain words. */
   statement: string;
   sources: SourceId[];
@@ -89,6 +92,7 @@ export const FACTORS: Record<FactorId, Factor> = {
     statement:
       "For the likely value with aggressive driving, the midpoint of the cited ranges: −25% city, −22.5% highway.",
     sources: [],
+    approvedOn: "2026-12-12",
   },
   "heavy-traffic": {
     id: "heavy-traffic",
@@ -96,6 +100,7 @@ export const FACTORS: Record<FactorId, Factor> = {
     statement:
       "Heavy traffic: the highway share is driven at the car's own city km/L (stop-and-go behaves like the city cycle). No source gives a separate multiplier.",
     sources: [],
+    approvedOn: "2026-12-12",
   },
   "no-credit": {
     id: "no-credit",

@@ -19,8 +19,8 @@ Inmetro's published km/L is already adjusted, using EPA-derived factors adopted 
 | Calm driving, light traffic | No bonus; the published figure already represents typical use. | Cited | Inmetro methodology |
 | Extra load | −1% fuel economy per extra 100 lb (45.36 kg). | Cited | [DOE Consumer Guide to Fuel Economy](https://www.energy.gov/sites/default/files/2021-12/ES-ConsumerGuide-Fuel-Economy-Tips-508.pdf), p. 1 |
 | Aggressive driving, range | −10% to −40% in the city and −15% to −30% on the highway, used for the low/high ends. | Cited | [AFDC (DOE)](https://afdc.energy.gov/conserve/driving-behavior); DOE guide p. 1 |
-| Aggressive driving, likely value | Midpoint of the cited ranges: −25% city, −22.5% highway. | **Assumption** | none |
-| Heavy traffic | The highway share is driven at the car's own city km/L. | **Assumption** | none |
+| Aggressive driving, likely value | Midpoint of the cited ranges: −25% city, −22.5% highway. | **Assumption**, approved 2026-12-12 | none |
+| Heavy traffic | The highway share is driven at the car's own city km/L. | **Assumption**, approved 2026-12-12 | none |
 
 ## Not used
 

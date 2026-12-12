@@ -137,9 +137,12 @@ describe("compareFuels", () => {
 });
 
 describe("sources", () => {
-  it("every cited or derived factor names a known source; assumptions name none", () => {
+  it("every cited or derived factor names a known source; assumptions name none and carry an approval date", () => {
     for (const f of Object.values(FACTORS)) {
-      if (f.status === "assumption") expect(f.sources).toEqual([]);
+      if (f.status === "assumption") {
+        expect(f.sources).toEqual([]);
+        expect(f.approvedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
       else {
         expect(f.sources.length).toBeGreaterThan(0);
         for (const s of f.sources) expect(SOURCES[s]).toBeDefined();

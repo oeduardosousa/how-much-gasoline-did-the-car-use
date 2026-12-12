@@ -4,7 +4,7 @@
  * cited, derived or an assumption. Results are estimates and say so.
  */
 import { KM_PER_LITRE_HARD, type KmPerLitrePair } from "../cars/schema";
-import type { FactorId } from "./sources";
+import { FACTORS, type FactorId } from "./sources";
 
 export type Traffic = "light" | "normal" | "heavy";
 export type DrivingStyle = "calm" | "normal" | "aggressive";
@@ -47,7 +47,7 @@ export const AGGRESSIVE = {
   city: { min: 0.1, max: 0.4 },
   highway: { min: 0.15, max: 0.3 },
 } as const;
-/** Assumption (pending approval): likely value at the midpoint of the cited ranges. */
+/** Assumption (approved 2026-12-12): likely value at the midpoint of the cited ranges. */
 export const AGGRESSIVE_LIKELY = {
   city: (AGGRESSIVE.city.min + AGGRESSIVE.city.max) / 2,
   highway: (AGGRESSIVE.highway.min + AGGRESSIVE.highway.max) / 2,
@@ -156,7 +156,7 @@ export function estimateTrip(input: TripInput): TripEstimate {
     },
     cityShare,
     factors: list,
-    assumptions: list.filter((f) => f === "aggressive-likely" || f === "heavy-traffic"),
+    assumptions: list.filter((f) => FACTORS[f].status === "assumption"),
   };
 }
 
