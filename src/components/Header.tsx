@@ -1,18 +1,13 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { History } from "lucide-react";
-import { Link, usePathname } from "@/i18n/navigation";
-import { routing, type Locale } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import { useHistory } from "./HistoryProvider";
-
-const SHORT: Record<Locale, string> = { "pt-BR": "PT", es: "ES", en: "EN" };
-const NAMES: Record<Locale, string> = { "pt-BR": "Português (Brasil)", es: "Español", en: "English" };
+import { LanguageMenu } from "./LanguageMenu";
 
 export function Header() {
   const t = useTranslations("header");
-  const locale = useLocale() as Locale;
-  const pathname = usePathname();
   const { entries, ready } = useHistory();
 
   return (
@@ -24,30 +19,13 @@ export function Header() {
         {t("skip")}
       </a>
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6">
-        <Link href="/" className="t-title uppercase no-underline" style={{ fontVariationSettings: '"wdth" 70', fontWeight: 800 }}>
+        {/* Same face as the step headings below, not a separate condensed logotype. */}
+        <Link href="/" className="t-title uppercase no-underline">
           {t("wordmark")}
         </Link>
         <div className="flex items-center gap-4">
           <nav aria-label={t("language")}>
-            <ul className="flex items-center gap-2">
-              {routing.locales.map((l) => (
-                <li key={l}>
-                  <Link
-                    href={pathname}
-                    locale={l}
-                    lang={l}
-                    hrefLang={l}
-                    aria-current={l === locale ? "true" : undefined}
-                    aria-label={NAMES[l]}
-                    className={`t-label inline-flex min-h-11 min-w-11 items-center justify-center px-2 ${
-                      l === locale ? "border-2 border-ink" : "underline decoration-2 underline-offset-4"
-                    }`}
-                  >
-                    {SHORT[l]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LanguageMenu />
           </nav>
           <Link href="/#history" className="btn-quiet">
             <History aria-hidden size={20} strokeWidth={2} />
