@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, Save } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import type { Car } from "@/lib/cars/schema";
 import { FACTORS, SOURCES, type FactorId, type SourceId } from "@/lib/estimate/sources";
 import type { Fuel, KmlByFuel, Prices, TripConditions, TripResult } from "@/lib/trip/compute";
 import { FlapText } from "./FlapText";
@@ -15,6 +16,8 @@ export type Snapshot = {
   distanceKm: number;
   kmlSource: "inmetro" | "manual";
   kml: KmlByFuel;
+  /** The catalogue car, or null when the km/L figures were typed. */
+  car: Car | null;
   carName: string;
   routeLabel: string;
   conditions: TripConditions;

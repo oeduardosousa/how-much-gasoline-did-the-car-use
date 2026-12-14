@@ -333,7 +333,6 @@ export function RouteMap({
                 {format.number(route.totalKm, { maximumFractionDigits: 1 })} {t("kmUnit")}
               </span>
             </p>
-            <p className="t-body-sm text-ink-muted">{t("source")}</p>
           </div>
         ) : (
           <p className="t-body-sm text-ink-muted">{t("empty")}</p>

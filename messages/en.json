@@ -114,8 +114,7 @@
     "mapPlaceholder": "The map appears here once a route is found.",
     "mapUnavailable": "The map could not load. The distances below still come from the route service.",
     "notFound": "No driving route was found between these places. Check the names, or type the distance.",
-    "rateLimited": "Too many route searches in a short time. Wait a minute, or type the distance.",
-    "source": "Driving distances from openrouteservice by HeiGIT, with OpenStreetMap data, without live traffic."
+    "rateLimited": "Too many route searches in a short time. Wait a minute, or type the distance."
   },
   "describe": {
     "optional": "Optional. Describe it and steps 4 to 7 fill in from your words.",
@@ -239,10 +238,6 @@
     "fromCalculator": "From the calculator above",
     "empty": "Pick a car in step 1 and press Calculate first. Then choose a second car here.",
     "pickB": "Pick a second car to compare.",
-    "litres": "Litres",
-    "range": "Range",
-    "costGasoline": "Cost on gasoline",
-    "costEthanol": "Cost on ethanol",
     "noFigure": "No figure",
     "lower": "Lower",
     "difference": "{car} uses {litres} L less on this trip."

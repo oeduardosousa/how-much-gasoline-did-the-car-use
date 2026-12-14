@@ -114,8 +114,7 @@
     "mapPlaceholder": "O mapa aparece aqui quando a rota for encontrada.",
     "mapUnavailable": "O mapa não carregou. As distâncias abaixo continuam vindo do serviço de rotas.",
     "notFound": "Nenhuma rota de carro foi encontrada entre esses lugares. Confira os nomes ou digite a distância.",
-    "rateLimited": "Muitas buscas de rota em pouco tempo. Espere um minuto ou digite a distância.",
-    "source": "Distâncias de carro do openrouteservice (HeiGIT), com dados do OpenStreetMap, sem trânsito em tempo real."
+    "rateLimited": "Muitas buscas de rota em pouco tempo. Espere um minuto ou digite a distância."
   },
   "describe": {
     "optional": "Opcional. Descreva e as etapas 4 a 7 são preenchidas com o que você escreveu.",
@@ -239,10 +238,6 @@
     "fromCalculator": "Da calculadora acima",
     "empty": "Escolha um carro na etapa 1 e toque em Calcular primeiro. Depois escolha um segundo carro aqui.",
     "pickB": "Escolha um segundo carro para comparar.",
-    "litres": "Litros",
-    "range": "Faixa",
-    "costGasoline": "Custo com gasolina",
-    "costEthanol": "Custo com etanol",
     "noFigure": "Sem dado",
     "lower": "Menor",
     "difference": "{car} gasta {litres} L a menos nesta viagem."

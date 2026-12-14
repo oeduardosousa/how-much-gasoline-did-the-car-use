@@ -264,6 +264,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       distanceKm,
       kmlSource: car.kind === "catalogue" ? "inmetro" : "manual",
       kml,
+      car: car.kind === "catalogue" ? car.car : null,
       carName: car.kind === "catalogue" ? carLabel(car.car) : t("car.manualName"),
       routeLabel: route.mode === "route" ? places.join(" → ") : t("history.manualRoute"),
       conditions,

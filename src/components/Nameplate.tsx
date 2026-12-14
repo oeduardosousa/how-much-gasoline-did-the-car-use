@@ -35,7 +35,7 @@ export function NameplateRow({ car }: { car: Car }) {
 }
 
 /** The selected car: identity, Inmetro figures and their source. */
-export function Nameplate({ car }: { car: Car }) {
+export function Nameplate({ car, className = "border-2 border-ink" }: { car: Car; className?: string }) {
   const t = useTranslations("car");
   const tf = useTranslations("fuel");
   const format = useFormatter();
@@ -43,7 +43,7 @@ export function Nameplate({ car }: { car: Car }) {
   const fuels = (["gasoline", "ethanol"] as const).filter((f) => car.kmPerLitre[f]);
 
   return (
-    <div className="border-2 border-ink">
+    <div className={`flex flex-col ${className}`}>
       <div className="p-4">
         <p className="t-label text-ink-muted">{car.brand}</p>
         <p className="t-headline mt-1 break-words">{car.model}</p>
@@ -84,7 +84,7 @@ export function Nameplate({ car }: { car: Car }) {
           })}
         </tbody>
       </table>
-      <p className="t-body-sm border-t-2 border-ink px-4 py-2 text-ink-muted">
+      <p className="t-body-sm mt-auto border-t-2 border-ink px-4 py-2 text-ink-muted">
         {t("source", { table: car.source.table, date: format.dateTime(new Date(`${car.source.tableDate}T12:00:00`), { dateStyle: "medium" }) })}{" "}
         {car.flags.length > 0 && <span className="text-ink">{t("flagged")}</span>}
       </p>
