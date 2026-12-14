@@ -55,7 +55,7 @@ describe("the request sent to Gemini", () => {
     expect(config.responseJsonSchema).toMatchObject({ additionalProperties: false });
     expect(config.temperature).toBe(0);
     expect(config.abortSignal).toBeInstanceOf(AbortSignal);
-    expect(config.httpOptions.timeout).toBeGreaterThan(0);
+    expect(config.httpOptions?.timeout).toBeGreaterThanOrEqual(10_000); // no fallback: the whole 15 s
   });
 
   it("states that the model never computes fuel, prices or distances", () => {
@@ -218,6 +218,73 @@ describe("failures", () => {
     await expect(
       extractTrip({ description: "trip", locale: "en" }, { apiKey: "k", model: "m", generate: hang, timeoutMs: 10 }),
     ).rejects.toMatchObject({ code: "unavailable" });
+  });
+});
+
+describe("fallback model", () => {
+  /** Main model fails with `error`; any other model answers `answer`. */
+  function busyThen(error: unknown, answer: ModelOutput = { ...NOTHING, traffic: "heavy" }) {
+    const models: string[] = [];
+    const generate: Generate = async (request) => {
+      models.push(request.model);
+      if (request.model === "main") {
+        if (error === "hang") return new Promise(() => {});
+        throw error;
+      }
+      return { text: JSON.stringify(answer) };
+    };
+    return { generate, models };
+  }
+  const opts = (generate: Generate, extra: object = {}) => ({ apiKey: "k", model: "main", fallbackModel: "lite", generate, ...extra });
+
+  it.each([429, 500, 503, 504])("tries the fallback when the main model answers %i", async (status) => {
+    const { generate, models } = busyThen(Object.assign(new Error("busy"), { status }));
+    const result = await extractTrip({ description: "trânsito pesado", locale: "pt-BR" }, opts(generate));
+    expect(models).toEqual(["main", "lite"]);
+    expect(result.fields.traffic).toBe("heavy");
+  });
+
+  it("tries the fallback when the main model is too slow, within the total time", async () => {
+    const { generate, models } = busyThen("hang");
+    const started = Date.now();
+    await extractTrip({ description: "trip", locale: "en" }, opts(generate, { timeoutMs: 2_000, primaryShareMs: 50 }));
+    expect(models).toEqual(["main", "lite"]);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  it("does not retry a refused key or a bad request", async () => {
+    for (const status of [400, 401, 403]) {
+      const { generate, models } = busyThen(Object.assign(new Error("no"), { status }));
+      await expect(extractTrip({ description: "trip", locale: "es" }, opts(generate))).rejects.toMatchObject({ code: "unavailable" });
+      expect(models).toEqual(["main"]);
+    }
+  });
+
+  it("validates the fallback's answer with the same schema", async () => {
+    const { generate } = busyThen(Object.assign(new Error("busy"), { status: 503 }), { ...NOTHING, litres: 3 } as ModelOutput);
+    await expect(extractTrip({ description: "trip", locale: "en" }, opts(generate))).rejects.toMatchObject({ code: "unavailable" });
+  });
+
+  it("never sends Google a deadline under its 10 s minimum", async () => {
+    const seen: (number | undefined)[] = [];
+    const generate: Generate = async (request) => {
+      seen.push(request.config?.httpOptions?.timeout);
+      if (request.model === "main") throw Object.assign(new Error("busy"), { status: 503 });
+      return { text: JSON.stringify(NOTHING) };
+    };
+    await extractTrip({ description: "trip", locale: "en" }, opts(generate, { timeoutMs: 15_000, primaryShareMs: 7_000 }));
+    expect(seen[0]).toBeUndefined(); // 7 s main share: our own abort only
+    expect(seen[1]).toBeGreaterThanOrEqual(10_000); // the rest of the 15 s
+  });
+
+  it("is skipped when not set or equal to the main model", async () => {
+    for (const fallbackModel of ["", "main"]) {
+      const { generate, models } = busyThen(Object.assign(new Error("busy"), { status: 503 }));
+      await expect(extractTrip({ description: "trip", locale: "en" }, opts(generate, { fallbackModel }))).rejects.toMatchObject({
+        code: "unavailable",
+      });
+      expect(models).toEqual(["main"]);
+    }
   });
 });
 

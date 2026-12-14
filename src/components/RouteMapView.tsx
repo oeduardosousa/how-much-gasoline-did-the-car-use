@@ -50,6 +50,14 @@ export function RouteMapView({ route, onError }: { route: RouteResult; onError: 
           zoom: 3,
           cooperativeGestures: true,
           attributionControl: { compact: true, customAttribution: ROUTE_ATTRIBUTION },
+          // MapLibre's own interface text, in the page's language (only the controls this map uses).
+          locale: {
+            "CooperativeGesturesHandler.WindowsHelpText": t("mapZoomWindows"),
+            "CooperativeGesturesHandler.MacHelpText": t("mapZoomMac"),
+            "CooperativeGesturesHandler.MobileHelpText": t("mapMoveMobile"),
+            "AttributionControl.ToggleAttribution": t("mapCredits"),
+            "Map.Title": t("mapLabel"),
+          },
         });
         map.current = created;
         let loaded = false;
@@ -85,7 +93,7 @@ export function RouteMapView({ route, onError }: { route: RouteResult; onError: 
       created?.remove();
       map.current = null;
     };
-  }, [onError]);
+  }, [onError, t]);
 
   useEffect(() => {
     const m = map.current;

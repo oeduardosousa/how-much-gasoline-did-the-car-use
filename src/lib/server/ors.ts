@@ -23,6 +23,8 @@ export const ORS_TIMEOUT_MS = 8_000;
 const MAX_SUGGESTIONS = 5;
 /** South America: Brazilian cars, trips that may cross into Mercosur neighbours. */
 const BOUNDS = { min_lon: -82, min_lat: -56, max_lon: -34, max_lat: 13 } as const;
+/** The rectangle alone also clips Central America ("Santos" offered Los Santos, Panamá); this keeps South America only. */
+export const COUNTRIES = "BRA,ARG,URY,PRY,BOL,CHL,PER,COL,VEN,ECU,GUY,SUR,GUF";
 
 export class OrsError extends Error {
   constructor(public code: "not-configured" | "not-found" | "unavailable") {
@@ -66,11 +68,17 @@ const featuresSchema = z.object({
   ),
 });
 
-function peliasUrl(path: "autocomplete" | "search", text: string, apiKey: string, size?: number): URL {
+type Locale = RouteRequest["locale"];
+/** Pelias language: labels come back as "Brasil" (pt), "Río de Janeiro, Brasil" (es) or "Brazil" (en). */
+const PELIAS_LANG: Record<Locale, string> = { "pt-BR": "pt", es: "es", en: "en" };
+
+function peliasUrl(path: "autocomplete" | "search", text: string, locale: Locale, apiKey: string, size?: number): URL {
   const url = new URL(`/pelias/v1/${path}`, ORS_BASE);
   url.searchParams.set("api_key", apiKey);
   url.searchParams.set("text", text);
+  url.searchParams.set("lang", PELIAS_LANG[locale]);
   for (const [k, v] of Object.entries(BOUNDS)) url.searchParams.set(`boundary.rect.${k}`, String(v));
+  url.searchParams.set("boundary.country", COUNTRIES);
   if (size) url.searchParams.set("size", String(size));
   return url;
 }
@@ -93,13 +101,13 @@ export function clearSuggestionCache() {
   cache.clear();
 }
 
-export async function suggestPlaces({ q }: PlaceQueryRequest, options: Options = {}): Promise<Suggestion[]> {
+export async function suggestPlaces({ q, locale }: PlaceQueryRequest, options: Options = {}): Promise<Suggestion[]> {
   const apiKey = key(options);
-  const cacheKey = q.toLocaleLowerCase("pt-BR");
+  const cacheKey = `${locale}|${q.toLocaleLowerCase("pt-BR")}`;
   const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
 
-  const { status, body } = await getJson(peliasUrl("autocomplete", q, apiKey), { method: "GET" }, options);
+  const { status, body } = await getJson(peliasUrl("autocomplete", q, locale, apiKey), { method: "GET" }, options);
   if (status < 200 || status >= 300) throw new OrsError("unavailable");
   const value = toSuggestions(body)
     .filter((s) => s.label)
@@ -111,9 +119,9 @@ export async function suggestPlaces({ q }: PlaceQueryRequest, options: Options =
 }
 
 /** Coordinates for a place typed but not picked from the suggestions. */
-async function locate(place: PlaceQuery, apiKey: string, options: Options): Promise<LatLng> {
+async function locate(place: PlaceQuery, locale: Locale, apiKey: string, options: Options): Promise<LatLng> {
   if (place.at) return place.at;
-  const { status, body } = await getJson(peliasUrl("search", place.text, apiKey, 1), { method: "GET" }, options);
+  const { status, body } = await getJson(peliasUrl("search", place.text, locale, apiKey, 1), { method: "GET" }, options);
   if (status < 200 || status >= 300) throw new OrsError("unavailable");
   const [first] = toSuggestions(body);
   if (!first) throw new OrsError("not-found");
@@ -153,7 +161,7 @@ export function buildDirectionsBody(points: LatLng[], locale: RouteRequest["loca
 
 export async function computeRoute(request: RouteRequest, options: Options = {}): Promise<RouteResult> {
   const apiKey = key(options);
-  const points = await Promise.all(request.places.map((place) => locate(place, apiKey, options)));
+  const points = await Promise.all(request.places.map((place) => locate(place, request.locale, apiKey, options)));
 
   const { status, body } = await getJson(
     new URL("/openrouteservice/v2/directions/driving-car/json", ORS_BASE),

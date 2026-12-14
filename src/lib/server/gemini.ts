@@ -48,7 +48,7 @@ export type GenerateRequest = {
     responseJsonSchema: unknown;
     temperature: number;
     abortSignal: AbortSignal;
-    httpOptions: { timeout: number };
+    httpOptions?: { timeout: number };
   };
 };
 export type Generate = (request: GenerateRequest) => Promise<{ text?: string | undefined }>;
@@ -58,20 +58,22 @@ function sdkGenerate(apiKey: string): Generate {
   return (request) => ai.models.generateContent(request);
 }
 
-export async function extractTrip(
-  request: ExtractRequest,
-  {
-    apiKey = process.env.GEMINI_API_KEY,
-    model = process.env.GEMINI_MODEL,
-    generate,
-    timeoutMs = GEMINI_TIMEOUT_MS,
-  }: { apiKey?: string; model?: string; generate?: Generate; timeoutMs?: number } = {},
-): Promise<ExtractResult> {
-  if (!apiKey || !model) throw new GeminiError("not-configured");
-  const call = generate ?? sdkGenerate(apiKey);
-  const signal = AbortSignal.timeout(timeoutMs);
+/** Google answers these when a model is busy or the free quota is used up for now. */
+const RETRYABLE_STATUS = new Set([429, 500, 503, 504]);
+/** Google rejects a server deadline under 10 s with a 400 ("Minimum allowed deadline is 10s"). */
+export const MIN_SERVER_DEADLINE_MS = 10_000;
+/** With a fallback model, the main model gets this long before the fallback is tried. */
+export const PRIMARY_SHARE_MS = 7_000;
 
-  let text: string | undefined;
+class AttemptFailed extends Error {
+  constructor(public retryable: boolean) {
+    super(retryable ? "busy" : "failed");
+  }
+}
+
+/** One model call with its own deadline. Returns the raw text; validation happens once, afterwards. */
+async function attempt(call: Generate, model: string, request: ExtractRequest, ms: number): Promise<string> {
+  const signal = AbortSignal.timeout(ms);
   try {
     const answer = await Promise.race([
       call({
@@ -83,18 +85,53 @@ export async function extractTrip(
           responseJsonSchema: MODEL_JSON_SCHEMA,
           temperature: 0,
           abortSignal: signal,
-          httpOptions: { timeout: timeoutMs },
+          // Shorter waits are cut by our own abort below; Google is only told about deadlines it accepts.
+          ...(ms >= MIN_SERVER_DEADLINE_MS ? { httpOptions: { timeout: ms } } : {}),
         },
       }),
       // The SDK's abort is client-side; this makes sure we stop waiting either way.
       new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true })),
     ]);
-    text = answer.text;
-  } catch {
-    // Quota (429), refused key, safety block, timeout: all the same to the visitor.
-    throw new GeminiError("unavailable");
+    if (!answer.text) throw new AttemptFailed(false);
+    return answer.text;
+  } catch (error) {
+    if (error instanceof AttemptFailed) throw error;
+    const status = (error as { status?: unknown }).status;
+    // Server log only: model id and HTTP status, never the key, the description or Google's message.
+    console.warn(`[gemini] ${model} failed: ${signal.aborted ? "timeout" : typeof status === "number" ? status : "network"}`);
+    // Timeouts, network errors and busy/quota answers may work on another model; a refused key or bad request will not.
+    throw new AttemptFailed(signal.aborted || typeof status !== "number" || RETRYABLE_STATUS.has(status));
   }
-  if (!text) throw new GeminiError("unavailable");
+}
+
+export async function extractTrip(
+  request: ExtractRequest,
+  {
+    apiKey = process.env.GEMINI_API_KEY,
+    model = process.env.GEMINI_MODEL,
+    fallbackModel = process.env.GEMINI_FALLBACK_MODEL,
+    generate,
+    timeoutMs = GEMINI_TIMEOUT_MS,
+    primaryShareMs = PRIMARY_SHARE_MS,
+  }: { apiKey?: string; model?: string; fallbackModel?: string; generate?: Generate; timeoutMs?: number; primaryShareMs?: number } = {},
+): Promise<ExtractResult> {
+  if (!apiKey || !model) throw new GeminiError("not-configured");
+  const call = generate ?? sdkGenerate(apiKey);
+  const fallback = fallbackModel && fallbackModel !== model ? fallbackModel : null;
+  const started = Date.now();
+
+  let text: string;
+  try {
+    text = await attempt(call, model, request, fallback ? Math.min(primaryShareMs, timeoutMs) : timeoutMs);
+  } catch (error) {
+    const left = timeoutMs - (Date.now() - started);
+    if (!fallback || !(error instanceof AttemptFailed) || !error.retryable || left < 1_000) throw new GeminiError("unavailable");
+    try {
+      text = await attempt(call, fallback, request, left);
+    } catch {
+      throw new GeminiError("unavailable");
+    }
+  }
 
   let json: unknown;
   try {
@@ -102,6 +139,7 @@ export async function extractTrip(
   } catch {
     throw new GeminiError("unavailable");
   }
+  // Same schema for both models: anything outside it is rejected, never retried for a "better" answer.
   const parsed = modelOutputSchema.safeParse(json);
   if (!parsed.success) throw new GeminiError("unavailable");
   return toExtractResult(parsed.data);

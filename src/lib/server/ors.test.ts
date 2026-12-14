@@ -82,6 +82,7 @@ describe("computeRoute", () => {
     expect(search.origin).toBe(ORS_BASE);
     expect(search.searchParams.get("text")).toBe("Campinas");
     expect(search.searchParams.get("size")).toBe("1");
+    expect(search.searchParams.get("lang")).toBe("pt");
 
     const [dirUrl, dirInit] = fetchImpl.mock.calls.find(([u]) => String(u).includes("/directions/"))!;
     expect(String(dirUrl)).toBe(`${ORS_BASE}/openrouteservice/v2/directions/driving-car/json`);
@@ -140,9 +141,16 @@ describe("suggestPlaces", () => {
     const url = new URL(String(fetchImpl.mock.calls[0][0]));
     expect(url.pathname).toBe("/pelias/v1/autocomplete");
     expect(url.searchParams.get("boundary.rect.min_lat")).toBe("-56");
+    expect(url.searchParams.get("boundary.country")?.split(",")).toEqual(expect.arrayContaining(["BRA", "ARG", "URY", "PRY"]));
+    expect(url.searchParams.get("boundary.country")).not.toMatch(/PAN/);
+    expect(url.searchParams.get("lang")).toBe("pt");
 
-    await suggestPlaces({ q: "campinas", locale: "es" }, { apiKey: "k", fetchImpl });
+    // Cached per language: same words, same language → no new request; another language → one more.
+    await suggestPlaces({ q: "campinas", locale: "pt-BR" }, { apiKey: "k", fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await suggestPlaces({ q: "Campinas", locale: "es" }, { apiKey: "k", fetchImpl });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(new URL(String(fetchImpl.mock.calls[1][0])).searchParams.get("lang")).toBe("es");
   });
 
   it("drops features without a label and rejects malformed answers", async () => {

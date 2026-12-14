@@ -8,7 +8,7 @@ Read on 2026-12-14 from the official pages linked below. Check them again before
 |---|---|---|---|
 | [openrouteservice](https://openrouteservice.org) (HeiGIT) | Place suggestions, routes, per-leg and total km | `ORS_API_KEY` | Server only |
 | [OpenFreeMap](https://openfreemap.org) + [MapLibre GL JS](https://maplibre.org) | The map on screen | None | — |
-| [Gemini](https://ai.google.dev) (Google AI Studio) | Reading trip details from the description | `GEMINI_API_KEY`, `GEMINI_MODEL` | Server only |
+| [Gemini](https://ai.google.dev) (Google AI Studio) | Reading trip details from the description | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Server only |
 
 No key reaches the browser. `npm run check:bundle` (after `npm run build`) proves it.
 
@@ -38,7 +38,11 @@ The map uses MapLibre GL JS (open source, BSD-3-Clause) with OpenFreeMap's Posit
 1. Go to https://aistudio.google.com, **Get API key → Create API key**, in a **new project without billing**. Never link a billing account to it: then the key can only use the free tier, and when the free limit runs out requests fail instead of being charged.
 2. Optional: in Google Cloud console, open that project, **Credentials**, edit the key, **API restrictions → Generative Language API** only.
 3. Put it in `GEMINI_API_KEY`.
-4. `GEMINI_MODEL`: the [models page](https://ai.google.dev/gemini-api/docs/models) lists `gemini-3.8-flash` as the current stable Flash model (also stable: `gemini-3.6-flash`, `gemini-3.5-flash-lite`). Use a stable id, not a preview. The page calls 3.8 Flash both "previous-generation" and "most intelligent", so confirm it is listed in AI Studio before deploying.
+4. `GEMINI_MODEL`: `gemini-3.5-flash-lite`, a stable model on the [models page](https://ai.google.dev/gemini-api/docs/models). Why not the bigger `gemini-3.8-flash`: in the live test on 2026-12-14 its free tier allowed only **20 requests a day** (Google's own quota error), and it was often "high demand" (503) or took over 100 s. Flash-Lite answered every test description correctly in 1–3 s, in all three languages. The task is short field extraction checked by a schema, so the smaller model is enough.
+
+5. `GEMINI_FALLBACK_MODEL` (optional): `gemini-3.1-flash-lite`. Free-tier quotas are counted per model, so a second model keeps working when the first one's quota or capacity runs out. The app gives the main model 7 s, then tries the fallback within the same 15 s limit. Only busy, quota and timeout errors are retried; the fallback's answer goes through the same schema.
+
+Google's docs do not list free-tier numbers per model; the real limits for your project are in [AI Studio → Rate limits](https://aistudio.google.com/rate-limit). Check them there before going live.
 
 Free-tier limits are per project, reset at midnight Pacific time, and are shown in [AI Studio → Rate limits](https://aistudio.google.com/rate-limit). On the free tier, [Google may use prompts to improve its products](https://ai.google.dev/gemini-api/docs/pricing); the app says so next to the text box.
 
@@ -53,7 +57,8 @@ Copy-Item .env.example .env.local
 ```
 ORS_API_KEY=...
 GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-3.8-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.1-flash-lite
 ```
 
 Restart `npm run dev` after editing. For Vercel, add the same variables in Project → Settings → Environment Variables (a production setting change, so it waits for approval).
@@ -64,5 +69,6 @@ Restart `npm run dev` after editing. For Vercel, add the same variables in Proje
   - `/api/route`: 6 a minute, 40 an hour
   - `/api/places`: 30 a minute, 300 an hour
   - `/api/extract`: 5 a minute, 30 an hour
+- Place labels come back in the visitor's language ("Brasil", "Río de Janeiro", "Brazil").
 - Input validation and length limits on every route; timeouts of 8 s per openrouteservice call and 15 s for Gemini.
 - Any failure (no key, limit reached, timeout, bad answer) returns a short error code, never the upstream message, and the form keeps working by hand.
