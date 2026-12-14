@@ -5,7 +5,7 @@
     "storyTitle": "Como o número é feito"
   },
   "header": {
-    "wordmark": "Placa do posto",
+    "wordmark": "Calculadora de combustível",
     "home": "Calculadora",
     "history": "Histórico",
     "historyCount": "{count, plural, =0 {nenhuma viagem} one {# viagem} other {# viagens}}",

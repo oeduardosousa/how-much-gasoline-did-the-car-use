@@ -5,7 +5,7 @@
     "storyTitle": "Cómo se hace el número"
   },
   "header": {
-    "wordmark": "Tablero de precios",
+    "wordmark": "Calculadora de combustible",
     "home": "Calculadora",
     "history": "Historial",
     "historyCount": "{count, plural, =0 {ningún viaje} one {# viaje} other {# viajes}}",
