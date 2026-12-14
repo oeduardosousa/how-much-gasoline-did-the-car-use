@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/route/route";
 import { GET } from "@/app/api/places/route";
 import { buildDirectionsBody, clearSuggestionCache, computeRoute, ORS_BASE, suggestPlaces, type OrsError } from "./ors";
+import { clearCepCache } from "./viacep";
 import type { RouteRequest } from "../maps/route";
 
 const SP = { lat: -23.55, lng: -46.63 };
@@ -50,7 +51,10 @@ function fakeOrs(replies: { search?: Reply; autocomplete?: Reply; directions?: R
   });
 }
 
-beforeEach(() => clearSuggestionCache());
+beforeEach(() => {
+  clearSuggestionCache();
+  clearCepCache();
+});
 
 describe("buildDirectionsBody", () => {
   it("sends lng,lat pairs in order, in metres, for the driving profile", () => {
@@ -160,6 +164,60 @@ describe("suggestPlaces", () => {
     await expect(suggestPlaces({ q: "abd", locale: "en" }, { apiKey: "k", fetchImpl: fakeOrs({ autocomplete: { status: 200, body: bad } }) })).rejects.toMatchObject({
       code: "unavailable",
     });
+  });
+});
+
+describe("Brazilian address labels", () => {
+  const properties = {
+    layer: "address",
+    name: "Rua Numa Nogueira 16",
+    county: "Belo Horizonte",
+    region_a: "MG",
+    country: "Brasil",
+    country_a: "BRA",
+    postalcode: "31840-400",
+    label: "Rua Numa Nogueira 16, Venda Nova, MG, Brasil",
+  };
+  const feature = (extra: object = {}) => ({ geometry: { coordinates: [-43.93, -19.84] }, properties: { ...properties, ...extra } });
+  const floramar = { cep: "31840-400", bairro: "Floramar", localidade: "Belo Horizonte", uf: "MG" };
+
+  /** The geocoder answers with "features"; ViaCEP with "cep" (null: it is down). */
+  const services = (features: object[], cep: object | null = floramar) =>
+    vi.fn(async (input: string | URL | Request) => {
+      if (!String(input).startsWith("https://viacep.com.br/")) return new Response(JSON.stringify({ features }));
+      if (!cep) throw new Error("offline");
+      return new Response(JSON.stringify(cep));
+    });
+  const ask = async (fetchImpl: ReturnType<typeof services>) =>
+    (await suggestPlaces({ q: "Rua Numa Nogueira 16", locale: "pt-BR" }, { apiKey: "k", fetchImpl })).map((s) => s.label);
+  const cepCalls = (fetchImpl: ReturnType<typeof services>) => fetchImpl.mock.calls.map(([u]) => String(u)).filter((u) => u.includes("viacep"));
+
+  it("names the neighbourhood and city from the postcode, sending only its digits", async () => {
+    const fetchImpl = services([feature()]);
+    expect(await ask(fetchImpl)).toEqual(["Rua Numa Nogueira 16, Floramar, Belo Horizonte, MG, Brasil"]);
+    expect(cepCalls(fetchImpl)).toEqual(["https://viacep.com.br/ws/31840400/json/"]);
+  });
+
+  it.each([
+    ["there is no postcode", { postalcode: undefined }, floramar],
+    ["the postcode is unknown", {}, { erro: "true" }],
+    ["the postcode covers the whole city", {}, { ...floramar, bairro: "" }],
+    ["the postcode belongs to another city", {}, { ...floramar, localidade: "Contagem" }],
+  ])("shows the city alone when %s", async (_, extra, cep) => {
+    expect(await ask(services([feature(extra)], cep))).toEqual(["Rua Numa Nogueira 16, Belo Horizonte, MG, Brasil"]);
+  });
+
+  it("shows the city while the postcode service is down, and asks again later", async () => {
+    const fetchImpl = services([feature()], null);
+    expect(await ask(fetchImpl)).toEqual(["Rua Numa Nogueira 16, Belo Horizonte, MG, Brasil"]);
+    await ask(fetchImpl);
+    expect(cepCalls(fetchImpl)).toHaveLength(2);
+  });
+
+  it("keeps the geocoder's label for cities and places outside Brazil", async () => {
+    const fetchImpl = services([feature({ layer: "locality", label: "Campinas, SP, Brasil" }), feature({ country_a: "ARG", label: "Florida, Buenos Aires, Argentina" })]);
+    expect(await ask(fetchImpl)).toEqual(["Campinas, SP, Brasil", "Florida, Buenos Aires, Argentina"]);
+    expect(cepCalls(fetchImpl)).toEqual([]);
   });
 });
 

@@ -7,6 +7,7 @@ Read on 2026-12-14 from the official pages linked below. Check them again before
 | Service | Used for | Key | Where the key lives |
 |---|---|---|---|
 | [openrouteservice](https://openrouteservice.org) (HeiGIT) | Place suggestions, routes, per-leg and total km | `ORS_API_KEY` | Server only |
+| [ViaCEP](https://viacep.com.br) | Neighbourhood of Brazilian address suggestions, from the postcode | none | Server only |
 | [OpenFreeMap](https://openfreemap.org) + [MapLibre GL JS](https://maplibre.org) | The map on screen | None | — |
 | [Gemini](https://ai.google.dev) (Google AI Studio) | Reading trip details from the description | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Server only |
 

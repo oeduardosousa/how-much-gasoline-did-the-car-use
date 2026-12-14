@@ -103,7 +103,7 @@
     "moved": "{name} moved to position {position}.",
     "empty": "Enter an origin and a destination to see the route.",
     "suggestions": "Place suggestions",
-    "suggestionsBy": "Suggestions: openrouteservice · OpenStreetMap",
+    "suggestionsBy": "Suggestions: openrouteservice · OpenStreetMap · ViaCEP",
     "suggestionsCount": "{count, plural, one {# suggestion} other {# suggestions}}. Use the up and down arrows to choose.",
     "stopMarker": "Stop {n}",
     "mapLabel": "Route map",

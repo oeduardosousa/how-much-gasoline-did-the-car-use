@@ -66,7 +66,7 @@ Units everywhere: km, litres, km/L, R$. Number formatting follows the active loc
 | Car data | **Static JSON** in the repo, built by a repeatable import script | No database, versioned in git, bundled at build time. |
 | Validation | **Zod** | One schema validates Gemini output, API inputs and the car JSON. |
 | AI | **Gemini** via the official Google Gen AI SDK, model name from an environment variable | Server-only; structured output with a schema. |
-| Maps | **openrouteservice** (HeiGIT) directions and geocoding, server key; **MapLibre GL JS** with **OpenFreeMap** tiles, no key | Free with no card and no paid tier: at the limit requests fail, they are never billed. Changed from Google Maps on 2026-12-14 (owner approval: no payment ever). |
+| Maps | **openrouteservice** (HeiGIT) directions and geocoding, server key; **MapLibre GL JS** with **OpenFreeMap** tiles, no key; **ViaCEP** (server side, no key) for the neighbourhood of Brazilian addresses (owner approval, 2026-12-14) | Free with no card and no paid tier: at the limit requests fail, they are never billed. Changed from Google Maps on 2026-12-14 (owner approval: no payment ever). |
 | Motion | GSAP (+ ScrollTrigger for the story section), Lenis on the story section only | Defined in DESIGN.md (step 3). |
 | Tests | **Vitest** for units; Playwright for the main flows | Fast pure-function tests; real-browser checks for flows and i18n. |
 | Storage | `localStorage` | Trip history without login or database. |

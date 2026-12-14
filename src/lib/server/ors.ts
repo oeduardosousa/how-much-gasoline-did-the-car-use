@@ -4,6 +4,7 @@
  * at the daily limit requests fail and the app falls back to typed distance.
  * Limits (2026-12-14): Directions 2,000/day, 40/min; Geocoding 3,000/day, 100/min.
  * Results © openrouteservice by HeiGIT | Data from OpenStreetMap (CC-BY-SA 4.0).
+ * Brazilian address labels are completed with ViaCEP (see ./viacep).
  */
 import "server-only";
 import { z } from "zod";
@@ -17,6 +18,7 @@ import {
   type RouteResult,
   type Suggestion,
 } from "../maps/route";
+import { lookupCep } from "./viacep";
 
 export const ORS_BASE = "https://api.heigit.org";
 export const ORS_TIMEOUT_MS = 8_000;
@@ -63,7 +65,18 @@ const featuresSchema = z.object({
   features: z.array(
     z.object({
       geometry: z.object({ coordinates: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]).rest(z.number()) }),
-      properties: z.object({ label: z.string().optional(), name: z.string().optional() }).loose(),
+      properties: z
+        .object({
+          label: z.string().optional(),
+          name: z.string().optional(),
+          layer: z.string().optional(),
+          county: z.string().optional(),
+          region_a: z.string().optional(),
+          country: z.string().optional(),
+          country_a: z.string().optional(),
+          postalcode: z.string().optional(),
+        })
+        .loose(),
     }),
   ),
 });
@@ -83,13 +96,39 @@ function peliasUrl(path: "autocomplete" | "search", text: string, locale: Locale
   return url;
 }
 
-function toSuggestions(body: unknown): Suggestion[] {
+function parseFeatures(body: unknown) {
   const parsed = featuresSchema.safeParse(body);
   if (!parsed.success) throw new OrsError("unavailable");
-  return parsed.data.features.map((f) => ({
-    label: (f.properties.label ?? f.properties.name ?? "").slice(0, 300),
-    at: { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] },
-  }));
+  return parsed.data.features;
+}
+
+type Feature = ReturnType<typeof parseFeatures>[number];
+
+function toSuggestion(f: Feature, label = f.properties.label ?? f.properties.name ?? ""): Suggestion {
+  return { label: label.slice(0, 300), at: { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] } };
+}
+
+/** Places inside a city. Cities and states themselves keep the geocoder's label. */
+const WITHIN_CITY = new Set(["address", "street", "venue"]);
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
+/**
+ * A Brazilian address as people write it: street, neighbourhood, city, state.
+ * The geocoder's own label can name a district as the city ("Venda Nova" for a
+ * street in Floramar, Belo Horizonte), so the city comes from "county" (the
+ * município) and the neighbourhood from the postcode, when its city agrees.
+ * "complete" is false when the postcode service did not answer.
+ */
+async function toLocalSuggestion(f: Feature, fetchImpl?: typeof fetch): Promise<{ suggestion: Suggestion; complete: boolean }> {
+  const p = f.properties;
+  const city = p.county?.replace(/ Municipality$/, "");
+  if (p.country_a !== "BRA" || !WITHIN_CITY.has(p.layer ?? "") || !p.name || !city) {
+    return { suggestion: toSuggestion(f), complete: true };
+  }
+  const cep = p.postalcode ? await lookupCep(p.postalcode, fetchImpl) : null;
+  const neighbourhood = cep && fold(cep.localidade) === fold(city) ? cep.bairro : "";
+  const label = [p.name, neighbourhood, city, p.region_a, p.country].filter(Boolean).join(", ");
+  return { suggestion: toSuggestion(f, label), complete: cep !== undefined };
 }
 
 /** Tiny in-memory cache: popular places ("São Paulo") are typed by many visitors. */
@@ -109,9 +148,13 @@ export async function suggestPlaces({ q, locale }: PlaceQueryRequest, options: O
 
   const { status, body } = await getJson(peliasUrl("autocomplete", q, locale, apiKey), { method: "GET" }, options);
   if (status < 200 || status >= 300) throw new OrsError("unavailable");
-  const value = toSuggestions(body)
-    .filter((s) => s.label)
+  const features = parseFeatures(body)
+    .filter((f) => f.properties.label ?? f.properties.name)
     .slice(0, MAX_SUGGESTIONS);
+  const found = await Promise.all(features.map((f) => toLocalSuggestion(f, options.fetchImpl)));
+  const value = found.map((r) => r.suggestion);
+  // Without the postcode service's answer, ask again next time.
+  if (found.some((r) => !r.complete)) return value;
   cache.delete(cacheKey);
   cache.set(cacheKey, { at: Date.now(), value });
   while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
@@ -123,9 +166,9 @@ async function locate(place: PlaceQuery, locale: Locale, apiKey: string, options
   if (place.at) return place.at;
   const { status, body } = await getJson(peliasUrl("search", place.text, locale, apiKey, 1), { method: "GET" }, options);
   if (status < 200 || status >= 300) throw new OrsError("unavailable");
-  const [first] = toSuggestions(body);
+  const [first] = parseFeatures(body);
   if (!first) throw new OrsError("not-found");
-  return first.at;
+  return toSuggestion(first).at;
 }
 
 // --- Directions -----------------------------------------------------------
