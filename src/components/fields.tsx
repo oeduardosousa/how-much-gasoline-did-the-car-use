@@ -123,13 +123,20 @@ export function WarningPlate({ children, action }: { children: ReactNode; action
   );
 }
 
-export function StepHeading({ n, children, id }: { n: number; children: ReactNode; id?: string }) {
-  return (
+export function StepHeading({ n, children, id, hint }: { n: number; children: ReactNode; id?: string; hint?: ReactNode }) {
+  const heading = (
     <h2 id={id} className="flex items-center gap-3 t-title uppercase">
       <span className="num inline-flex h-9 w-9 shrink-0 items-center justify-center bg-ink text-board t-data" aria-hidden="true">
         {n}
       </span>
       <span>{children}</span>
     </h2>
+  );
+  if (!hint) return heading;
+  return (
+    <div>
+      {heading}
+      <p className="mt-2 t-body-sm text-ink-muted max-w-[52ch]">{hint}</p>
+    </div>
   );
 }

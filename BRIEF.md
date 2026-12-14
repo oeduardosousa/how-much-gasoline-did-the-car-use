@@ -22,7 +22,7 @@ The project must prove four things, equally:
 - Car catalogue: brand, model, version, year, engine, transmission, fuel type, city and highway km/L for gasoline and ethanol, with source and table date. Only from official sources (see Assumptions).
 - Interface copy in `en`, `pt-BR`, `es`, from translation files.
 - A short "how this is calculated" explanation, with every adjustment factor cited or marked as an assumption.
-- A notice that the trip description is sent to Google (Gemini) and may be used under its free-tier terms.
+- A footer notice that trip descriptions are sent to Google (Gemini) and may be used under its free-tier terms.
 - No testimonials, user counts, partner logos or real fuel-company branding.
 
 ## Features

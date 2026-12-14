@@ -105,7 +105,6 @@
     "label": "Con tus palabras",
     "placeholder": "ej.: Casi todo carretera, dos adultos y equipaje, aire todo el camino, algo de tráfico al salir de la ciudad.",
     "count": "{count} / {max}",
-    "notice": "Tu texto se envía a Google (Gemini) para leer los detalles del viaje. En el plan gratuito, Google puede usarlo para mejorar sus productos. No incluyas datos personales.",
     "read": "Leer mi descripción",
     "reading": "Leyendo tu viaje…",
     "empty": "Escribe primero algunas palabras sobre el viaje.",

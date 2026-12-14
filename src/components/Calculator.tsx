@@ -303,7 +303,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
         <div className="md:col-span-5">
         {intro}
         <form
-          className="space-y-10"
+          className="space-y-14 md:space-y-16"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -383,38 +383,35 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
           </section>
 
           {/* 3. Describe */}
-          <section aria-labelledby="step-describe" className="space-y-3">
+          <section aria-labelledby="step-describe" className="space-y-6">
             <StepHeading n={3} id="step-describe">
               {t("steps.describe")}
             </StepHeading>
-            <label htmlFor="trip-description" className="t-label block">
-              {t("describe.label")}
-            </label>
-            <textarea
-              id="trip-description"
-              rows={4}
-              maxLength={DESCRIPTION_MAX}
-              value={description}
-              onChange={(e) => {
-                setDescription(e.target.value);
-                if (describeStatus === "empty" || describeStatus === "long") setDescribeStatus("idle");
-              }}
-              placeholder={t("describe.placeholder")}
-              aria-describedby="describe-count describe-notice describe-error"
-              aria-invalid={describeStatus === "empty" || describeStatus === "long" || undefined}
-              className="field min-h-32 resize-y"
-            />
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-              <p id="describe-notice" className="t-body-sm text-ink-muted max-w-[52ch]">
-                {t("describe.notice")}
-              </p>
-              <p id="describe-count" className="num t-body-sm text-ink-muted">
+            <div>
+              <label htmlFor="trip-description" className="t-label block mb-2">
+                {t("describe.label")}
+              </label>
+              <textarea
+                id="trip-description"
+                rows={4}
+                maxLength={DESCRIPTION_MAX}
+                value={description}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  if (describeStatus === "empty" || describeStatus === "long") setDescribeStatus("idle");
+                }}
+                placeholder={t("describe.placeholder")}
+                aria-describedby="describe-count describe-error"
+                aria-invalid={describeStatus === "empty" || describeStatus === "long" || undefined}
+                className="field min-h-32 resize-y"
+              />
+              <p id="describe-count" className="num mt-2 text-right t-body-sm text-ink-muted">
                 {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
               </p>
+              <FieldError id="describe-error">
+                {describeStatus === "empty" ? t("describe.empty") : describeStatus === "long" ? t("describe.tooLong", { max: DESCRIPTION_MAX }) : null}
+              </FieldError>
             </div>
-            <FieldError id="describe-error">
-              {describeStatus === "empty" ? t("describe.empty") : describeStatus === "long" ? t("describe.tooLong", { max: DESCRIPTION_MAX }) : null}
-            </FieldError>
             <div className="flex flex-wrap items-center gap-4">
               <button type="button" className="btn btn-secondary" onClick={readDescription} disabled={describeStatus === "loading"}>
                 <Sparkles aria-hidden size={20} strokeWidth={2} />
@@ -441,12 +438,11 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
           </section>
 
           {/* 4. Details */}
-          <section aria-labelledby="step-details" className="space-y-4">
-            <StepHeading n={4} id="step-details">
+          <section aria-labelledby="step-details" className="space-y-6">
+            <StepHeading n={4} id="step-details" hint={t("details.intro")}>
               {t("steps.details")}
             </StepHeading>
-            <p className="t-body-sm text-ink-muted">{t("details.intro")}</p>
-            <fieldset ref={detailsRef} className="space-y-5" aria-busy={describeStatus === "loading"}>
+            <fieldset ref={detailsRef} className="space-y-8" aria-busy={describeStatus === "loading"}>
               <legend className="sr-only">{t("steps.details")}</legend>
               {details.fromAi && <p className="t-body-sm border-l-4 border-ink pl-3">{t("details.fromAi")}</p>}
               <div>
@@ -527,14 +523,11 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
           </section>
 
           {/* 5. Prices */}
-          <section aria-labelledby="step-prices" className="space-y-4">
-            <StepHeading n={5} id="step-prices">
+          <section aria-labelledby="step-prices" className="space-y-6">
+            <StepHeading n={5} id="step-prices" hint={`${t("prices.intro")} ${t("prices.optional")}`}>
               {t("steps.prices")}
             </StepHeading>
-            <p className="t-body-sm text-ink-muted">
-              {t("prices.intro")} {t("prices.optional")}
-            </p>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+            <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               <NumberField
                 id="price-gasoline"
                 label={<span className="text-gasoline">{t("prices.gasoline")}</span>}
@@ -554,7 +547,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
             </div>
           </section>
 
-          <div className="space-y-3 border-t-2 border-ink pt-6">
+          <div className="space-y-3 border-t-2 border-ink pt-8">
             {errorCount > 0 && (
               <p className="t-body-sm text-error" role="alert">
                 {t("errors.fixBelow", { count: errorCount })}

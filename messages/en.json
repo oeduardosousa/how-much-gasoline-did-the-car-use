@@ -105,7 +105,6 @@
     "label": "In your own words",
     "placeholder": "e.g. Mostly highway, two adults and luggage, air on the whole way, some traffic leaving the city.",
     "count": "{count} / {max}",
-    "notice": "Your text is sent to Google (Gemini) to read the trip details. On the free tier, Google may use it to improve its products. Don't include personal data.",
     "read": "Read my description",
     "reading": "Reading your trip…",
     "empty": "Write a few words about the trip first.",
