@@ -21,7 +21,10 @@
     "car": "Car",
     "route": "Route",
     "describe": "Describe the trip",
-    "details": "Check the details",
+    "cityShare": "City or highway?",
+    "traffic": "How is the traffic?",
+    "ac": "Air conditioning on?",
+    "load": "Any extra weight?",
     "prices": "Fuel prices",
     "stepLabel": "Step {n}"
   },
@@ -120,7 +123,6 @@
     "askLoad": "{count, plural, one {You mentioned # passenger} other {You mentioned # passengers}} besides the driver. Type the extra load in kg below: the app does not guess weights."
   },
   "details": {
-    "intro": "These shape the estimate. Change anything that is wrong.",
     "cityShare": "City share of the distance",
     "cityShareValue": "{city}% city, {highway}% highway",
     "cityShareUnknown": "I don't know (use 55% city)",
@@ -132,11 +134,8 @@
     "acOn": "On",
     "acOff": "Off",
     "load": "Extra load (passengers and luggage beyond the driver)",
+    "loadHint": "Passengers and luggage, not counting the driver.",
     "kgUnit": "kg",
-    "style": "Driving style",
-    "styleCalm": "Calm",
-    "styleNormal": "Normal",
-    "styleAggressive": "Aggressive",
     "fromAi": "Some values below were read from your description by Gemini. Check every field before calculating."
   },
   "prices": {
@@ -212,7 +211,7 @@
     "aggressive-range": "Aggressive driving lowers fuel economy by 10%–40% in the city and 15%–30% on the highway.",
     "aggressive-likely": "For the likely value with aggressive driving: the middle of those ranges, −25% city and −22.5% highway.",
     "heavy-traffic": "Heavy traffic: the highway part is driven at the car's city km/L, because stop-and-go behaves like the city cycle.",
-    "no-credit": "Calm driving and light traffic get no bonus: Inmetro's figures already represent typical use."
+    "no-credit": "Light traffic gets no bonus: Inmetro's figures already represent typical use."
   },
   "compare": {
     "heading": "Compare two cars",
@@ -281,7 +280,7 @@
       },
       "s3": {
         "title": "3. Factors join the board",
-        "body": "Extra load, aggressive driving and heavy traffic each change the km/L. Each one carries its source, or an “assumption” tag when no source states the number."
+        "body": "Extra load and heavy traffic each change the km/L. Each one carries its source, or an “assumption” tag when no source states the number."
       },
       "s4": {
         "title": "4. A range, not a single number",
@@ -302,8 +301,6 @@
     "costIdle": "R$--.--",
     "factorNames": {
       "load": "Extra load",
-      "aggressive-range": "Aggressive driving, range",
-      "aggressive-likely": "Aggressive driving, likely value",
       "heavy-traffic": "Heavy traffic"
     }
   }

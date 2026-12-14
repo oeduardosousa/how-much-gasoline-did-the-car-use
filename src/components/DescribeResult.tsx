@@ -8,7 +8,6 @@ const LABEL_KEY: Record<ExtractField, string> = {
   traffic: "details.traffic",
   airConditioning: "details.ac",
   extraLoadKg: "details.load",
-  drivingStyle: "details.style",
 };
 
 /** Moves focus to the form control for a field, so each question is one keypress away. */
@@ -18,7 +17,6 @@ export function focusField(field: ExtractField) {
     traffic: 'input[name="traffic"]:checked',
     airConditioning: 'input[name="ac"]:checked',
     extraLoadKg: "#extra-load",
-    drivingStyle: 'input[name="style"]:checked',
   };
   const el = document.querySelector<HTMLInputElement>(selector[field]);
   el?.focus();

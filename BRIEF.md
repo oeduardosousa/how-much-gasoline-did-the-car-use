@@ -29,7 +29,7 @@ The project must prove four things, equally:
 
 1. **Pick a car.** Searchable by brand, model, year and version. If a car has no data, the user types their own km/L; the app never guesses silently. The car picker states plainly that the catalogue only holds cars from 2009 onwards (the first year Inmetro published), so older cars need their own km/L. The year range shown comes from the car JSON's coverage metadata, not a hard-coded number, so it stays true if a year is added or dropped.
 2. **Route.** Place autocomplete (openrouteservice) for origin, destination and up to 10 ordered stops (add, remove, reorder). Total and per-leg distance, route drawn on the map (MapLibre with OpenFreeMap tiles). Or type the distance manually.
-3. **Describe the trip in your own words.** Gemini extracts city/highway share, traffic, air conditioning, load and driving style. Missing essentials are asked for, not guessed.
+3. **Describe the trip in your own words.** Gemini extracts city/highway share, traffic, air conditioning and load. Missing essentials are asked for, not guessed.
 4. **Review extracted details.** Every extracted field is editable before calculating.
 5. **Result.** Litres (likely value and range), trip cost in R$, and how it was calculated. Labelled as an estimate.
 6. **Ethanol vs gasoline.** For flex cars, cost of the same trip on each fuel, using the car's own km/L for each and the prices the user enters.

@@ -16,7 +16,7 @@ import { useFigures } from "./ResultPanel";
 
 const EXAMPLE_KM = 100;
 const STEPS = ["s1", "s2", "s3", "s4", "s5"] as const;
-const FACTOR_ROWS: FactorId[] = ["load", "aggressive-range", "aggressive-likely", "heavy-traffic"];
+const FACTOR_ROWS: FactorId[] = ["load", "heavy-traffic"];
 
 /**
  * "How the number is made": the one scroll-driven page. The board pins

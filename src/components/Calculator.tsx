@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Calculator as CalcIcon, Sparkles } from "lucide-react";
 import type { Car } from "@/lib/cars/schema";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
-import { LIMITS, type DrivingStyle, type Traffic } from "@/lib/estimate/estimate";
+import { LIMITS, type Traffic } from "@/lib/estimate/estimate";
 import { computeTrip, parseLocaleNumber, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
 import { DESCRIPTION_MAX, extractResultSchema, type ExtractErrorCode, type ExtractResult } from "@/lib/trip/extract";
 import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
@@ -33,7 +33,6 @@ type Details = {
   traffic: Traffic;
   ac: boolean;
   loadKg: string;
-  style: DrivingStyle;
   /** Some values came from the description: the form says so until the user calculates. */
   fromAi: boolean;
 };
@@ -75,7 +74,6 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     traffic: "normal",
     ac: false,
     loadKg: "0",
-    style: "normal",
     fromAi: false,
   });
   const [prices, setPrices] = useState({ gasoline: "", ethanol: "" });
@@ -84,7 +82,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   const [snapshotKey, setSnapshotKey] = useState("");
   const [saved, setSaved] = useState(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
-  const detailsRef = useRef<HTMLFieldSetElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const describeAbort = useRef<AbortController | null>(null);
 
@@ -125,7 +123,6 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     traffic: details.traffic,
     ac: details.ac,
     load: parseLocaleNumber(details.loadKg || "0"),
-    style: details.style,
     prices: [parseLocaleNumber(prices.gasoline), parseLocaleNumber(prices.ethanol)],
   });
 
@@ -203,7 +200,6 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
         traffic: f.traffic ?? d.traffic,
         ac: f.airConditioning ?? d.ac,
         loadKg: f.extraLoadKg === null ? d.loadKg : String(f.extraLoadKg),
-        style: f.drivingStyle ?? d.style,
         fromAi: Object.values(f).some((v) => v !== null),
       }));
       setDescribeStatus("done");
@@ -248,7 +244,6 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       traffic: details.traffic,
       airConditioning: details.ac,
       extraLoadKg: parseLocaleNumber(details.loadKg || "0") ?? 0,
-      drivingStyle: details.style,
     };
     const parsedPrices: Prices = {
       gasoline: prices.gasoline.trim() ? parseLocaleNumber(prices.gasoline) : null,
@@ -425,7 +420,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    onClick={() => detailsRef.current?.querySelector<HTMLInputElement>("input")?.focus()}
+                    onClick={() => detailsRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus()}
                   >
                     {t("describe.fillManually")}
                   </button>
@@ -437,16 +432,16 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
             <div aria-live="polite">{describeStatus === "done" && extracted && <DescribeResult result={extracted} />}</div>
           </section>
 
-          {/* 4. Details */}
-          <section aria-labelledby="step-details" className="space-y-6">
-            <StepHeading n={4} id="step-details" hint={t("details.intro")}>
-              {t("steps.details")}
-            </StepHeading>
-            <fieldset ref={detailsRef} className="space-y-8" aria-busy={describeStatus === "loading"}>
-              <legend className="sr-only">{t("steps.details")}</legend>
-              {details.fromAi && <p className="t-body-sm border-l-4 border-ink pl-3">{t("details.fromAi")}</p>}
+          {/* 4–7. Trip conditions: one question per step. */}
+          <div ref={detailsRef} className="space-y-14 md:space-y-16" aria-busy={describeStatus === "loading"}>
+            {details.fromAi && <p className="t-body-sm border-l-4 border-ink pl-3">{t("details.fromAi")}</p>}
+
+            <section aria-labelledby="step-city" className="space-y-4">
+              <StepHeading n={4} id="step-city">
+                {t("steps.cityShare")}
+              </StepHeading>
               <div>
-                <label htmlFor="city-share" className="t-label block mb-2">
+                <label htmlFor="city-share" className="sr-only">
                   {t("details.cityShare")}
                 </label>
                 <div className={details.cityUnknown ? "opacity-50" : ""}>
@@ -477,8 +472,15 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                   <span>{t("details.cityShareUnknown")}</span>
                 </label>
               </div>
+            </section>
+
+            <section aria-labelledby="step-traffic" className="space-y-4">
+              <StepHeading n={5} id="step-traffic">
+                {t("steps.traffic")}
+              </StepHeading>
               <Segmented
                 legend={t("details.traffic")}
+                hideLegend
                 name="traffic"
                 value={details.traffic}
                 onChange={(traffic) => setDetails({ ...details, traffic })}
@@ -488,8 +490,15 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                   { value: "heavy", label: t("details.trafficHeavy") },
                 ]}
               />
+            </section>
+
+            <section aria-labelledby="step-ac" className="space-y-4">
+              <StepHeading n={6} id="step-ac">
+                {t("steps.ac")}
+              </StepHeading>
               <Segmented
                 legend={t("details.ac")}
+                hideLegend
                 name="ac"
                 value={details.ac ? "on" : "off"}
                 onChange={(v) => setDetails({ ...details, ac: v === "on" })}
@@ -498,9 +507,16 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                   { value: "on", label: t("details.acOn") },
                 ]}
               />
+            </section>
+
+            <section aria-labelledby="step-load" className="space-y-4">
+              <StepHeading n={7} id="step-load" hint={t("details.loadHint")}>
+                {t("steps.load")}
+              </StepHeading>
               <NumberField
                 id="extra-load"
                 label={t("details.load")}
+                labelClass="sr-only"
                 unit={t("details.kgUnit")}
                 inputMode="numeric"
                 decimals={0}
@@ -508,23 +524,12 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 onChange={(loadKg) => setDetails({ ...details, loadKg })}
                 error={errors.load}
               />
-              <Segmented
-                legend={t("details.style")}
-                name="style"
-                value={details.style}
-                onChange={(style) => setDetails({ ...details, style })}
-                options={[
-                  { value: "calm", label: t("details.styleCalm") },
-                  { value: "normal", label: t("details.styleNormal") },
-                  { value: "aggressive", label: t("details.styleAggressive") },
-                ]}
-              />
-            </fieldset>
-          </section>
+            </section>
+          </div>
 
-          {/* 5. Prices */}
+          {/* 8. Prices */}
           <section aria-labelledby="step-prices" className="space-y-6">
-            <StepHeading n={5} id="step-prices" hint={`${t("prices.intro")} ${t("prices.optional")}`}>
+            <StepHeading n={8} id="step-prices" hint={`${t("prices.intro")} ${t("prices.optional")}`}>
               {t("steps.prices")}
             </StepHeading>
             <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">

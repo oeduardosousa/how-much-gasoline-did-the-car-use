@@ -21,7 +21,10 @@
     "car": "Auto",
     "route": "Ruta",
     "describe": "Describe el viaje",
-    "details": "Revisa los detalles",
+    "cityShare": "¿Ciudad o carretera?",
+    "traffic": "¿Cómo está el tráfico?",
+    "ac": "¿Aire acondicionado encendido?",
+    "load": "¿Llevas peso extra?",
     "prices": "Precio del combustible",
     "stepLabel": "Paso {n}"
   },
@@ -120,7 +123,6 @@
     "askLoad": "{count, plural, one {Mencionaste # pasajero} other {Mencionaste # pasajeros}} además del conductor. Escribe la carga extra en kg abajo: la app no adivina pesos."
   },
   "details": {
-    "intro": "Estos datos cambian la estimación. Corrige lo que esté mal.",
     "cityShare": "Parte de la distancia en ciudad",
     "cityShareValue": "{city}% ciudad, {highway}% carretera",
     "cityShareUnknown": "No lo sé (usar 55% ciudad)",
@@ -132,11 +134,8 @@
     "acOn": "Encendido",
     "acOff": "Apagado",
     "load": "Carga extra (pasajeros y equipaje además del conductor)",
+    "loadHint": "Pasajeros y equipaje, sin contar al conductor.",
     "kgUnit": "kg",
-    "style": "Forma de manejar",
-    "styleCalm": "Tranquila",
-    "styleNormal": "Normal",
-    "styleAggressive": "Agresiva",
     "fromAi": "Algunos valores de abajo los leyó Gemini de tu descripción. Revisa cada campo antes de calcular."
   },
   "prices": {
@@ -212,7 +211,7 @@
     "aggressive-range": "Manejar de forma agresiva reduce la eficiencia entre 10% y 40% en ciudad y entre 15% y 30% en carretera.",
     "aggressive-likely": "Para el valor probable con manejo agresivo: el centro de esos rangos, −25% en ciudad y −22,5% en carretera.",
     "heavy-traffic": "Tráfico pesado: la parte de carretera usa el km/L de ciudad del auto, porque el arranca y para se comporta como el ciclo urbano.",
-    "no-credit": "Manejo tranquilo y tráfico ligero no reciben bonificación: las cifras del Inmetro ya representan el uso típico."
+    "no-credit": "El tráfico ligero no recibe bonificación: las cifras del Inmetro ya representan el uso típico."
   },
   "compare": {
     "heading": "Comparar dos autos",
@@ -281,7 +280,7 @@
       },
       "s3": {
         "title": "3. Los factores entran al tablero",
-        "body": "La carga extra, el manejo agresivo y el tráfico pesado cambian el km/L. Cada uno lleva su fuente, o la marca “supuesto” cuando ninguna fuente da la cifra."
+        "body": "La carga extra y el tráfico pesado cambian el km/L. Cada uno lleva su fuente, o la marca “supuesto” cuando ninguna fuente da la cifra."
       },
       "s4": {
         "title": "4. Un rango, no un solo número",
@@ -302,8 +301,6 @@
     "costIdle": "R$ --,--",
     "factorNames": {
       "load": "Carga extra",
-      "aggressive-range": "Manejo agresivo, rango",
-      "aggressive-likely": "Manejo agresivo, valor probable",
       "heavy-traffic": "Tráfico pesado"
     }
   }

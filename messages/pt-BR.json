@@ -21,7 +21,10 @@
     "car": "Carro",
     "route": "Rota",
     "describe": "Descreva a viagem",
-    "details": "Confira os detalhes",
+    "cityShare": "Cidade ou estrada?",
+    "traffic": "Como está o trânsito?",
+    "ac": "Ar-condicionado ligado?",
+    "load": "Vai levar peso extra?",
     "prices": "Preço do combustível",
     "stepLabel": "Etapa {n}"
   },
@@ -120,7 +123,6 @@
     "askLoad": "{count, plural, one {Você mencionou # passageiro} other {Você mencionou # passageiros}} além do motorista. Digite a carga extra em kg abaixo: o app não chuta pesos."
   },
   "details": {
-    "intro": "Estes itens mudam a estimativa. Corrija o que estiver errado.",
     "cityShare": "Parte da distância na cidade",
     "cityShareValue": "{city}% cidade, {highway}% estrada",
     "cityShareUnknown": "Não sei (usar 55% cidade)",
@@ -132,11 +134,8 @@
     "acOn": "Ligado",
     "acOff": "Desligado",
     "load": "Carga extra (passageiros e bagagem além do motorista)",
+    "loadHint": "Passageiros e bagagem, sem contar o motorista.",
     "kgUnit": "kg",
-    "style": "Jeito de dirigir",
-    "styleCalm": "Calmo",
-    "styleNormal": "Normal",
-    "styleAggressive": "Agressivo",
     "fromAi": "Alguns valores abaixo foram lidos da sua descrição pelo Gemini. Confira cada campo antes de calcular."
   },
   "prices": {
@@ -212,7 +211,7 @@
     "aggressive-range": "Dirigir de forma agressiva reduz a eficiência em 10%–40% na cidade e 15%–30% na estrada.",
     "aggressive-likely": "Para o valor provável com direção agressiva: o meio dessas faixas, −25% na cidade e −22,5% na estrada.",
     "heavy-traffic": "Trânsito pesado: a parte de estrada usa o km/L de cidade do carro, porque o anda e para se comporta como o ciclo urbano.",
-    "no-credit": "Direção calma e trânsito leve não ganham bônus: os números do Inmetro já representam o uso típico."
+    "no-credit": "Trânsito leve não ganha bônus: os números do Inmetro já representam o uso típico."
   },
   "compare": {
     "heading": "Comparar dois carros",
@@ -281,7 +280,7 @@
       },
       "s3": {
         "title": "3. Os fatores entram na placa",
-        "body": "Carga extra, direção agressiva e trânsito pesado mudam o km/L. Cada um traz a sua fonte, ou a marca “premissa” quando nenhuma fonte informa o número."
+        "body": "Carga extra e trânsito pesado mudam o km/L. Cada um traz a sua fonte, ou a marca “premissa” quando nenhuma fonte informa o número."
       },
       "s4": {
         "title": "4. Uma faixa, não um número só",
@@ -302,8 +301,6 @@
     "costIdle": "R$ --,--",
     "factorNames": {
       "load": "Carga extra",
-      "aggressive-range": "Direção agressiva, faixa",
-      "aggressive-likely": "Direção agressiva, valor provável",
       "heavy-traffic": "Trânsito pesado"
     }
   }

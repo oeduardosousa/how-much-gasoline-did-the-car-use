@@ -29,7 +29,6 @@ Answer only with JSON that matches the response schema. Use null for anything th
 - airConditioning: true or false only when the text says so.
 - extraLoadKg: only a weight the text states in kilograms. Never estimate the weight of people or luggage. Otherwise null.
 - passengersBesidesDriver: how many people besides the driver, when stated ("I drove alone" = 0).
-- drivingStyle: "aggressive" for fast driving, hard acceleration or braking; "calm" for smooth or economical driving; "normal" only when the text says so. Otherwise null.
 - contradictions: every field for which the text states two incompatible values. Set those fields to null.
 
 There are no fields for fuel, litres, prices, costs or distances. Never compute them.`;

@@ -16,7 +16,6 @@ const NOTHING: ModelOutput = {
   airConditioning: null,
   extraLoadKg: null,
   passengersBesidesDriver: null,
-  drivingStyle: null,
   contradictions: [],
 };
 
@@ -67,15 +66,14 @@ describe("the request sent to Gemini", () => {
 
 describe("clear descriptions", () => {
   it.each([
-    ["pt-BR", "Tudo na estrada, eu e mais 2 pessoas, ar ligado, trânsito livre, dirigindo com calma.", 0, "light", "calm", 2],
-    ["es", "Todo en ciudad, con atasco, aire apagado, manejé rápido. Llevaba 120 kg de equipaje.", 100, "heavy", "aggressive", null],
-    ["en", "Half city, half highway, normal traffic, A/C on, I drove alone, normal driving.", 50, "normal", "normal", 0],
-  ] as const)("%s: applies what the text states", async (locale, text, city, traffic, style, passengers) => {
+    ["pt-BR", "Tudo na estrada, eu e mais 2 pessoas, ar ligado, trânsito livre, dirigindo com calma.", 0, "light", 2],
+    ["es", "Todo en ciudad, con atasco, aire apagado, manejé rápido. Llevaba 120 kg de equipaje.", 100, "heavy", null],
+    ["en", "Half city, half highway, normal traffic, A/C on, I drove alone, normal driving.", 50, "normal", 0],
+  ] as const)("%s: applies what the text states", async (locale, text, city, traffic, passengers) => {
     const answer: ModelOutput = {
       ...NOTHING,
       cityPercent: city,
       traffic,
-      drivingStyle: style,
       airConditioning: locale !== "es",
       extraLoadKg: locale === "es" ? 120 : null,
       passengersBesidesDriver: passengers,
@@ -84,7 +82,7 @@ describe("clear descriptions", () => {
     expect(result.status).toBe("ok");
     expect(result.fields.cityShare).toBe(city / 100);
     expect(result.fields.traffic).toBe(traffic);
-    expect(result.fields.drivingStyle).toBe(style);
+    expect(result.fields).not.toHaveProperty("drivingStyle");
     expect(result.contradictions).toEqual([]);
   });
 

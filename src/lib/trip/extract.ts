@@ -13,7 +13,7 @@ import { LIMITS } from "../estimate/estimate";
 export const DESCRIPTION_MAX = 600;
 export const MAX_PASSENGERS = 8;
 
-export const FIELDS = ["cityShare", "traffic", "airConditioning", "extraLoadKg", "drivingStyle"] as const;
+export const FIELDS = ["cityShare", "traffic", "airConditioning", "extraLoadKg"] as const;
 export type ExtractField = (typeof FIELDS)[number];
 
 /** Drops control characters (keeps line breaks and tabs) and normalises Unicode. */
@@ -41,7 +41,6 @@ export const modelOutputSchema = z
     airConditioning: z.boolean().nullable(),
     extraLoadKg: z.number().min(0).max(LIMITS.maxExtraLoadKg).nullable(),
     passengersBesidesDriver: z.number().int().min(0).max(MAX_PASSENGERS).nullable(),
-    drivingStyle: z.enum(["calm", "normal", "aggressive"]).nullable(),
     contradictions: z.array(z.enum(FIELDS)).max(FIELDS.length),
   })
   .strict();
@@ -59,7 +58,6 @@ export const MODEL_JSON_SCHEMA = {
     airConditioning: nullable({ type: "boolean" }),
     extraLoadKg: nullable({ type: "number", minimum: 0, maximum: LIMITS.maxExtraLoadKg, description: "only a weight stated in kg" }),
     passengersBesidesDriver: nullable({ type: "integer", minimum: 0, maximum: MAX_PASSENGERS }),
-    drivingStyle: nullable({ type: "string", enum: ["calm", "normal", "aggressive"] }),
     contradictions: { type: "array", items: { type: "string", enum: [...FIELDS] }, maxItems: FIELDS.length },
   },
   required: [
@@ -69,7 +67,6 @@ export const MODEL_JSON_SCHEMA = {
     "airConditioning",
     "extraLoadKg",
     "passengersBesidesDriver",
-    "drivingStyle",
     "contradictions",
   ],
   additionalProperties: false,
@@ -80,7 +77,6 @@ export const MODEL_JSON_SCHEMA = {
     "airConditioning",
     "extraLoadKg",
     "passengersBesidesDriver",
-    "drivingStyle",
     "contradictions",
   ],
 } as const;
@@ -92,7 +88,6 @@ export const extractResultSchema = z.object({
     traffic: z.enum(["light", "normal", "heavy"]).nullable(),
     airConditioning: z.boolean().nullable(),
     extraLoadKg: z.number().min(0).max(LIMITS.maxExtraLoadKg).nullable(),
-    drivingStyle: z.enum(["calm", "normal", "aggressive"]).nullable(),
   }),
   passengers: z.number().int().min(0).max(MAX_PASSENGERS).nullable(),
   /** Not in the text: the user sets these. */
@@ -111,7 +106,6 @@ const EMPTY_FIELDS: ExtractResult["fields"] = {
   traffic: null,
   airConditioning: null,
   extraLoadKg: null,
-  drivingStyle: null,
 };
 
 /** Deterministic: turns the validated model answer into what the form applies and asks. */
@@ -125,7 +119,6 @@ export function toExtractResult(output: ModelOutput): ExtractResult {
     traffic: output.traffic,
     airConditioning: output.airConditioning,
     extraLoadKg: output.extraLoadKg,
-    drivingStyle: output.drivingStyle,
   };
   for (const f of contradictions) fields[f] = null;
   const missing = FIELDS.filter((f) => fields[f] === null && !contradictions.includes(f));

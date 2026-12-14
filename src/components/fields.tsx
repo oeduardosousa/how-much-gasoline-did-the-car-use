@@ -90,16 +90,19 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  hideLegend = false,
 }: {
   legend: ReactNode;
   name: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  /** When a visible heading already asks the question, keep the legend for screen readers only. */
+  hideLegend?: boolean;
 }) {
   return (
     <fieldset>
-      <legend className="t-label mb-2">{legend}</legend>
+      <legend className={hideLegend ? "sr-only" : "t-label mb-2"}>{legend}</legend>
       <div className="seg t-label">
         {options.map((option) => (
           <label key={option.value}>
