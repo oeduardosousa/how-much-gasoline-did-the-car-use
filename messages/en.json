@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "How much fuel will the car use? Trip fuel estimator for Brazilian cars",
+    "description": "Estimate litres, cost and ethanol vs gasoline for a trip, from official Inmetro figures for Brazilian cars.",
+    "storyTitle": "How the number is made"
+  },
+  "header": {
+    "wordmark": "Fuel board",
+    "home": "Calculator",
+    "history": "History",
+    "historyCount": "{count, plural, =0 {no trips} one {# trip} other {# trips}}",
+    "language": "Language",
+    "skip": "Skip to the calculator",
+    "languageChanged": "Language: English"
+  },
+  "hero": {
+    "question": "How much fuel will the car use?",
+    "lead": "Pick the car, set the route, describe the trip. You get litres, cost and ethanol vs gasoline, from official Inmetro figures."
+  },
+  "sample": {
+    "tag": "Sample",
+    "banner": "Preview build: trip details and route distances below are sample data. Gemini and Google Maps connect in the next step.",
+    "extract": "Sample details. Gemini is not connected yet, so these are fixed values, not read from your text. Check and edit them.",
+    "route": "Sample distances. Google Maps is not connected yet, so every leg shows a fixed 100 km. Type the real distance for a real estimate.",
+    "map": "Sample map",
+    "mapNote": "The Google map appears here once Maps is connected.",
+    "resultWarning": "This result uses sample distances, not your real route."
+  },
+  "steps": {
+    "car": "Car",
+    "route": "Route",
+    "describe": "Describe the trip",
+    "details": "Check the details",
+    "prices": "Fuel prices",
+    "stepLabel": "Step {n}"
+  },
+  "car": {
+    "label": "Search brand, model, year or version",
+    "placeholder": "e.g. Onix 2024 LT",
+    "coverage": "The catalogue covers cars from {min} to {max} (Inmetro tables). For older cars, type your own km/L.",
+    "manualButton": "Type my own km/L",
+    "useCatalogue": "Search the catalogue instead",
+    "change": "Change car",
+    "results": "{count, plural, =0 {No cars found} one {# car found} other {# cars found}}",
+    "noResults": "No car matches “{query}”. Try fewer words, or type your own km/L.",
+    "minChars": "Type at least 2 characters.",
+    "searching": "Searching…",
+    "searchError": "The car search did not answer. Try again, or type your own km/L.",
+    "retry": "Try again",
+    "city": "City",
+    "highway": "Highway",
+    "source": "Source: Inmetro PBE Veicular, {table}, table date {date}.",
+    "flagged": "This row has unusual figures in the source table. Check them against your car.",
+    "manualTitle": "Your own km/L",
+    "manualHint": "One value is used for both city and highway. Leave ethanol empty if your car does not use it.",
+    "manualGasoline": "Gasoline (km/L)",
+    "manualEthanol": "Ethanol (km/L)",
+    "manualName": "My car",
+    "fuelInTank": "Fuel in the tank",
+    "kmlUnit": "km/L"
+  },
+  "fuel": {
+    "gasoline": "Gasoline",
+    "ethanol": "Ethanol",
+    "flex": "Flex",
+    "short": {
+      "gasoline": "G",
+      "ethanol": "E",
+      "flex": "FLEX"
+    }
+  },
+  "route": {
+    "modeRoute": "Route",
+    "modeManual": "Type the distance",
+    "origin": "Origin",
+    "destination": "Destination",
+    "stop": "Stop {n}",
+    "placePlaceholder": "City or address",
+    "addStop": "Add stop",
+    "maxStops": "Up to {max} stops.",
+    "remove": "Remove {name}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "drag": "Drag to reorder {name}",
+    "find": "Find route",
+    "finding": "Finding the route…",
+    "total": "Total",
+    "leg": "Leg {n}",
+    "legs": "Distance per leg",
+    "distance": "Distance",
+    "distanceHint": "One-way distance in km. Use the odometer or a map.",
+    "kmUnit": "km",
+    "needPlaces": "Enter an origin and a destination.",
+    "mapsError": "Maps is not available right now. Your places are kept. Type the distance to continue.",
+    "useManual": "Type the distance",
+    "moved": "{name} moved to position {position}.",
+    "empty": "Enter an origin and a destination to see the route."
+  },
+  "describe": {
+    "label": "In your own words",
+    "placeholder": "e.g. Mostly highway, two adults and luggage, air on the whole way, some traffic leaving the city.",
+    "count": "{count} / {max}",
+    "notice": "Your text is sent to Google (Gemini) to read the trip details. On the free tier, Google may use it to improve its products. Don't include personal data.",
+    "read": "Read my description",
+    "reading": "Reading your trip…",
+    "empty": "Write a few words about the trip first.",
+    "tooLong": "Keep it under {max} characters.",
+    "error": "Gemini is not available right now. Your text is kept. Fill in the details below yourself.",
+    "fillManually": "Fill in the details myself",
+    "done": "Details filled in. Check them below."
+  },
+  "details": {
+    "intro": "These shape the estimate. Change anything that is wrong.",
+    "cityShare": "City share of the distance",
+    "cityShareValue": "{city}% city, {highway}% highway",
+    "cityShareUnknown": "I don't know (use 55% city)",
+    "traffic": "Traffic",
+    "trafficLight": "Light",
+    "trafficNormal": "Normal",
+    "trafficHeavy": "Heavy",
+    "ac": "Air conditioning",
+    "acOn": "On",
+    "acOff": "Off",
+    "load": "Extra load (passengers and luggage beyond the driver)",
+    "kgUnit": "kg",
+    "style": "Driving style",
+    "styleCalm": "Calm",
+    "styleNormal": "Normal",
+    "styleAggressive": "Aggressive",
+    "fromSample": "From the sample extraction"
+  },
+  "prices": {
+    "intro": "Type what you pay. Prices are never filled in for you.",
+    "gasoline": "Gasoline price per litre",
+    "ethanol": "Ethanol price per litre",
+    "unit": "R$/L",
+    "optional": "Optional: without it you still get litres."
+  },
+  "actions": {
+    "calculate": "Calculate",
+    "calculating": "Calculating…",
+    "save": "Save to history",
+    "saved": "Saved",
+    "reset": "Start over",
+    "cancel": "Cancel",
+    "confirm": "Yes, delete",
+    "keep": "Keep"
+  },
+  "errors": {
+    "fixBelow": "Fix {count, plural, one {# field} other {# fields}} before calculating.",
+    "carMissing": "Pick a car or type your own km/L.",
+    "kmlInvalid": "Type a km/L between {min} and {max}.",
+    "distanceMissing": "Find the route or type the distance.",
+    "distanceInvalid": "Type a distance between 1 and {max} km.",
+    "priceInvalid": "Type a price like 5,79.",
+    "loadInvalid": "Type a load between 0 and {max} kg.",
+    "loading": "Loading…"
+  },
+  "result": {
+    "heading": "Result",
+    "estimate": "Estimate",
+    "idle": "Fill in the steps and press Calculate. The estimate appears here.",
+    "litres": "Litres of {fuel}",
+    "range": "between {low} and {high} L",
+    "rangeGauge": "Range of the estimate",
+    "cost": "Trip cost",
+    "costRange": "between {low} and {high}",
+    "noPrice": "Add the price per litre ({fuel}) to see the cost.",
+    "kml": "Effective {value} km/L for this trip",
+    "distance": "{km} km",
+    "fuelBoard": "Ethanol vs gasoline",
+    "cheaper": "Cheaper",
+    "equal": "Same cost",
+    "saving": "{fuel} saves {amount} on this trip.",
+    "breakEven": "Ethanol pays off below {price} per litre for this car and trip.",
+    "needBothPrices": "Type both prices to compare the fuels.",
+    "singleFuel": "This car runs on {fuel} only.",
+    "announce": "Estimate: about {litres} litres of {fuel}, between {low} and {high}.{cost}",
+    "announceCost": " Costing about {cost}.",
+    "method": "How it was calculated",
+    "methodLink": "See the full story",
+    "stale": "Inputs changed. Press Calculate to update.",
+    "unitL": "L",
+    "idleDigits": "--.-"
+  },
+  "method": {
+    "base": "Start: the car's {source} km/L — city {city}, highway {highway}.",
+    "baseInmetro": "Inmetro",
+    "baseManual": "your own",
+    "split": "Distance {km} km split {city}% city and {highway}% highway, each part divided by its own km/L.",
+    "factorsTitle": "Factors applied",
+    "cited": "Cited",
+    "derived": "Derived",
+    "assumption": "Assumption, approved {date}",
+    "sources": "Sources"
+  },
+  "factors": {
+    "range-band": "Inmetro: 90% of drivers get within ±20% of the published km/L. The range uses km/L × 0.8 to × 1.2.",
+    "default-city-share": "Split unknown: 55% city and 45% highway. This mix reproduces all 984 combustion “Combinado” values in the 2026 Inmetro table within ±0.1 km/L.",
+    "air-conditioning": "No adjustment for air conditioning: Inmetro's published km/L already includes greater A/C use.",
+    "load": "Each extra 100 lb (45.36 kg) lowers fuel economy by about 1%.",
+    "aggressive-range": "Aggressive driving lowers fuel economy by 10%–40% in the city and 15%–30% on the highway.",
+    "aggressive-likely": "For the likely value with aggressive driving: the middle of those ranges, −25% city and −22.5% highway.",
+    "heavy-traffic": "Heavy traffic: the highway part is driven at the car's city km/L, because stop-and-go behaves like the city cycle.",
+    "no-credit": "Calm driving and light traffic get no bonus: Inmetro's figures already represent typical use."
+  },
+  "compare": {
+    "heading": "Compare two cars",
+    "intro": "Same trip, same details and prices, two cars side by side.",
+    "carA": "Car A",
+    "carB": "Car B",
+    "fromCalculator": "From the calculator above",
+    "empty": "Pick a car in step 1 and press Calculate first. Then choose a second car here.",
+    "pickB": "Pick a second car to compare.",
+    "litres": "Litres",
+    "range": "Range",
+    "costGasoline": "Cost on gasoline",
+    "costEthanol": "Cost on ethanol",
+    "noFigure": "No figure",
+    "lower": "Lower",
+    "difference": "{car} uses {litres} L less on this trip."
+  },
+  "history": {
+    "heading": "Trip history",
+    "intro": "Saved only in this browser. Nothing is sent anywhere.",
+    "empty": "No saved trips yet. Calculate a trip and press Save to history.",
+    "backToCalculator": "Go to the calculator",
+    "date": "Date",
+    "route": "Route",
+    "car": "Car",
+    "litres": "Litres",
+    "cost": "Cost",
+    "actions": "Actions",
+    "delete": "Delete",
+    "deleteLabel": "Delete trip from {date}",
+    "confirmDelete": "Delete this trip?",
+    "clearAll": "Clear all",
+    "confirmClear": "Delete all {count} trips? This cannot be undone.",
+    "manualRoute": "Typed distance",
+    "sampleRoute": "Sample distance",
+    "storageError": "This browser blocked saving. History works only while this page is open.",
+    "deleted": "Trip deleted.",
+    "cleared": "History cleared."
+  },
+  "storyTeaser": {
+    "heading": "How the number is made",
+    "body": "Five steps from the Inmetro table to the R$ on the panel, with every factor and its source.",
+    "link": "Read the story"
+  },
+  "footer": {
+    "sources": "Data: Inmetro PBE Veicular tables {min}–{max} (CC BY-ND 3.0, figures extracted with attribution). Adjustment factors: Inmetro, U.S. DOE and AFDC.",
+    "gemini": "Trip descriptions are read by Google Gemini. On the free tier Google may use them to improve its products.",
+    "estimate": "All results are estimates with a range, not a measurement.",
+    "method": "How the number is made",
+    "credit": "A portfolio project. Not affiliated with any fuel company or with Inmetro."
+  },
+  "story": {
+    "eyebrow": "The method, step by step",
+    "title": "How the number is made",
+    "intro": "One example car and an example 100 km trip, worked through the same functions the calculator uses.",
+    "example": "Example: {car}, {year}. The 100 km trip is an example distance, not a real route.",
+    "steps": {
+      "s1": {
+        "title": "1. The car's own figures",
+        "body": "Every estimate starts from Inmetro's published km/L for the exact version: one figure for the city cycle and one for the highway, per fuel. Inmetro already adjusts these lab results for real use, including A/C."
+      },
+      "s2": {
+        "title": "2. The distance splits",
+        "body": "The trip is divided into a city part and a highway part. Each part is divided by its own km/L. When you don't know the split, 55% city is used, the mix behind Inmetro's combined figure."
+      },
+      "s3": {
+        "title": "3. Factors join the board",
+        "body": "Extra load, aggressive driving and heavy traffic each change the km/L. Each one carries its source, or an “assumption” tag when no source states the number."
+      },
+      "s4": {
+        "title": "4. A range, not a single number",
+        "body": "Inmetro says 90% of drivers fall within ±20% of the published figure. So the result is a likely value inside a range, and the gauge shows where it sits."
+      },
+      "s5": {
+        "title": "5. Litres become R$",
+        "body": "Litres times the price you type. The app never fills in a price for you. Type one to see this step flip."
+      }
+    },
+    "boardLitres": "Likely litres",
+    "boardLow": "Low",
+    "boardHigh": "High",
+    "priceLabel": "Your price per litre (R$/L)",
+    "costLabel": "Cost",
+    "back": "Back to the calculator",
+    "split": "{km} km city · {hwy} km highway",
+    "costIdle": "R$--.--",
+    "factorNames": {
+      "load": "Extra load",
+      "aggressive-range": "Aggressive driving, range",
+      "aggressive-likely": "Aggressive driving, likely value",
+      "heavy-traffic": "Heavy traffic"
+    }
+  }
+}

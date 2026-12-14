@@ -1,0 +1,551 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { Calculator as CalcIcon, Sparkles } from "lucide-react";
+import type { Car } from "@/lib/cars/schema";
+import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
+import { LIMITS, type DrivingStyle, type Traffic } from "@/lib/estimate/estimate";
+import { computeTrip, parseLocaleNumber, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
+import { DESCRIPTION_MAX, sampleExtract, sampleRoute } from "@/lib/sample/sample";
+import { CarPicker } from "./CarPicker";
+import { CompareCars } from "./CompareCars";
+import { FieldError, NumberField, SampleNote, Segmented, StepHeading, WarningPlate } from "./fields";
+import { useHistory } from "./HistoryProvider";
+import { Loader } from "./Loader";
+import { carLabel, Nameplate } from "./Nameplate";
+import { ResultPanel, type Snapshot } from "./ResultPanel";
+import { RouteMap, RouteStep, type RouteState } from "./RouteStep";
+
+type CarChoice = { kind: "none" } | { kind: "catalogue"; car: Car } | { kind: "manual"; gasoline: string; ethanol: string };
+
+type Details = {
+  cityUnknown: boolean;
+  cityPct: number;
+  traffic: Traffic;
+  ac: boolean;
+  loadKg: string;
+  style: DrivingStyle;
+  fromSample: boolean;
+};
+
+type Errors = Partial<Record<"car" | "kml" | "distance" | "load" | "priceGasoline" | "priceEthanol", string>>;
+
+const FIELD_FOR_ERROR: Record<keyof Errors, string> = {
+  car: "car-search",
+  kml: "manual-gasoline",
+  distance: "distance-target",
+  load: "extra-load",
+  priceGasoline: "price-gasoline",
+  priceEthanol: "price-ethanol",
+};
+
+function useDemoError(): boolean {
+  const [fail, setFail] = useState(false);
+  useEffect(() => {
+    // ?demo=error shows the Gemini and Maps failure states (sample build only).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFail(new URLSearchParams(window.location.search).get("demo") === "error");
+  }, []);
+  return fail;
+}
+
+export function Calculator({ coverage, intro }: { coverage: { min: number; max: number }; intro: ReactNode }) {
+  const t = useTranslations();
+  const demoError = useDemoError();
+  const history = useHistory();
+
+  const [car, setCar] = useState<CarChoice>({ kind: "none" });
+  const [fuel, setFuel] = useState<Fuel>("gasoline");
+  const [route, setRoute] = useState<RouteState>(() => ({
+    mode: "route",
+    places: [
+      { id: "origin", name: "" },
+      { id: "destination", name: "" },
+    ],
+    manualKm: "",
+    status: "idle",
+    route: null,
+  }));
+  const [description, setDescription] = useState("");
+  const [describeStatus, setDescribeStatus] = useState<"idle" | "loading" | "error" | "done" | "empty" | "long">("idle");
+  const [details, setDetails] = useState<Details>({
+    cityUnknown: true,
+    cityPct: 55,
+    traffic: "normal",
+    ac: false,
+    loadKg: "0",
+    style: "normal",
+    fromSample: false,
+  });
+  const [prices, setPrices] = useState({ gasoline: "", ethanol: "" });
+  const [errors, setErrors] = useState<Errors>({});
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [snapshotKey, setSnapshotKey] = useState("");
+  const [saved, setSaved] = useState(false);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const detailsRef = useRef<HTMLFieldSetElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const kml: KmlByFuel | null = useMemo(() => {
+    if (car.kind === "catalogue") return car.car.kmPerLitre;
+    if (car.kind === "manual") {
+      const pair = (raw: string) => {
+        const v = parseLocaleNumber(raw);
+        return v !== null && v >= KM_PER_LITRE_HARD.min && v <= KM_PER_LITRE_HARD.max ? { city: v, highway: v } : null;
+      };
+      return { gasoline: pair(car.gasoline), ethanol: pair(car.ethanol) };
+    }
+    return null;
+  }, [car]);
+
+  const fuels = (["gasoline", "ethanol"] as const).filter((f) => kml?.[f]);
+  const activeFuel: Fuel = fuels.includes(fuel) ? fuel : (fuels[0] ?? "gasoline");
+
+  const distanceKm =
+    route.mode === "manual" ? parseLocaleNumber(route.manualKm) : route.route && route.status === "done" ? route.route.totalKm : null;
+
+  // Compares parsed values, so reformatting a field on blur ("4.19" → "4,19") is not a change.
+  const inputsKey = JSON.stringify({
+    car: car.kind === "catalogue" ? car.car.id : car.kind,
+    kml,
+    activeFuel,
+    distanceKm,
+    mode: route.mode,
+    city: details.cityUnknown ? null : details.cityPct,
+    traffic: details.traffic,
+    ac: details.ac,
+    load: parseLocaleNumber(details.loadKg || "0"),
+    style: details.style,
+    prices: [parseLocaleNumber(prices.gasoline), parseLocaleNumber(prices.ethanol)],
+  });
+
+  function pickCar(next: Car) {
+    setCar({ kind: "catalogue", car: next });
+    setFuel(next.kmPerLitre.gasoline ? "gasoline" : "ethanol");
+    setErrors((e) => ({ ...e, car: undefined }));
+  }
+
+  async function findRoute() {
+    const places = route.places.map((p) => p.name.trim()).filter(Boolean);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setRoute((s) => ({ ...s, status: "loading", route: null }));
+    try {
+      const result = await sampleRoute(places, { fail: demoError, signal: controller.signal });
+      setRoute((s) => ({ ...s, status: "done", route: result }));
+      setErrors((e) => ({ ...e, distance: undefined }));
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") setRoute((s) => ({ ...s, status: "error" }));
+    }
+  }
+
+  async function readDescription() {
+    if (!description.trim()) return setDescribeStatus("empty");
+    if (description.length > DESCRIPTION_MAX) return setDescribeStatus("long");
+    setDescribeStatus("loading");
+    try {
+      const found = await sampleExtract(description, { fail: demoError });
+      setDetails((d) => ({
+        ...d,
+        cityUnknown: false,
+        cityPct: Math.round(found.cityShare * 100),
+        traffic: found.traffic,
+        ac: found.airConditioning,
+        loadKg: String(found.extraLoadKg),
+        style: found.drivingStyle,
+        fromSample: true,
+      }));
+      setDescribeStatus("done");
+    } catch {
+      setDescribeStatus("error");
+    }
+  }
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (car.kind === "none") next.car = t("errors.carMissing");
+    if (car.kind === "manual" && fuels.length === 0) {
+      next.kml = t("errors.kmlInvalid", { min: KM_PER_LITRE_HARD.min, max: KM_PER_LITRE_HARD.max });
+    }
+    if (distanceKm === null) next.distance = t("errors.distanceMissing");
+    else if (!(distanceKm >= 1 && distanceKm <= LIMITS.maxDistanceKm)) next.distance = t("errors.distanceInvalid", { max: LIMITS.maxDistanceKm });
+    const load = parseLocaleNumber(details.loadKg || "0");
+    if (load === null || load < 0 || load > LIMITS.maxExtraLoadKg) next.load = t("errors.loadInvalid", { max: LIMITS.maxExtraLoadKg });
+    for (const f of ["gasoline", "ethanol"] as const) {
+      const raw = prices[f].trim();
+      if (!raw) continue;
+      const v = parseLocaleNumber(raw);
+      if (v === null || v <= 0 || v > 100) next[f === "gasoline" ? "priceGasoline" : "priceEthanol"] = t("errors.priceInvalid");
+    }
+    return next;
+  }
+
+  function calculate() {
+    const next = validate();
+    setErrors(next);
+    const first = (Object.keys(FIELD_FOR_ERROR) as (keyof Errors)[]).find((k) => next[k]);
+    if (first) {
+      const target = document.getElementById(FIELD_FOR_ERROR[first]);
+      target?.focus();
+      target?.scrollIntoView({ block: "center", behavior: "auto" });
+      return;
+    }
+    if (!kml || distanceKm === null) return;
+    const conditions: TripConditions = {
+      distanceKm,
+      cityShare: details.cityUnknown ? undefined : details.cityPct / 100,
+      traffic: details.traffic,
+      airConditioning: details.ac,
+      extraLoadKg: parseLocaleNumber(details.loadKg || "0") ?? 0,
+      drivingStyle: details.style,
+    };
+    const parsedPrices: Prices = {
+      gasoline: prices.gasoline.trim() ? parseLocaleNumber(prices.gasoline) : null,
+      ethanol: prices.ethanol.trim() ? parseLocaleNumber(prices.ethanol) : null,
+    };
+    const result = computeTrip(conditions, kml, activeFuel, parsedPrices);
+    const places = route.places.map((p) => p.name.trim()).filter(Boolean);
+    setSnapshot({
+      id: `${Date.now()}`,
+      result,
+      distanceKm,
+      sampleDistance: route.mode === "route",
+      kmlSource: car.kind === "catalogue" ? "inmetro" : "manual",
+      kml,
+      carName: car.kind === "catalogue" ? carLabel(car.car) : t("car.manualName"),
+      routeLabel: route.mode === "route" ? places.join(" → ") : t("history.manualRoute"),
+      conditions,
+      prices: parsedPrices,
+      fuel: activeFuel,
+    });
+    setSnapshotKey(inputsKey);
+    setSaved(false);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      resultHeading.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      resultHeading.current?.focus({ preventScroll: true });
+    }
+  }
+
+  function save() {
+    if (!snapshot) return;
+    const main = snapshot.result.main;
+    history.add({
+      id: snapshot.id,
+      savedAt: new Date().toISOString(),
+      car: snapshot.carName,
+      route: snapshot.routeLabel,
+      distanceKm: snapshot.distanceKm,
+      sampleDistance: snapshot.sampleDistance,
+      fuel: main.fuel,
+      litres: main.estimate.litres,
+      cost: main.cost ? main.cost.likely : null,
+    });
+    setSaved(true);
+  }
+
+  const errorCount = Object.values(errors).filter(Boolean).length;
+
+  return (
+    <>
+      <div id="calculator" className="mx-auto grid max-w-[1280px] gap-x-8 gap-y-10 px-4 pb-16 sm:px-6 md:grid-cols-12 md:pb-24 pt-6 md:pt-8">
+        <div className="md:col-span-5">
+        {intro}
+        <form
+          className="space-y-10"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            calculate();
+          }}
+        >
+          {/* 1. Car */}
+          <section aria-labelledby="step-car" className="space-y-4">
+            <StepHeading n={1} id="step-car">
+              {t("steps.car")}
+            </StepHeading>
+            {car.kind === "catalogue" ? (
+              <div className="space-y-3">
+                <Nameplate car={car.car} />
+                <button type="button" className="btn-quiet" onClick={() => setCar({ kind: "none" })}>
+                  {t("car.change")}
+                </button>
+              </div>
+            ) : car.kind === "manual" ? (
+              <fieldset className="space-y-4 border-2 border-ink p-4">
+                <legend className="t-label px-1">{t("car.manualTitle")}</legend>
+                <p className="t-body-sm text-ink-muted">{t("car.manualHint")}</p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <NumberField
+                    id="manual-gasoline"
+                    label={<span className="text-gasoline">{t("car.manualGasoline")}</span>}
+                    unit={t("car.kmlUnit")}
+                    decimals={1}
+                    value={car.gasoline}
+                    onChange={(v) => setCar({ ...car, gasoline: v })}
+                    error={errors.kml}
+                  />
+                  <NumberField
+                    id="manual-ethanol"
+                    label={<span className="text-ethanol">{t("car.manualEthanol")}</span>}
+                    unit={t("car.kmlUnit")}
+                    decimals={1}
+                    value={car.ethanol}
+                    onChange={(v) => setCar({ ...car, ethanol: v })}
+                  />
+                </div>
+                <button type="button" className="btn-quiet" onClick={() => setCar({ kind: "none" })}>
+                  {t("car.useCatalogue")}
+                </button>
+              </fieldset>
+            ) : (
+              <>
+                <CarPicker onPick={pickCar} inputId="car-search" invalid={!!errors.car} describedBy={errors.car ? "car-error" : undefined} />
+                <FieldError id="car-error">{errors.car}</FieldError>
+                <p className="t-body-sm text-ink-muted">{t("car.coverage", { min: coverage.min, max: coverage.max })}</p>
+                <button type="button" className="btn btn-secondary" onClick={() => setCar({ kind: "manual", gasoline: "", ethanol: "" })}>
+                  {t("car.manualButton")}
+                </button>
+              </>
+            )}
+            {fuels.length > 1 && (
+              <Segmented
+                legend={t("car.fuelInTank")}
+                name="fuel"
+                value={activeFuel}
+                onChange={setFuel}
+                options={[
+                  { value: "gasoline", label: t("fuel.gasoline") },
+                  { value: "ethanol", label: t("fuel.ethanol") },
+                ]}
+              />
+            )}
+          </section>
+
+          {/* 2. Route */}
+          <section aria-labelledby="step-route" className="space-y-4">
+            <StepHeading n={2} id="step-route">
+              {t("steps.route")}
+            </StepHeading>
+            <span id="distance-target" tabIndex={-1} />
+            <RouteStep state={route} setState={setRoute} onFind={findRoute} distanceError={errors.distance} errorId="distance-error" />
+          </section>
+
+          {/* 3. Describe */}
+          <section aria-labelledby="step-describe" className="space-y-3">
+            <StepHeading n={3} id="step-describe">
+              {t("steps.describe")}
+            </StepHeading>
+            <label htmlFor="trip-description" className="t-label block">
+              {t("describe.label")}
+            </label>
+            <textarea
+              id="trip-description"
+              rows={4}
+              maxLength={DESCRIPTION_MAX}
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (describeStatus === "empty" || describeStatus === "long") setDescribeStatus("idle");
+              }}
+              placeholder={t("describe.placeholder")}
+              aria-describedby="describe-count describe-notice describe-error"
+              aria-invalid={describeStatus === "empty" || describeStatus === "long" || undefined}
+              className="field min-h-32 resize-y"
+            />
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+              <p id="describe-notice" className="t-body-sm text-ink-muted max-w-[52ch]">
+                {t("describe.notice")}
+              </p>
+              <p id="describe-count" className="num t-body-sm text-ink-muted">
+                {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
+              </p>
+            </div>
+            <FieldError id="describe-error">
+              {describeStatus === "empty" ? t("describe.empty") : describeStatus === "long" ? t("describe.tooLong", { max: DESCRIPTION_MAX }) : null}
+            </FieldError>
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="button" className="btn btn-secondary" onClick={readDescription} disabled={describeStatus === "loading"}>
+                <Sparkles aria-hidden size={20} strokeWidth={2} />
+                {describeStatus === "loading" ? t("describe.reading") : t("describe.read")}
+              </button>
+              {describeStatus === "loading" && <Loader label={t("describe.reading")} hideLabel />}
+            </div>
+            {describeStatus === "error" && (
+              <WarningPlate
+                action={
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => detailsRef.current?.querySelector<HTMLInputElement>("input")?.focus()}
+                  >
+                    {t("describe.fillManually")}
+                  </button>
+                }
+              >
+                {t("describe.error")}
+              </WarningPlate>
+            )}
+            {describeStatus === "done" && <SampleNote tag={t("sample.tag")}>{t("sample.extract")}</SampleNote>}
+          </section>
+
+          {/* 4. Details */}
+          <section aria-labelledby="step-details" className="space-y-4">
+            <StepHeading n={4} id="step-details">
+              {t("steps.details")}
+            </StepHeading>
+            <p className="t-body-sm text-ink-muted">{t("details.intro")}</p>
+            <fieldset ref={detailsRef} className="space-y-5" aria-busy={describeStatus === "loading"}>
+              <legend className="sr-only">{t("steps.details")}</legend>
+              {details.fromSample && (
+                <p className="t-body-sm flex items-center gap-2">
+                  <span className="sample-tag">{t("sample.tag")}</span>
+                  {t("details.fromSample")}
+                </p>
+              )}
+              <div>
+                <label htmlFor="city-share" className="t-label block mb-2">
+                  {t("details.cityShare")}
+                </label>
+                <div className={details.cityUnknown ? "opacity-50" : ""}>
+                  <span className="t-data block" aria-hidden="true">
+                    {t("details.cityShareValue", { city: details.cityPct, highway: 100 - details.cityPct })}
+                  </span>
+                  <input
+                    id="city-share"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={details.cityPct}
+                    disabled={details.cityUnknown}
+                    aria-valuetext={t("details.cityShareValue", { city: details.cityPct, highway: 100 - details.cityPct })}
+                    onChange={(e) => setDetails({ ...details, cityPct: Number(e.target.value) })}
+                    className="h-11 w-full accent-[var(--color-ink)]"
+                  />
+                </div>
+                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={details.cityUnknown}
+                    onChange={(e) => setDetails({ ...details, cityUnknown: e.target.checked })}
+                    className="h-5 w-5 accent-[var(--color-ink)]"
+                  />
+                  <span>{t("details.cityShareUnknown")}</span>
+                </label>
+              </div>
+              <Segmented
+                legend={t("details.traffic")}
+                name="traffic"
+                value={details.traffic}
+                onChange={(traffic) => setDetails({ ...details, traffic })}
+                options={[
+                  { value: "light", label: t("details.trafficLight") },
+                  { value: "normal", label: t("details.trafficNormal") },
+                  { value: "heavy", label: t("details.trafficHeavy") },
+                ]}
+              />
+              <Segmented
+                legend={t("details.ac")}
+                name="ac"
+                value={details.ac ? "on" : "off"}
+                onChange={(v) => setDetails({ ...details, ac: v === "on" })}
+                options={[
+                  { value: "off", label: t("details.acOff") },
+                  { value: "on", label: t("details.acOn") },
+                ]}
+              />
+              <NumberField
+                id="extra-load"
+                label={t("details.load")}
+                unit={t("details.kgUnit")}
+                inputMode="numeric"
+                decimals={0}
+                value={details.loadKg}
+                onChange={(loadKg) => setDetails({ ...details, loadKg })}
+                error={errors.load}
+              />
+              <Segmented
+                legend={t("details.style")}
+                name="style"
+                value={details.style}
+                onChange={(style) => setDetails({ ...details, style })}
+                options={[
+                  { value: "calm", label: t("details.styleCalm") },
+                  { value: "normal", label: t("details.styleNormal") },
+                  { value: "aggressive", label: t("details.styleAggressive") },
+                ]}
+              />
+            </fieldset>
+          </section>
+
+          {/* 5. Prices */}
+          <section aria-labelledby="step-prices" className="space-y-4">
+            <StepHeading n={5} id="step-prices">
+              {t("steps.prices")}
+            </StepHeading>
+            <p className="t-body-sm text-ink-muted">
+              {t("prices.intro")} {t("prices.optional")}
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+              <NumberField
+                id="price-gasoline"
+                label={<span className="text-gasoline">{t("prices.gasoline")}</span>}
+                unit={t("prices.unit")}
+                value={prices.gasoline}
+                onChange={(gasoline) => setPrices((p) => ({ ...p, gasoline }))}
+                error={errors.priceGasoline}
+              />
+              <NumberField
+                id="price-ethanol"
+                label={<span className="text-ethanol">{t("prices.ethanol")}</span>}
+                unit={t("prices.unit")}
+                value={prices.ethanol}
+                onChange={(ethanol) => setPrices((p) => ({ ...p, ethanol }))}
+                error={errors.priceEthanol}
+              />
+            </div>
+          </section>
+
+          <div className="space-y-3 border-t-2 border-ink pt-6">
+            {errorCount > 0 && (
+              <p className="t-body-sm text-error" role="alert">
+                {t("errors.fixBelow", { count: errorCount })}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary w-full sm:w-auto">
+              <CalcIcon aria-hidden size={24} strokeWidth={2} />
+              {t("actions.calculate")}
+            </button>
+          </div>
+        </form>
+        </div>
+
+        <div className="space-y-6 md:col-span-7">
+          {route.mode === "route" && (
+            <div className="hidden md:block">
+              <RouteMap state={route} setState={setRoute} />
+            </div>
+          )}
+          <ResultPanel
+            ref={resultHeading}
+            snapshot={snapshot}
+            stale={!!snapshot && snapshotKey !== inputsKey}
+            onSave={save}
+            saved={saved}
+          />
+        </div>
+      </div>
+
+      <div className="border-t-2 border-ink">
+        <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 md:py-24">
+          <CompareCars snapshot={snapshot} />
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { compareFuels, estimateTrip, tripCost } from "../estimate/estimate";
+import { availableFuels, computeTrip, parseLocaleNumber } from "./compute";
+
+const flex = { gasoline: { city: 14, highway: 15.1 }, ethanol: { city: 9.8, highway: 10.6 } };
+const trip = { distanceKm: 100 };
+
+describe("parseLocaleNumber", () => {
+  it.each([
+    ["5,79", 5.79],
+    ["5.79", 5.79],
+    ["R$ 5,79", 5.79],
+    ["1.234,5", 1234.5],
+    ["1,234.5", 1234.5],
+    ["1.234.567", 1234567],
+    ["120", 120],
+  ])("reads %s as %d", (raw, value) => {
+    expect(parseLocaleNumber(raw)).toBe(value);
+  });
+
+  it.each(["", "abc", "5,", "-3", "1,2,3.4.5", "5..2"])("rejects %s", (raw) => {
+    expect(parseLocaleNumber(raw)).toBeNull();
+  });
+});
+
+describe("computeTrip", () => {
+  it("lists only fuels the car has figures for", () => {
+    expect(availableFuels(flex)).toEqual(["gasoline", "ethanol"]);
+    expect(availableFuels({ gasoline: flex.gasoline, ethanol: null })).toEqual(["gasoline"]);
+  });
+
+  it("uses estimateTrip for each fuel, unchanged", () => {
+    const result = computeTrip(trip, flex, "ethanol", { gasoline: null, ethanol: null });
+    expect(result.isEstimate).toBe(true);
+    expect(result.main.fuel).toBe("ethanol");
+    expect(result.main.estimate).toEqual(estimateTrip({ ...trip, kmPerLitre: flex.ethanol }));
+    expect(result.lines.map((l) => l.fuel)).toEqual(["gasoline", "ethanol"]);
+  });
+
+  it("adds cost only for fuels with a price", () => {
+    const result = computeTrip(trip, flex, "gasoline", { gasoline: 6, ethanol: null });
+    const g = result.lines.find((l) => l.fuel === "gasoline")!;
+    expect(g.cost).toEqual(tripCost(g.estimate.litres, 6));
+    expect(result.lines.find((l) => l.fuel === "ethanol")!.cost).toBeNull();
+    expect(result.comparison).toBeNull();
+  });
+
+  it("compares fuels when both figures and both prices exist", () => {
+    const prices = { gasoline: 6, ethanol: 4 };
+    const result = computeTrip(trip, flex, "gasoline", prices);
+    expect(result.comparison).toEqual(compareFuels(trip, flex, prices));
+  });
+
+  it("falls back to the car's fuel when the chosen one has no figures", () => {
+    const result = computeTrip(trip, { gasoline: flex.gasoline, ethanol: null }, "ethanol", { gasoline: null, ethanol: null });
+    expect(result.main.fuel).toBe("gasoline");
+  });
+
+  it("refuses a car with no figures instead of guessing", () => {
+    expect(() => computeTrip(trip, { gasoline: null, ethanol: null }, "gasoline", { gasoline: null, ethanol: null })).toThrow(RangeError);
+  });
+
+  it("matches a hand calculation: 100 km, 55% city, 14 / 15.1 km/L", () => {
+    const likely = 55 / 14 + 45 / 15.1;
+    const result = computeTrip(trip, flex, "gasoline", { gasoline: 5, ethanol: null });
+    expect(result.main.estimate.litres.likely).toBeCloseTo(likely, 10);
+    expect(result.main.cost!.likely).toBeCloseTo(likely * 5, 10);
+  });
+});

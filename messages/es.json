@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "¿Cuánto combustible gastará el auto? Estimación de consumo para autos brasileños",
+    "description": "Estima litros, costo y etanol o gasolina de un viaje, con las cifras oficiales del Inmetro para autos brasileños.",
+    "storyTitle": "Cómo se hace el número"
+  },
+  "header": {
+    "wordmark": "Tablero de precios",
+    "home": "Calculadora",
+    "history": "Historial",
+    "historyCount": "{count, plural, =0 {ningún viaje} one {# viaje} other {# viajes}}",
+    "language": "Idioma",
+    "skip": "Ir a la calculadora",
+    "languageChanged": "Idioma: español"
+  },
+  "hero": {
+    "question": "¿Cuánto combustible gastará el auto?",
+    "lead": "Elige el auto, arma la ruta y describe el viaje. Obtienes litros, costo y etanol o gasolina, con las cifras oficiales del Inmetro."
+  },
+  "sample": {
+    "tag": "Ejemplo",
+    "banner": "Versión de vista previa: los detalles del viaje y las distancias de la ruta son datos de ejemplo. Gemini y Google Maps se conectan en el próximo paso.",
+    "extract": "Detalles de ejemplo. Gemini aún no está conectado, así que son valores fijos, no leídos de tu texto. Revísalos y edítalos.",
+    "route": "Distancias de ejemplo. Google Maps aún no está conectado, así que cada tramo muestra 100 km fijos. Escribe la distancia real para una estimación real.",
+    "map": "Mapa de ejemplo",
+    "mapNote": "El mapa de Google aparece aquí cuando Maps esté conectado.",
+    "resultWarning": "Este resultado usa distancias de ejemplo, no tu ruta real."
+  },
+  "steps": {
+    "car": "Auto",
+    "route": "Ruta",
+    "describe": "Describe el viaje",
+    "details": "Revisa los detalles",
+    "prices": "Precio del combustible",
+    "stepLabel": "Paso {n}"
+  },
+  "car": {
+    "label": "Busca marca, modelo, año o versión",
+    "placeholder": "ej.: Onix 2024 LT",
+    "coverage": "El catálogo cubre autos de {min} a {max} (tablas del Inmetro). Para autos más antiguos, escribe tu propio km/L.",
+    "manualButton": "Escribir mi km/L",
+    "useCatalogue": "Buscar en el catálogo",
+    "change": "Cambiar auto",
+    "results": "{count, plural, =0 {Ningún auto encontrado} one {# auto encontrado} other {# autos encontrados}}",
+    "noResults": "Ningún auto coincide con “{query}”. Prueba con menos palabras o escribe tu km/L.",
+    "minChars": "Escribe al menos 2 caracteres.",
+    "searching": "Buscando…",
+    "searchError": "La búsqueda de autos no respondió. Inténtalo de nuevo o escribe tu km/L.",
+    "retry": "Reintentar",
+    "city": "Ciudad",
+    "highway": "Carretera",
+    "source": "Fuente: Inmetro PBE Veicular, {table}, fecha de la tabla {date}.",
+    "flagged": "Esta fila tiene cifras inusuales en la tabla de origen. Compáralas con tu auto.",
+    "manualTitle": "Tu propio km/L",
+    "manualHint": "Un solo valor sirve para ciudad y carretera. Deja el etanol vacío si tu auto no lo usa.",
+    "manualGasoline": "Gasolina (km/L)",
+    "manualEthanol": "Etanol (km/L)",
+    "manualName": "Mi auto",
+    "fuelInTank": "Combustible en el tanque",
+    "kmlUnit": "km/L"
+  },
+  "fuel": {
+    "gasoline": "Gasolina",
+    "ethanol": "Etanol",
+    "flex": "Flex",
+    "short": {
+      "gasoline": "G",
+      "ethanol": "E",
+      "flex": "FLEX"
+    }
+  },
+  "route": {
+    "modeRoute": "Ruta",
+    "modeManual": "Escribir la distancia",
+    "origin": "Origen",
+    "destination": "Destino",
+    "stop": "Parada {n}",
+    "placePlaceholder": "Ciudad o dirección",
+    "addStop": "Agregar parada",
+    "maxStops": "Hasta {max} paradas.",
+    "remove": "Quitar {name}",
+    "moveUp": "Subir {name}",
+    "moveDown": "Bajar {name}",
+    "drag": "Arrastra para reordenar {name}",
+    "find": "Buscar ruta",
+    "finding": "Buscando la ruta…",
+    "total": "Total",
+    "leg": "Tramo {n}",
+    "legs": "Distancia por tramo",
+    "distance": "Distancia",
+    "distanceHint": "Distancia de ida en km. Usa el cuentakilómetros o un mapa.",
+    "kmUnit": "km",
+    "needPlaces": "Indica un origen y un destino.",
+    "mapsError": "Maps no está disponible ahora. Tus lugares se conservan. Escribe la distancia para seguir.",
+    "useManual": "Escribir la distancia",
+    "moved": "{name} movido a la posición {position}.",
+    "empty": "Indica un origen y un destino para ver la ruta."
+  },
+  "describe": {
+    "label": "Con tus palabras",
+    "placeholder": "ej.: Casi todo carretera, dos adultos y equipaje, aire todo el camino, algo de tráfico al salir de la ciudad.",
+    "count": "{count} / {max}",
+    "notice": "Tu texto se envía a Google (Gemini) para leer los detalles del viaje. En el plan gratuito, Google puede usarlo para mejorar sus productos. No incluyas datos personales.",
+    "read": "Leer mi descripción",
+    "reading": "Leyendo tu viaje…",
+    "empty": "Escribe primero algunas palabras sobre el viaje.",
+    "tooLong": "Usa menos de {max} caracteres.",
+    "error": "Gemini no está disponible ahora. Tu texto se conserva. Completa tú los detalles de abajo.",
+    "fillManually": "Completar los detalles yo",
+    "done": "Detalles completados. Revísalos abajo."
+  },
+  "details": {
+    "intro": "Estos datos cambian la estimación. Corrige lo que esté mal.",
+    "cityShare": "Parte de la distancia en ciudad",
+    "cityShareValue": "{city}% ciudad, {highway}% carretera",
+    "cityShareUnknown": "No lo sé (usar 55% ciudad)",
+    "traffic": "Tráfico",
+    "trafficLight": "Ligero",
+    "trafficNormal": "Normal",
+    "trafficHeavy": "Pesado",
+    "ac": "Aire acondicionado",
+    "acOn": "Encendido",
+    "acOff": "Apagado",
+    "load": "Carga extra (pasajeros y equipaje además del conductor)",
+    "kgUnit": "kg",
+    "style": "Forma de manejar",
+    "styleCalm": "Tranquila",
+    "styleNormal": "Normal",
+    "styleAggressive": "Agresiva",
+    "fromSample": "De la extracción de ejemplo"
+  },
+  "prices": {
+    "intro": "Escribe lo que pagas. La app nunca completa precios por su cuenta.",
+    "gasoline": "Precio del litro de gasolina",
+    "ethanol": "Precio del litro de etanol",
+    "unit": "R$/L",
+    "optional": "Opcional: sin él igual ves los litros."
+  },
+  "actions": {
+    "calculate": "Calcular",
+    "calculating": "Calculando…",
+    "save": "Guardar en el historial",
+    "saved": "Guardado",
+    "reset": "Empezar de nuevo",
+    "cancel": "Cancelar",
+    "confirm": "Sí, borrar",
+    "keep": "Conservar"
+  },
+  "errors": {
+    "fixBelow": "Corrige {count, plural, one {# campo} other {# campos}} antes de calcular.",
+    "carMissing": "Elige un auto o escribe tu km/L.",
+    "kmlInvalid": "Escribe un km/L entre {min} y {max}.",
+    "distanceMissing": "Busca la ruta o escribe la distancia.",
+    "distanceInvalid": "Escribe una distancia entre 1 y {max} km.",
+    "priceInvalid": "Escribe un precio como 5,79.",
+    "loadInvalid": "Escribe una carga entre 0 y {max} kg.",
+    "loading": "Cargando…"
+  },
+  "result": {
+    "heading": "Resultado",
+    "estimate": "Estimación",
+    "idle": "Completa los pasos y pulsa Calcular. La estimación aparece aquí.",
+    "litres": "Litros de {fuel}",
+    "range": "entre {low} y {high} L",
+    "rangeGauge": "Rango de la estimación",
+    "cost": "Costo del viaje",
+    "costRange": "entre {low} y {high}",
+    "noPrice": "Agrega el precio por litro ({fuel}) para ver el costo.",
+    "kml": "{value} km/L efectivos en este viaje",
+    "distance": "{km} km",
+    "fuelBoard": "Etanol o gasolina",
+    "cheaper": "Más barato",
+    "equal": "Mismo costo",
+    "saving": "{fuel} ahorra {amount} en este viaje.",
+    "breakEven": "El etanol conviene por debajo de {price} por litro para este auto y este viaje.",
+    "needBothPrices": "Escribe los dos precios para comparar los combustibles.",
+    "singleFuel": "Este auto usa solo {fuel}.",
+    "announce": "Estimación: unos {litres} litros de {fuel}, entre {low} y {high}.{cost}",
+    "announceCost": " Con un costo de unos {cost}.",
+    "method": "Cómo se calculó",
+    "methodLink": "Ver la historia completa",
+    "stale": "Los datos cambiaron. Pulsa Calcular para actualizar.",
+    "unitL": "L",
+    "idleDigits": "--,-"
+  },
+  "method": {
+    "base": "Inicio: el km/L {source} del auto — ciudad {city}, carretera {highway}.",
+    "baseInmetro": "del Inmetro",
+    "baseManual": "que escribiste",
+    "split": "Distancia de {km} km dividida en {city}% ciudad y {highway}% carretera, cada parte dividida por su propio km/L.",
+    "factorsTitle": "Factores aplicados",
+    "cited": "Con fuente",
+    "derived": "Derivado",
+    "assumption": "Supuesto, aprobado el {date}",
+    "sources": "Fuentes"
+  },
+  "factors": {
+    "range-band": "Inmetro: el 90% de los conductores queda dentro de ±20% del km/L publicado. El rango usa km/L × 0,8 a × 1,2.",
+    "default-city-share": "División desconocida: 55% ciudad y 45% carretera. Esa mezcla reproduce los 984 valores “Combinado” de autos a combustión de la tabla 2026 del Inmetro con hasta ±0,1 km/L.",
+    "air-conditioning": "Sin ajuste por el aire acondicionado: el km/L publicado por el Inmetro ya incluye un mayor uso del aire.",
+    "load": "Cada 100 lb (45,36 kg) extra reduce la eficiencia en cerca de 1%.",
+    "aggressive-range": "Manejar de forma agresiva reduce la eficiencia entre 10% y 40% en ciudad y entre 15% y 30% en carretera.",
+    "aggressive-likely": "Para el valor probable con manejo agresivo: el centro de esos rangos, −25% en ciudad y −22,5% en carretera.",
+    "heavy-traffic": "Tráfico pesado: la parte de carretera usa el km/L de ciudad del auto, porque el arranca y para se comporta como el ciclo urbano.",
+    "no-credit": "Manejo tranquilo y tráfico ligero no reciben bonificación: las cifras del Inmetro ya representan el uso típico."
+  },
+  "compare": {
+    "heading": "Comparar dos autos",
+    "intro": "Mismo viaje, mismos detalles y precios, dos autos lado a lado.",
+    "carA": "Auto A",
+    "carB": "Auto B",
+    "fromCalculator": "De la calculadora de arriba",
+    "empty": "Elige un auto en el paso 1 y pulsa Calcular primero. Luego elige un segundo auto aquí.",
+    "pickB": "Elige un segundo auto para comparar.",
+    "litres": "Litros",
+    "range": "Rango",
+    "costGasoline": "Costo con gasolina",
+    "costEthanol": "Costo con etanol",
+    "noFigure": "Sin dato",
+    "lower": "Menor",
+    "difference": "{car} gasta {litres} L menos en este viaje."
+  },
+  "history": {
+    "heading": "Historial de viajes",
+    "intro": "Guardado solo en este navegador. No se envía nada.",
+    "empty": "Aún no hay viajes guardados. Calcula un viaje y pulsa Guardar en el historial.",
+    "backToCalculator": "Ir a la calculadora",
+    "date": "Fecha",
+    "route": "Ruta",
+    "car": "Auto",
+    "litres": "Litros",
+    "cost": "Costo",
+    "actions": "Acciones",
+    "delete": "Borrar",
+    "deleteLabel": "Borrar el viaje del {date}",
+    "confirmDelete": "¿Borrar este viaje?",
+    "clearAll": "Borrar todo",
+    "confirmClear": "¿Borrar los {count} viajes? No se puede deshacer.",
+    "manualRoute": "Distancia escrita",
+    "sampleRoute": "Distancia de ejemplo",
+    "storageError": "Este navegador bloqueó el guardado. El historial solo funciona mientras esta página esté abierta.",
+    "deleted": "Viaje borrado.",
+    "cleared": "Historial borrado."
+  },
+  "storyTeaser": {
+    "heading": "Cómo se hace el número",
+    "body": "Cinco pasos desde la tabla del Inmetro hasta el R$ del panel, con cada factor y su fuente.",
+    "link": "Leer la historia"
+  },
+  "footer": {
+    "sources": "Datos: tablas PBE Veicular del Inmetro {min}–{max} (CC BY-ND 3.0, cifras extraídas con atribución). Factores de ajuste: Inmetro, U.S. DOE y AFDC.",
+    "gemini": "Las descripciones de viaje las lee Google Gemini. En el plan gratuito, Google puede usarlas para mejorar sus productos.",
+    "estimate": "Todos los resultados son estimaciones con rango, no una medición.",
+    "method": "Cómo se hace el número",
+    "credit": "Un proyecto de portafolio. Sin relación con ninguna empresa de combustible ni con el Inmetro."
+  },
+  "story": {
+    "eyebrow": "El método, paso a paso",
+    "title": "Cómo se hace el número",
+    "intro": "Un auto de ejemplo y un viaje de ejemplo de 100 km, calculados con las mismas funciones de la calculadora.",
+    "example": "Ejemplo: {car}, {year}. Los 100 km son una distancia de ejemplo, no una ruta real.",
+    "steps": {
+      "s1": {
+        "title": "1. Las cifras del propio auto",
+        "body": "Toda estimación parte del km/L publicado por el Inmetro para la versión exacta: una cifra para el ciclo de ciudad y otra para la carretera, por combustible. El Inmetro ya ajusta esos resultados de laboratorio al uso real, incluido el aire acondicionado."
+      },
+      "s2": {
+        "title": "2. La distancia se divide",
+        "body": "El viaje se divide en una parte de ciudad y otra de carretera. Cada parte se divide por su propio km/L. Si no sabes la división, se usa 55% ciudad, la mezcla detrás de la cifra combinada del Inmetro."
+      },
+      "s3": {
+        "title": "3. Los factores entran al tablero",
+        "body": "La carga extra, el manejo agresivo y el tráfico pesado cambian el km/L. Cada uno lleva su fuente, o la marca “supuesto” cuando ninguna fuente da la cifra."
+      },
+      "s4": {
+        "title": "4. Un rango, no un solo número",
+        "body": "El Inmetro dice que el 90% de los conductores queda dentro de ±20% de la cifra publicada. Por eso el resultado es un valor probable dentro de un rango, y el indicador muestra dónde está."
+      },
+      "s5": {
+        "title": "5. Los litros se vuelven R$",
+        "body": "Litros por el precio que escribes. La app nunca completa un precio por ti. Escribe uno para ver girar este paso."
+      }
+    },
+    "boardLitres": "Litros probables",
+    "boardLow": "Mín.",
+    "boardHigh": "Máx.",
+    "priceLabel": "Tu precio por litro (R$/L)",
+    "costLabel": "Costo",
+    "back": "Volver a la calculadora",
+    "split": "{km} km ciudad · {hwy} km carretera",
+    "costIdle": "R$ --,--",
+    "factorNames": {
+      "load": "Carga extra",
+      "aggressive-range": "Manejo agresivo, rango",
+      "aggressive-likely": "Manejo agresivo, valor probable",
+      "heavy-traffic": "Tráfico pesado"
+    }
+  }
+}

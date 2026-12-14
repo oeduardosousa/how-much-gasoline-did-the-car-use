@@ -1,0 +1,84 @@
+/**
+ * Glue between the form and the estimate engine. Pure and deterministic:
+ * it only picks which km/L figures and prices to pass to estimate.ts.
+ */
+import type { KmPerLitrePair } from "../cars/schema";
+import {
+  compareFuels,
+  estimateTrip,
+  tripCost,
+  type FuelComparison,
+  type Range,
+  type TripEstimate,
+  type TripInput,
+} from "../estimate/estimate";
+
+export type Fuel = "gasoline" | "ethanol";
+export const FUELS: readonly Fuel[] = ["gasoline", "ethanol"];
+
+export type KmlByFuel = { gasoline: KmPerLitrePair | null; ethanol: KmPerLitrePair | null };
+export type Prices = { gasoline: number | null; ethanol: number | null };
+export type TripConditions = Omit<TripInput, "kmPerLitre">;
+
+export type FuelLine = { fuel: Fuel; estimate: TripEstimate; cost: Range | null };
+
+export type TripResult = {
+  isEstimate: true;
+  /** The fuel in the tank: the main figure on the panel. */
+  main: FuelLine;
+  /** One line per fuel the car has figures for. */
+  lines: FuelLine[];
+  /** Ethanol vs gasoline, only when the car has both figures and both prices are set. */
+  comparison: FuelComparison | null;
+};
+
+export function availableFuels(kml: KmlByFuel): Fuel[] {
+  return FUELS.filter((fuel) => kml[fuel] !== null);
+}
+
+export function computeTrip(trip: TripConditions, kml: KmlByFuel, fuel: Fuel, prices: Prices): TripResult {
+  const fuels = availableFuels(kml);
+  if (fuels.length === 0) throw new RangeError("no km/L figures for this car");
+  const lines: FuelLine[] = fuels.map((f) => {
+    const estimate = estimateTrip({ ...trip, kmPerLitre: kml[f]! });
+    const price = prices[f];
+    return { fuel: f, estimate, cost: price ? tripCost(estimate.litres, price) : null };
+  });
+  const main = lines.find((line) => line.fuel === fuel) ?? lines[0];
+  const comparison =
+    kml.gasoline && kml.ethanol && prices.gasoline && prices.ethanol
+      ? compareFuels(trip, { gasoline: kml.gasoline, ethanol: kml.ethanol }, { gasoline: prices.gasoline, ethanol: prices.ethanol })
+      : null;
+  return { isEstimate: true, main, lines, comparison };
+}
+
+/**
+ * Parses a number typed in any of the three locales: "5,79", "5.79",
+ * "1.234,5" and "1,234.5" all work. With both marks, the last one is the
+ * decimal mark; a single mark is a decimal mark; a repeated one groups
+ * thousands. Returns null for anything else.
+ */
+export function parseLocaleNumber(raw: string): number | null {
+  const text = raw.trim().replace(/\s|R\$/g, "");
+  if (!/^\d[\d.,]*$/.test(text) || /[.,]$/.test(text) || /[.,]{2}/.test(text)) return null;
+  // Grouped thousands must come in blocks of three digits.
+  const isGrouped = (whole: string) => /^\d{1,3}([.,]\d{3})+$/.test(whole);
+  const commas = text.split(",").length - 1;
+  const dots = text.split(".").length - 1;
+  let normalized: string;
+  if (commas > 0 && dots > 0) {
+    const decimal = text.lastIndexOf(",") > text.lastIndexOf(".") ? "," : ".";
+    const [whole, fraction] = [text.slice(0, text.lastIndexOf(decimal)), text.slice(text.lastIndexOf(decimal) + 1)];
+    if (whole.includes(decimal) || !isGrouped(whole)) return null;
+    normalized = `${whole.replace(/[.,]/g, "")}.${fraction}`;
+  } else if (commas + dots === 0) {
+    normalized = text;
+  } else if (commas + dots === 1) {
+    normalized = text.replace(",", ".");
+  } else {
+    if (!isGrouped(text)) return null;
+    normalized = text.replace(/[.,]/g, "");
+  }
+  const value = Number(normalized);
+  return Number.isFinite(value) ? value : null;
+}
