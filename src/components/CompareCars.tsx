@@ -7,6 +7,7 @@ import { computeTrip, FUELS, type FuelLine, type TripResult } from "@/lib/trip/c
 import { CarPicker } from "./CarPicker";
 import { carLabel, Nameplate } from "./Nameplate";
 import { useFigures, type Snapshot } from "./ResultPanel";
+import { useCarried } from "./useCarried";
 
 const FUEL_COLOR = { gasoline: "text-gasoline", ethanol: "text-ethanol" } as const;
 /** Litres are shown with one decimal, so a smaller gap reads as a tie. */
@@ -22,6 +23,7 @@ export function CompareCars({ snapshot }: { snapshot: Snapshot | null }) {
   const tc = useTranslations("car");
   const fig = useFigures();
   const [carB, setCarB] = useState<Car | null>(null);
+  useCarried("compare", carB, setCarB);
 
   const resultB: TripResult | null = useMemo(() => {
     if (!snapshot || !carB) return null;

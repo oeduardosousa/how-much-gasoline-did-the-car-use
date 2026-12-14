@@ -6,7 +6,7 @@ import { Calculator as CalcIcon, Sparkles } from "lucide-react";
 import type { Car } from "@/lib/cars/schema";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
 import { LIMITS, type Traffic } from "@/lib/estimate/estimate";
-import { computeTrip, parseLocaleNumber, thousandsMark, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
+import { computeTrip, parseLocaleNumber, relocalizeNumber, thousandsMark, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
 import { DESCRIPTION_MAX, extractResultSchema, type ExtractErrorCode, type ExtractResult } from "@/lib/trip/extract";
 import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
 import { CarPicker } from "./CarPicker";
@@ -19,6 +19,7 @@ import { Loader } from "./Loader";
 import { carLabel, Nameplate } from "./Nameplate";
 import { ResultPanel, type Snapshot } from "./ResultPanel";
 import { RouteMap, RouteStep, type RouteState } from "./RouteStep";
+import { useCarried } from "./useCarried";
 
 /** A little over the server timeout, so the server answers first. */
 const ROUTE_CLIENT_TIMEOUT_MS = 10_000;
@@ -106,6 +107,39 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     if (carFocus.current) carRef.current?.querySelector<HTMLElement>(carFocus.current)?.focus();
     carFocus.current = null;
   }, [car.kind]);
+
+  useCarried(
+    "calculator",
+    { locale, manualRoute: t("history.manualRoute"), car, fuel, route, description, describeStatus, extracted, details, prices, snapshot, snapshotKey, saved },
+    (from) => {
+      const number = (raw: string, grouped = false) => relocalizeNumber(raw, from.locale, locale, grouped);
+      setCar(
+        from.car.kind === "manual"
+          ? { ...from.car, gasoline: number(from.car.gasoline), ethanol: number(from.car.ethanol) }
+          : from.car,
+      );
+      setFuel(from.fuel);
+      // A request in flight was cancelled when its page was left.
+      setRoute({ ...from.route, manualKm: number(from.route.manualKm, true), status: from.route.status === "loading" ? "idle" : from.route.status });
+      setDescription(from.description);
+      setDescribeStatus(from.describeStatus === "loading" ? "idle" : from.describeStatus);
+      setExtracted(from.extracted);
+      setDetails({ ...from.details, loadKg: number(from.details.loadKg, true) });
+      setPrices({ gasoline: number(from.prices.gasoline), ethanol: number(from.prices.ethanol) });
+      // Messages are in the other language; Calculate raises them again.
+      setErrors({});
+      const s = from.snapshot;
+      setSnapshot(
+        s && {
+          ...s,
+          carName: s.car ? s.carName : t("car.manualName"),
+          routeLabel: s.routeLabel === from.manualRoute ? t("history.manualRoute") : s.routeLabel,
+        },
+      );
+      setSnapshotKey(from.snapshotKey);
+      setSaved(from.saved);
+    },
+  );
 
   const kml: KmlByFuel | null = useMemo(() => {
     if (car.kind === "catalogue") return car.car.kmPerLitre;
@@ -442,7 +476,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
           </section>
 
           {/* 3. Describe */}
-          <section aria-labelledby="step-describe" className="space-y-6">
+          <section aria-labelledby="step-describe" className="space-y-4">
             <StepHeading n={3} id="step-describe" hint={t("describe.optional")}>
               {t("steps.describe")}
             </StepHeading>
@@ -462,11 +496,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 placeholder={t("describe.placeholder")}
                 aria-describedby="describe-count describe-error"
                 aria-invalid={describeStatus === "empty" || describeStatus === "long" || undefined}
-                className="field min-h-32 resize-y"
+                className="field block min-h-32 resize-y"
               />
-              <p id="describe-count" className="num mt-2 text-right t-body-sm text-ink-muted">
-                {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
-              </p>
               <FieldError id="describe-error">
                 {describeStatus === "empty" ? t("describe.empty") : describeStatus === "long" ? t("describe.tooLong", { max: DESCRIPTION_MAX }) : null}
               </FieldError>
@@ -477,6 +508,9 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 {describeStatus === "loading" ? t("describe.reading") : t("describe.read")}
               </button>
               {describeStatus === "loading" && <Loader label={t("describe.reading")} hideLabel />}
+              <p id="describe-count" className="num ml-auto t-body-sm text-ink-muted">
+                {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
+              </p>
             </div>
             {(describeStatus === "error" || describeStatus === "rate-limited" || describeStatus === "not-trip") && (
               <WarningPlate

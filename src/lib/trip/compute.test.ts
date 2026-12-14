@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareFuels, estimateTrip, tripCost } from "../estimate/estimate";
-import { availableFuels, computeTrip, kmlFromFillUp, parseLocaleNumber, formatMoney, thousandsMark } from "./compute";
+import { availableFuels, computeTrip, kmlFromFillUp, parseLocaleNumber, formatMoney, thousandsMark, relocalizeNumber } from "./compute";
 
 const flex = { gasoline: { city: 14, highway: 15.1 }, ethanol: { city: 9.8, highway: 10.6 } };
 const trip = { distanceKm: 100 };
@@ -112,5 +112,19 @@ describe("thousands marks and money", () => {
     expect(plain(formatMoney(1234.5, "es"))).toBe("R$ 1.234,50");
     expect(plain(formatMoney(1234.5, "pt-BR"))).toBe("R$ 1.234,50");
     expect(formatMoney(1234.5, "en")).toBe("R$1,234.50");
+  });
+});
+
+describe("relocalizeNumber", () => {
+  it.each([
+    ["1.200", "pt-BR", "en", true, "1200"],
+    ["1,200", "en", "es", true, "1200"],
+    ["6,19", "pt-BR", "en", false, "6.19"],
+    ["5.799", "en", "pt-BR", false, "5,799"],
+    ["1234,5", "es", "en", true, "1234.5"],
+    ["abc", "pt-BR", "en", false, "abc"],
+    ["", "pt-BR", "en", false, ""],
+  ] as const)("rewrites %s from %s to %s", (raw, from, to, grouped, expected) => {
+    expect(relocalizeNumber(raw, from, to, grouped)).toBe(expected);
   });
 });

@@ -108,3 +108,14 @@ export function thousandsMark(locale: string): "." | "," {
 export function formatMoney(value: number, locale: string): string {
   return new Intl.NumberFormat(locale === "es" ? "pt-BR" : locale, { style: "currency", currency: "BRL" }).format(value);
 }
+
+/**
+ * A typed number rewritten for another language, so its value survives the
+ * switch: "1.200" km in Portuguese is "1200" in English, not 1.2. Text that is
+ * not a number stays as typed.
+ */
+export function relocalizeNumber(raw: string, from: string, to: string, grouped = false): string {
+  const value = parseLocaleNumber(raw, grouped ? thousandsMark(from) : undefined);
+  if (from === to || value === null) return raw;
+  return new Intl.NumberFormat(to, { useGrouping: false, maximumFractionDigits: 6 }).format(value);
+}
