@@ -2,6 +2,8 @@
 
 A web app that **estimates** how much fuel a car used, or will use, on a trip, and what it costs. It covers cars sold in Brazil, in English, Portuguese (PT-BR) and Spanish, and it is built to run entirely on free tiers.
 
+**Live site: https://how-much-gasoline.vercel.app**
+
 ![A route from São Paulo to Campinas on the map, with the car's figures and the estimate](docs/screenshots/desktop-map.png)
 
 ## What it does
