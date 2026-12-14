@@ -76,7 +76,7 @@ Package manager: npm. Node: current LTS. Versions: current stable at scaffold ti
 ## Deployment
 
 - **Vercel Hobby (free).** Preview deployments first; production only with the owner's approval.
-- **Domain:** a domain the owner already has (name to be confirmed). Both Google browser key restrictions and the Vercel project must list it, plus the preview URLs.
+- **Domain:** a domain the owner already has (name to be confirmed). The Vercel project must list it. No key runs in the browser, so no website restrictions are needed.
 - Environment variables set by the owner in Vercel and `.env.local`; `.env.example` holds placeholders only.
 
 ## Assumptions
