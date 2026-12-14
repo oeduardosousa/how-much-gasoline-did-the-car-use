@@ -278,6 +278,7 @@
     "credit": "Um projeto de portfólio. Sem vínculo com nenhuma distribuidora de combustível nem com o Inmetro."
   },
   "story": {
+    "source": "Inmetro · {table}",
     "eyebrow": "O método, passo a passo",
     "title": "Como o número é feito",
     "intro": "Um carro de exemplo e uma viagem de exemplo de 100 km, calculados pelas mesmas funções da calculadora.",

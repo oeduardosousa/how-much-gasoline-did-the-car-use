@@ -278,6 +278,7 @@
     "credit": "A portfolio project. Not affiliated with any fuel company or with Inmetro."
   },
   "story": {
+    "source": "Inmetro · {table}",
     "eyebrow": "The method, step by step",
     "title": "How the number is made",
     "intro": "One example car and an example 100 km trip, worked through the same functions the calculator uses.",

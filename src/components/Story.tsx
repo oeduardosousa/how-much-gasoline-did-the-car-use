@@ -142,7 +142,7 @@ export function Story({ car }: { car: Car }) {
                 </div>
                 <div className="slats p-1">
                   <div data-b1 className="flex items-center justify-between bg-slat px-4 py-2">
-                    <span className="t-body-sm text-ink-muted">{tm("baseInmetro")} · {car.source.table}</span>
+                    <span className="t-body-sm text-ink-muted">{t("source", { table: car.source.table })}</span>
                   </div>
                   <div data-b1 className="flex items-baseline justify-between bg-slat px-4 py-1">
                     <span className="t-label">{tc("city")}</span>
