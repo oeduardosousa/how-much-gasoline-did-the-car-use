@@ -194,6 +194,48 @@ body {
       text-decoration-thickness: 3px;
     }
   }
+  /*
+   * Pinned panel easing (see src/lib/soft-sticky.ts). Two scroll-linked bumps:
+   * `translate` pushes it down while it slows into its spot, `transform` lifts
+   * it while it speeds back up. Quadratic segments, matching softOffset().
+   * Gated on support: without a scroll timeline these would play once on load.
+   */
+  @supports (animation-timeline: scroll()) {
+    .soft-sticky[data-soft] {
+      animation-name: soft-sticky-enter, soft-sticky-leave;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block), scroll(root block);
+    }
+  }
+  @keyframes soft-sticky-enter {
+    0% {
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    50% {
+      translate: 0 var(--soft-bump);
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+  @keyframes soft-sticky-leave {
+    0% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    50% {
+      transform: translateY(calc(-1 * var(--soft-bump)));
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
   /* Language plate: one button, a short list drops from its top-right corner. */
   .lang-trigger {
     display: inline-flex;

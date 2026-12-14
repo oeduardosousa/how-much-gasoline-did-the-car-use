@@ -20,6 +20,7 @@ import { carLabel, Nameplate } from "./Nameplate";
 import { ResultPanel, type Snapshot } from "./ResultPanel";
 import { RouteMap, RouteStep, type RouteState } from "./RouteStep";
 import { useCarried } from "./useCarried";
+import { useSoftSticky } from "./useSoftSticky";
 
 /** A little over the server timeout, so the server answers first. */
 const ROUTE_CLIENT_TIMEOUT_MS = 10_000;
@@ -89,6 +90,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   const thousands = thousandsMark(locale);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLDivElement>(null);
   const carRef = useRef<HTMLElement>(null);
   // Choosing or changing the car removes the control that had focus.
   const carFocus = useRef<string | null>(null);
@@ -352,6 +354,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   }
 
   const errorCount = Object.values(errors).filter(Boolean).length;
+  useSoftSticky(asideRef, !snapshot);
 
   return (
     <>
@@ -666,8 +669,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
         </form>
         </div>
 
-        {/* Pinned while short (map + idle board) so the right side never sits empty; a full result is taller than the screen, so it scrolls normally. */}
-        <div className={`space-y-6 md:col-span-5 ${snapshot ? "" : "md:sticky md:top-6 md:self-start"}`}>
+        {/* Pinned in the middle of the screen while short (map + idle board) so the right side never sits empty; a full result is taller than the screen, so it scrolls normally. */}
+        <div ref={asideRef} className={`space-y-6 md:col-span-5 ${snapshot ? "" : "soft-sticky md:sticky md:top-6 md:self-start"}`}>
           {route.mode === "route" && (
             <div className="hidden md:block">
               <RouteMap state={route} setState={setRoute} placement="aside" />
