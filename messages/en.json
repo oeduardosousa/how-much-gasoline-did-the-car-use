@@ -17,11 +17,6 @@
     "question": "How much fuel will the car use?",
     "lead": "Pick the car, set the route, describe the trip. You get litres, cost and ethanol vs gasoline, from official Inmetro figures."
   },
-  "sample": {
-    "tag": "Sample",
-    "banner": "Preview build: trip details read from your description are sample data. Gemini connects in the next step.",
-    "extract": "Sample details. Gemini is not connected yet, so these are fixed values, not read from your text. Check and edit them."
-  },
   "steps": {
     "car": "Car",
     "route": "Route",
@@ -113,7 +108,13 @@
     "tooLong": "Keep it under {max} characters.",
     "error": "Gemini is not available right now. Your text is kept. Fill in the details below yourself.",
     "fillManually": "Fill in the details myself",
-    "done": "Details filled in. Check them below."
+    "done": "Details filled in from your text. Check them below.",
+    "rateLimited": "Too many descriptions read in a short time. Wait a minute, or fill in the details yourself.",
+    "notTrip": "That text does not describe a car trip, so nothing was filled in. Describe the roads, traffic, load or driving, or fill in the details yourself.",
+    "nothingFound": "Your text did not give any trip details, so nothing was filled in.",
+    "missing": "Not in your text, so nothing was guessed. Set these below:",
+    "contradictions": "Your text gives two different answers for these. Pick the right one below:",
+    "askLoad": "{count, plural, one {You mentioned # passenger} other {You mentioned # passengers}} besides the driver. Type the extra load in kg below: the app does not guess weights."
   },
   "details": {
     "intro": "These shape the estimate. Change anything that is wrong.",
@@ -133,7 +134,7 @@
     "styleCalm": "Calm",
     "styleNormal": "Normal",
     "styleAggressive": "Aggressive",
-    "fromSample": "From the sample extraction"
+    "fromAi": "Some values below were read from your description by Gemini. Check every field before calculating."
   },
   "prices": {
     "intro": "Type what you pay. Prices are never filled in for you.",

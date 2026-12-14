@@ -17,11 +17,6 @@
     "question": "Quanto combustível o carro vai gastar?",
     "lead": "Escolha o carro, monte a rota e descreva a viagem. Você recebe litros, custo e etanol ou gasolina, com os números oficiais do Inmetro."
   },
-  "sample": {
-    "tag": "Exemplo",
-    "banner": "Versão de prévia: os detalhes da viagem lidos da sua descrição são dados de exemplo. O Gemini entra na próxima etapa.",
-    "extract": "Detalhes de exemplo. O Gemini ainda não está conectado, então estes são valores fixos, não lidos do seu texto. Confira e edite."
-  },
   "steps": {
     "car": "Carro",
     "route": "Rota",
@@ -113,7 +108,13 @@
     "tooLong": "Use menos de {max} caracteres.",
     "error": "O Gemini não está disponível agora. Seu texto foi mantido. Preencha os detalhes abaixo você mesmo.",
     "fillManually": "Preencher os detalhes eu mesmo",
-    "done": "Detalhes preenchidos. Confira abaixo."
+    "done": "Detalhes preenchidos a partir do seu texto. Confira abaixo.",
+    "rateLimited": "Muitas descrições lidas em pouco tempo. Espere um minuto ou preencha os detalhes você mesmo.",
+    "notTrip": "Esse texto não descreve uma viagem de carro, então nada foi preenchido. Conte sobre as vias, o trânsito, a carga ou o jeito de dirigir, ou preencha os detalhes você mesmo.",
+    "nothingFound": "Seu texto não trouxe detalhes da viagem, então nada foi preenchido.",
+    "missing": "Não está no seu texto, então nada foi chutado. Defina abaixo:",
+    "contradictions": "Seu texto dá duas respostas diferentes para estes. Escolha a certa abaixo:",
+    "askLoad": "{count, plural, one {Você mencionou # passageiro} other {Você mencionou # passageiros}} além do motorista. Digite a carga extra em kg abaixo: o app não chuta pesos."
   },
   "details": {
     "intro": "Estes itens mudam a estimativa. Corrija o que estiver errado.",
@@ -133,7 +134,7 @@
     "styleCalm": "Calmo",
     "styleNormal": "Normal",
     "styleAggressive": "Agressivo",
-    "fromSample": "Da extração de exemplo"
+    "fromAi": "Alguns valores abaixo foram lidos da sua descrição pelo Gemini. Confira cada campo antes de calcular."
   },
   "prices": {
     "intro": "Digite o que você paga. O app nunca preenche preços sozinho.",

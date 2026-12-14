@@ -123,15 +123,6 @@ export function WarningPlate({ children, action }: { children: ReactNode; action
   );
 }
 
-export function SampleNote({ tag, children }: { tag: string; children: ReactNode }) {
-  return (
-    <p className="t-body-sm flex items-start gap-2 border-2 border-dashed border-ink px-3 py-2">
-      <span className="sample-tag shrink-0">{tag}</span>
-      <span>{children}</span>
-    </p>
-  );
-}
-
 export function StepHeading({ n, children, id }: { n: number; children: ReactNode; id?: string }) {
   return (
     <h2 id={id} className="flex items-center gap-3 t-title uppercase">

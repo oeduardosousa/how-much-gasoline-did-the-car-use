@@ -17,11 +17,6 @@
     "question": "¿Cuánto combustible gastará el auto?",
     "lead": "Elige el auto, arma la ruta y describe el viaje. Obtienes litros, costo y etanol o gasolina, con las cifras oficiales del Inmetro."
   },
-  "sample": {
-    "tag": "Ejemplo",
-    "banner": "Versión de vista previa: los detalles del viaje leídos de tu descripción son datos de ejemplo. Gemini se conecta en el próximo paso.",
-    "extract": "Detalles de ejemplo. Gemini aún no está conectado, así que son valores fijos, no leídos de tu texto. Revísalos y edítalos."
-  },
   "steps": {
     "car": "Auto",
     "route": "Ruta",
@@ -111,9 +106,15 @@
     "reading": "Leyendo tu viaje…",
     "empty": "Escribe primero algunas palabras sobre el viaje.",
     "tooLong": "Usa menos de {max} caracteres.",
-    "error": "Gemini no está disponible ahora. Tu texto se conserva. Completa tú los detalles de abajo.",
+    "error": "Gemini no está disponible ahora. Tu texto se mantiene. Completa los detalles de abajo tú mismo.",
     "fillManually": "Completar los detalles yo",
-    "done": "Detalles completados. Revísalos abajo."
+    "done": "Detalles completados a partir de tu texto. Revísalos abajo.",
+    "rateLimited": "Demasiadas descripciones leídas en poco tiempo. Espera un minuto o completa los detalles tú mismo.",
+    "notTrip": "Ese texto no describe un viaje en auto, así que no se completó nada. Cuenta sobre las rutas, el tráfico, la carga o la forma de manejar, o completa los detalles tú mismo.",
+    "nothingFound": "Tu texto no dio detalles del viaje, así que no se completó nada.",
+    "missing": "No está en tu texto, así que no se adivinó nada. Defínelo abajo:",
+    "contradictions": "Tu texto da dos respuestas distintas para estos. Elige la correcta abajo:",
+    "askLoad": "{count, plural, one {Mencionaste # pasajero} other {Mencionaste # pasajeros}} además del conductor. Escribe la carga extra en kg abajo: la app no adivina pesos."
   },
   "details": {
     "intro": "Estos datos cambian la estimación. Corrige lo que esté mal.",
@@ -133,7 +134,7 @@
     "styleCalm": "Tranquila",
     "styleNormal": "Normal",
     "styleAggressive": "Agresiva",
-    "fromSample": "De la extracción de ejemplo"
+    "fromAi": "Algunos valores de abajo los leyó Gemini de tu descripción. Revisa cada campo antes de calcular."
   },
   "prices": {
     "intro": "Escribe lo que pagas. La app nunca completa precios por su cuenta.",

@@ -7,11 +7,12 @@ import type { Car } from "@/lib/cars/schema";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
 import { LIMITS, type DrivingStyle, type Traffic } from "@/lib/estimate/estimate";
 import { computeTrip, parseLocaleNumber, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
-import { DESCRIPTION_MAX, sampleExtract } from "@/lib/sample/sample";
+import { DESCRIPTION_MAX, extractResultSchema, type ExtractErrorCode, type ExtractResult } from "@/lib/trip/extract";
 import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
 import { CarPicker } from "./CarPicker";
 import { CompareCars } from "./CompareCars";
-import { FieldError, NumberField, SampleNote, Segmented, StepHeading, WarningPlate } from "./fields";
+import { DescribeResult } from "./DescribeResult";
+import { FieldError, NumberField, Segmented, StepHeading, WarningPlate } from "./fields";
 import { useHistory } from "./HistoryProvider";
 import { Loader } from "./Loader";
 import { carLabel, Nameplate } from "./Nameplate";
@@ -20,6 +21,9 @@ import { RouteMap, RouteStep, type RouteState } from "./RouteStep";
 
 /** A little over the server timeout, so the server answers first. */
 const ROUTE_CLIENT_TIMEOUT_MS = 10_000;
+const EXTRACT_CLIENT_TIMEOUT_MS = 18_000;
+
+type DescribeStatus = "idle" | "loading" | "error" | "rate-limited" | "done" | "not-trip" | "empty" | "long";
 
 type CarChoice = { kind: "none" } | { kind: "catalogue"; car: Car } | { kind: "manual"; gasoline: string; ethanol: string };
 
@@ -30,7 +34,8 @@ type Details = {
   ac: boolean;
   loadKg: string;
   style: DrivingStyle;
-  fromSample: boolean;
+  /** Some values came from the description: the form says so until the user calculates. */
+  fromAi: boolean;
 };
 
 type Errors = Partial<Record<"car" | "kml" | "distance" | "load" | "priceGasoline" | "priceEthanol", string>>;
@@ -44,20 +49,9 @@ const FIELD_FOR_ERROR: Record<keyof Errors, string> = {
   priceEthanol: "price-ethanol",
 };
 
-function useDemoError(): boolean {
-  const [fail, setFail] = useState(false);
-  useEffect(() => {
-    // ?demo=error shows the Gemini failure state (sample extraction only).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFail(new URLSearchParams(window.location.search).get("demo") === "error");
-  }, []);
-  return fail;
-}
-
 export function Calculator({ coverage, intro }: { coverage: { min: number; max: number }; intro: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale();
-  const demoError = useDemoError();
   const history = useHistory();
 
   const [car, setCar] = useState<CarChoice>({ kind: "none" });
@@ -73,7 +67,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     route: null,
   }));
   const [description, setDescription] = useState("");
-  const [describeStatus, setDescribeStatus] = useState<"idle" | "loading" | "error" | "done" | "empty" | "long">("idle");
+  const [describeStatus, setDescribeStatus] = useState<DescribeStatus>("idle");
+  const [extracted, setExtracted] = useState<ExtractResult | null>(null);
   const [details, setDetails] = useState<Details>({
     cityUnknown: true,
     cityPct: 55,
@@ -81,7 +76,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     ac: false,
     loadKg: "0",
     style: "normal",
-    fromSample: false,
+    fromAi: false,
   });
   const [prices, setPrices] = useState({ gasoline: "", ethanol: "" });
   const [errors, setErrors] = useState<Errors>({});
@@ -91,8 +86,15 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const detailsRef = useRef<HTMLFieldSetElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const describeAbort = useRef<AbortController | null>(null);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      describeAbort.current?.abort();
+    },
+    [],
+  );
 
   const kml: KmlByFuel | null = useMemo(() => {
     if (car.kind === "catalogue") return car.car.kmPerLitre;
@@ -167,24 +169,46 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   }
 
   async function readDescription() {
-    if (!description.trim()) return setDescribeStatus("empty");
+    const text = description.trim();
+    if (!text) return setDescribeStatus("empty");
     if (description.length > DESCRIPTION_MAX) return setDescribeStatus("long");
+    describeAbort.current?.abort();
+    const controller = new AbortController();
+    describeAbort.current = controller;
     setDescribeStatus("loading");
+    setExtracted(null);
     try {
-      const found = await sampleExtract(description, { fail: demoError });
+      const response = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: text, locale }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(EXTRACT_CLIENT_TIMEOUT_MS)]),
+      });
+      const body: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const code = (body as { error?: ExtractErrorCode } | null)?.error;
+        return setDescribeStatus(code === "rate-limited" ? "rate-limited" : "error");
+      }
+      const parsed = extractResultSchema.safeParse(body);
+      if (!parsed.success) return setDescribeStatus("error");
+      const found = parsed.data;
+      setExtracted(found);
+      if (found.status === "not-trip") return setDescribeStatus("not-trip");
+      // Only stated values are applied. Anything missing or contradictory keeps the
+      // form's current value and is listed as a question in DescribeResult.
+      const f = found.fields;
       setDetails((d) => ({
-        ...d,
-        cityUnknown: false,
-        cityPct: Math.round(found.cityShare * 100),
-        traffic: found.traffic,
-        ac: found.airConditioning,
-        loadKg: String(found.extraLoadKg),
-        style: found.drivingStyle,
-        fromSample: true,
+        cityUnknown: f.cityShare === null ? d.cityUnknown : false,
+        cityPct: f.cityShare === null ? d.cityPct : Math.round(f.cityShare * 100),
+        traffic: f.traffic ?? d.traffic,
+        ac: f.airConditioning ?? d.ac,
+        loadKg: f.extraLoadKg === null ? d.loadKg : String(f.extraLoadKg),
+        style: f.drivingStyle ?? d.style,
+        fromAi: Object.values(f).some((v) => v !== null),
       }));
       setDescribeStatus("done");
     } catch {
-      setDescribeStatus("error");
+      if (!controller.signal.aborted) setDescribeStatus("error");
     }
   }
 
@@ -398,7 +422,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
               </button>
               {describeStatus === "loading" && <Loader label={t("describe.reading")} hideLabel />}
             </div>
-            {describeStatus === "error" && (
+            {(describeStatus === "error" || describeStatus === "rate-limited" || describeStatus === "not-trip") && (
               <WarningPlate
                 action={
                   <button
@@ -410,10 +434,10 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                   </button>
                 }
               >
-                {t("describe.error")}
+                {describeStatus === "rate-limited" ? t("describe.rateLimited") : describeStatus === "not-trip" ? t("describe.notTrip") : t("describe.error")}
               </WarningPlate>
             )}
-            {describeStatus === "done" && <SampleNote tag={t("sample.tag")}>{t("sample.extract")}</SampleNote>}
+            <div aria-live="polite">{describeStatus === "done" && extracted && <DescribeResult result={extracted} />}</div>
           </section>
 
           {/* 4. Details */}
@@ -424,12 +448,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
             <p className="t-body-sm text-ink-muted">{t("details.intro")}</p>
             <fieldset ref={detailsRef} className="space-y-5" aria-busy={describeStatus === "loading"}>
               <legend className="sr-only">{t("steps.details")}</legend>
-              {details.fromSample && (
-                <p className="t-body-sm flex items-center gap-2">
-                  <span className="sample-tag">{t("sample.tag")}</span>
-                  {t("details.fromSample")}
-                </p>
-              )}
+              {details.fromAi && <p className="t-body-sm border-l-4 border-ink pl-3">{t("details.fromAi")}</p>}
               <div>
                 <label htmlFor="city-share" className="t-label block mb-2">
                   {t("details.cityShare")}
@@ -453,6 +472,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 </div>
                 <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3">
                   <input
+                    id="city-unknown"
                     type="checkbox"
                     checked={details.cityUnknown}
                     onChange={(e) => setDetails({ ...details, cityUnknown: e.target.checked })}

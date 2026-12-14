@@ -1,10 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import ptBR from "../../messages/pt-BR.json";
 import { flapSequence } from "./flap";
 import { FACTORS } from "./estimate/sources";
-import { DESCRIPTION_MAX, sampleExtract, SampleServiceError } from "./sample/sample";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -40,29 +39,5 @@ describe("flapSequence", () => {
     expect(flapSequence(",", ".")).toEqual(["."]);
     expect(flapSequence(undefined, "4")).toEqual(["4"]);
     expect(flapSequence("4", "4")).toEqual(["4"]);
-  });
-});
-
-describe("sample services", () => {
-  it("marks every extraction as sample data", async () => {
-    vi.useFakeTimers();
-    const details = sampleExtract("some trip");
-    await vi.runAllTimersAsync();
-    expect((await details).sample).toBe(true);
-    vi.useRealTimers();
-  });
-
-  it("rejects empty or too-long descriptions before any call", async () => {
-    await expect(sampleExtract("  ")).rejects.toThrow(RangeError);
-    await expect(sampleExtract("x".repeat(DESCRIPTION_MAX + 1))).rejects.toThrow(RangeError);
-  });
-
-  it("can simulate a service failure for the error state", async () => {
-    vi.useFakeTimers();
-    const failing = sampleExtract("some trip", { fail: true });
-    const check = expect(failing).rejects.toBeInstanceOf(SampleServiceError);
-    await vi.runAllTimersAsync();
-    await check;
-    vi.useRealTimers();
   });
 });

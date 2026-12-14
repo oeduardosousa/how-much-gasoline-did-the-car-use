@@ -15,13 +15,6 @@ export default function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <main>
-      <p className="border-b-2 border-ink bg-slat">
-        <span className="mx-auto flex max-w-[1280px] items-start gap-2 px-4 py-2 t-body-sm sm:px-6">
-          <span className="sample-tag shrink-0">{t("sample.tag")}</span>
-          <span>{t("sample.banner")}</span>
-        </span>
-      </p>
-
       <Calculator
         coverage={{ min: coverage.minYear, max: coverage.maxYear }}
         intro={<Hero question={t("hero.question")} lead={t("hero.lead")} />}
