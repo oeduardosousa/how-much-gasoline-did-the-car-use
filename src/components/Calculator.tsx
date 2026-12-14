@@ -6,7 +6,7 @@ import { Calculator as CalcIcon, Sparkles } from "lucide-react";
 import type { Car } from "@/lib/cars/schema";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
 import { LIMITS, type Traffic } from "@/lib/estimate/estimate";
-import { computeTrip, parseLocaleNumber, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
+import { computeTrip, parseLocaleNumber, thousandsMark, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
 import { DESCRIPTION_MAX, extractResultSchema, type ExtractErrorCode, type ExtractResult } from "@/lib/trip/extract";
 import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
 import { CarPicker } from "./CarPicker";
@@ -85,8 +85,12 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [snapshotKey, setSnapshotKey] = useState("");
   const [saved, setSaved] = useState(false);
+  const thousands = thousandsMark(locale);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
+  const carRef = useRef<HTMLElement>(null);
+  // Choosing or changing the car removes the control that had focus.
+  const carFocus = useRef<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const describeAbort = useRef<AbortController | null>(null);
 
@@ -97,6 +101,11 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     },
     [],
   );
+
+  useEffect(() => {
+    if (carFocus.current) carRef.current?.querySelector<HTMLElement>(carFocus.current)?.focus();
+    carFocus.current = null;
+  }, [car.kind]);
 
   const kml: KmlByFuel | null = useMemo(() => {
     if (car.kind === "catalogue") return car.car.kmPerLitre;
@@ -114,7 +123,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   const activeFuel: Fuel = fuels.includes(fuel) ? fuel : (fuels[0] ?? "gasoline");
 
   const distanceKm =
-    route.mode === "manual" ? parseLocaleNumber(route.manualKm) : route.route && route.status === "done" ? route.route.totalKm : null;
+    route.mode === "manual" ? parseLocaleNumber(route.manualKm, thousands) : route.route && route.status === "done" ? route.route.totalKm : null;
 
   // Compares parsed values, so reformatting a field on blur ("4.19" → "4,19") is not a change.
   const inputsKey = JSON.stringify({
@@ -126,12 +135,13 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     city: details.cityUnknown ? null : details.cityPct,
     traffic: details.traffic,
     ac: details.ac,
-    load: parseLocaleNumber(details.loadKg || "0"),
+    load: parseLocaleNumber(details.loadKg || "0", thousands),
     assumed: [details.cityAssumed, details.loadAssumed],
     prices: [parseLocaleNumber(prices.gasoline), parseLocaleNumber(prices.ethanol)],
   });
 
   function pickCar(next: Car) {
+    carFocus.current = "[data-change-car]";
     setCar({ kind: "catalogue", car: next });
     setFuel(next.kmPerLitre.gasoline ? "gasoline" : "ethanol");
     setErrors((e) => ({ ...e, car: undefined }));
@@ -223,7 +233,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     }
     if (distanceKm === null) next.distance = t("errors.distanceMissing");
     else if (!(distanceKm >= 1 && distanceKm <= LIMITS.maxDistanceKm)) next.distance = t("errors.distanceInvalid", { max: LIMITS.maxDistanceKm });
-    const load = parseLocaleNumber(details.loadKg || "0");
+    const load = parseLocaleNumber(details.loadKg || "0", thousands);
     if (load === null || load < 0 || load > LIMITS.maxExtraLoadKg) next.load = t("errors.loadInvalid", { max: LIMITS.maxExtraLoadKg });
     for (const f of ["gasoline", "ethanol"] as const) {
       const raw = prices[f].trim();
@@ -250,7 +260,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       cityShare: details.cityUnknown ? undefined : details.cityPct / 100,
       traffic: details.traffic,
       airConditioning: details.ac,
-      extraLoadKg: parseLocaleNumber(details.loadKg || "0") ?? 0,
+      extraLoadKg: parseLocaleNumber(details.loadKg || "0", thousands) ?? 0,
     };
     const parsedPrices: Prices = {
       gasoline: prices.gasoline.trim() ? parseLocaleNumber(prices.gasoline) : null,
@@ -277,10 +287,15 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     });
     setSnapshotKey(inputsKey);
     setSaved(false);
-    if (window.matchMedia("(max-width: 1023px)").matches) {
+    // On narrow screens the result is below the form; on wide ones it sits at
+    // the top of the right column, far above the button. Go to it either way.
+    const heading = resultHeading.current;
+    if (!heading) return;
+    const { top, bottom } = heading.getBoundingClientRect();
+    if (window.matchMedia("(max-width: 1023px)").matches || top < 0 || bottom > window.innerHeight) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      resultHeading.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      resultHeading.current?.focus({ preventScroll: true });
+      heading.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      heading.focus({ preventScroll: true });
     }
   }
 
@@ -318,14 +333,22 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
           }}
         >
           {/* 1. Car */}
-          <section aria-labelledby="step-car" className="space-y-4">
+          <section ref={carRef} aria-labelledby="step-car" className="space-y-4">
             <StepHeading n={1} id="step-car">
               {t("steps.car")}
             </StepHeading>
             {car.kind === "catalogue" ? (
               <div className="space-y-3">
                 <Nameplate car={car.car} />
-                <button type="button" className="btn-quiet" onClick={() => setCar({ kind: "none" })}>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  data-change-car
+                  onClick={() => {
+                    carFocus.current = "#car-search";
+                    setCar({ kind: "none" });
+                  }}
+                >
                   {t("car.change")}
                 </button>
               </div>
@@ -361,7 +384,14 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                     document.getElementById(`manual-${filled}`)?.focus();
                   }}
                 />
-                <button type="button" className="btn-quiet" onClick={() => setCar({ kind: "none" })}>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  onClick={() => {
+                    carFocus.current = "#car-search";
+                    setCar({ kind: "none" });
+                  }}
+                >
                   {t("car.useCatalogue")}
                 </button>
               </fieldset>
@@ -376,7 +406,14 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 />
                 <FieldError id="car-error">{errors.car}</FieldError>
                 <p className="t-body-sm text-ink-muted">{t("car.coverage", { min: coverage.min, max: coverage.max })}</p>
-                <button type="button" className="btn btn-secondary" onClick={() => setCar({ kind: "manual", gasoline: "", ethanol: "" })}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    carFocus.current = "#manual-gasoline";
+                    setCar({ kind: "manual", gasoline: "", ethanol: "" });
+                  }}
+                >
                   {t("car.manualButton")}
                 </button>
               </>
@@ -546,6 +583,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 labelClass="sr-only"
                 unit={t("details.kgUnit")}
                 inputMode="numeric"
+                grouped
                 decimals={0}
                 value={details.loadKg}
                 onChange={(loadKg) => setDetails({ ...details, loadKg, loadAssumed: undefined })}

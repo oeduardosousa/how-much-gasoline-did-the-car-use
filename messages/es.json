@@ -198,6 +198,7 @@
     "breakEven": "El etanol conviene por debajo de {price} por litro para este auto y este viaje.",
     "needBothPrices": "Escribe los dos precios para comparar los combustibles.",
     "singleFuel": "Este auto usa solo {fuel}.",
+    "singleFuelTyped": "Solo se indicó el km/L con {fuel}, así que no hay qué comparar.",
     "announce": "Estimación: unos {litres} litros de {fuel}, entre {low} y {high}.{cost}",
     "announceCost": " Con un costo de unos {cost}.",
     "method": "Cómo se calculó",
@@ -207,9 +208,8 @@
     "idleDigits": "--,-"
   },
   "method": {
-    "base": "Inicio: el km/L {source} del auto — ciudad {city}, carretera {highway}.",
-    "baseInmetro": "del Inmetro",
-    "baseManual": "que escribiste",
+    "baseInmetro": "Inicio: el km/L del Inmetro del auto — ciudad {city}, carretera {highway}.",
+    "baseManual": "Inicio: el km/L que escribiste — ciudad {city}, carretera {highway}.",
     "split": "Distancia de {km} km dividida en {city}% ciudad y {highway}% carretera, cada parte dividida por su propio km/L.",
     "factorsTitle": "Factores aplicados",
     "cited": "Con fuente",

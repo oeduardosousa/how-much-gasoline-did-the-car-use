@@ -141,6 +141,7 @@ export function RouteStep({
           unit={t("kmUnit")}
           value={state.manualKm}
           decimals={1}
+          grouped
           onChange={(v) => setState((s) => ({ ...s, manualKm: v }))}
           hint={t("distanceHint")}
           error={distanceError}

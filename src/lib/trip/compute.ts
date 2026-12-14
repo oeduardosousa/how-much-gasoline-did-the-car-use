@@ -67,8 +67,12 @@ export function kmlFromFillUp(km: number | null, litres: number | null): number 
  * "1.234,5" and "1,234.5" all work. With both marks, the last one is the
  * decimal mark; a single mark is a decimal mark; a repeated one groups
  * thousands. Returns null for anything else.
+ *
+ * `thousands` is for whole quantities such as distance and load: the locale's
+ * grouping mark before exactly three digits ("1.200 km" in Portuguese) then
+ * groups thousands. Prices and km/L leave it out, so "5.799" stays a price.
  */
-export function parseLocaleNumber(raw: string): number | null {
+export function parseLocaleNumber(raw: string, thousands?: "." | ","): number | null {
   const text = raw.trim().replace(/\s|R\$/g, "");
   if (!/^\d[\d.,]*$/.test(text) || /[.,]$/.test(text) || /[.,]{2}/.test(text)) return null;
   // Grouped thousands must come in blocks of three digits.
@@ -76,7 +80,9 @@ export function parseLocaleNumber(raw: string): number | null {
   const commas = text.split(",").length - 1;
   const dots = text.split(".").length - 1;
   let normalized: string;
-  if (commas > 0 && dots > 0) {
+  if (thousands && commas + dots === 1 && /^[1-9]\d{0,2}[.,]\d{3}$/.test(text) && text.includes(thousands)) {
+    normalized = text.replace(thousands, "");
+  } else if (commas > 0 && dots > 0) {
     const decimal = text.lastIndexOf(",") > text.lastIndexOf(".") ? "," : ".";
     const [whole, fraction] = [text.slice(0, text.lastIndexOf(decimal)), text.slice(text.lastIndexOf(decimal) + 1)];
     if (whole.includes(decimal) || !isGrouped(whole)) return null;
@@ -91,4 +97,14 @@ export function parseLocaleNumber(raw: string): number | null {
   }
   const value = Number(normalized);
   return Number.isFinite(value) ? value : null;
+}
+
+/** The mark that groups thousands in the three interface languages. */
+export function thousandsMark(locale: string): "." | "," {
+  return locale === "en" ? "," : ".";
+}
+
+/** Reais in the active language. Spanish uses the Brazilian form ("R$ 1.234,56", DESIGN.md), not "BRL". */
+export function formatMoney(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale === "es" ? "pt-BR" : locale, { style: "currency", currency: "BRL" }).format(value);
 }

@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
-import { kmlFromFillUp, parseLocaleNumber, type Fuel } from "@/lib/trip/compute";
+import { kmlFromFillUp, parseLocaleNumber, thousandsMark, type Fuel } from "@/lib/trip/compute";
 import { NumberField, Segmented } from "./fields";
 
 /** Works out km/L from two fill-ups, for cars the catalogue does not have. */
 export function FillUpHelper({ defaultOpen = false, onUse }: { defaultOpen?: boolean; onUse: (fuel: Fuel, value: string) => void }) {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const uid = useId();
   const panelId = `${uid}-panel`;
   const kmId = `${uid}-km`;
@@ -23,7 +24,7 @@ export function FillUpHelper({ defaultOpen = false, onUse }: { defaultOpen?: boo
     if (defaultOpen) document.getElementById(kmId)?.focus();
   }, [defaultOpen, kmId]);
 
-  const kmValue = parseLocaleNumber(km);
+  const kmValue = parseLocaleNumber(km, thousandsMark(locale));
   const litresValue = parseLocaleNumber(litres);
   const invalid = (raw: string, value: number | null) =>
     raw.trim() && !(value !== null && value > 0) ? t("car.fillUp.positive") : undefined;
@@ -71,6 +72,7 @@ export function FillUpHelper({ defaultOpen = false, onUse }: { defaultOpen?: boo
             label={t("car.fillUp.km")}
             unit={t("route.kmUnit")}
             decimals={1}
+            grouped
             value={km}
             onChange={setKm}
             error={invalid(km, kmValue)}

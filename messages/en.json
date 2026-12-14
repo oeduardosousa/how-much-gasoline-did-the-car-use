@@ -198,6 +198,7 @@
     "breakEven": "Ethanol pays off below {price} per litre for this car and trip.",
     "needBothPrices": "Type both prices to compare the fuels.",
     "singleFuel": "This car runs on {fuel} only.",
+    "singleFuelTyped": "Only {fuel} km/L was entered, so there is nothing to compare.",
     "announce": "Estimate: about {litres} litres of {fuel}, between {low} and {high}.{cost}",
     "announceCost": " Costing about {cost}.",
     "method": "How it was calculated",
@@ -207,9 +208,8 @@
     "idleDigits": "--.-"
   },
   "method": {
-    "base": "Start: the car's {source} km/L — city {city}, highway {highway}.",
-    "baseInmetro": "Inmetro",
-    "baseManual": "your own",
+    "baseInmetro": "Start: the car's Inmetro km/L — city {city}, highway {highway}.",
+    "baseManual": "Start: the km/L you typed — city {city}, highway {highway}.",
     "split": "Distance {km} km split {city}% city and {highway}% highway, each part divided by its own km/L.",
     "factorsTitle": "Factors applied",
     "cited": "Cited",

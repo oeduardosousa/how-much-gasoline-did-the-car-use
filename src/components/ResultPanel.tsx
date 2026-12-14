@@ -1,12 +1,12 @@
 "use client";
 
 import { forwardRef, useEffect, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Check, Save } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Car } from "@/lib/cars/schema";
 import { FACTORS, SOURCES, type FactorId, type SourceId } from "@/lib/estimate/sources";
-import type { Fuel, KmlByFuel, Prices, TripConditions, TripResult } from "@/lib/trip/compute";
+import { formatMoney, type Fuel, type KmlByFuel, type Prices, type TripConditions, type TripResult } from "@/lib/trip/compute";
 import { FlapText } from "./FlapText";
 import { Gauge } from "./Gauge";
 
@@ -29,9 +29,10 @@ export type Snapshot = {
 
 export function useFigures() {
   const format = useFormatter();
+  const locale = useLocale();
   return {
     litres: (v: number) => format.number(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-    money: (v: number) => format.number(v, { style: "currency", currency: "BRL" }),
+    money: (v: number) => formatMoney(v, locale),
     kml: (v: number) => format.number(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
     km: (v: number) => format.number(v, { maximumFractionDigits: 1 }),
     pct: (v: number) => format.number(Math.round(v * 100)),
@@ -188,7 +189,7 @@ function FuelBoard({ snapshot }: { snapshot: Snapshot }) {
       </div>
       <div className="mt-3 space-y-1 t-body-sm text-ink-muted">
         {lines.length === 1 ? (
-          <p>{t("singleFuel", { fuel: tf(lines[0].fuel).toLowerCase() })}</p>
+          <p>{t(snapshot.car ? "singleFuel" : "singleFuelTyped", { fuel: tf(lines[0].fuel).toLowerCase() })}</p>
         ) : comparison ? (
           <>
             {comparison.cheaper !== "equal" && (
@@ -231,8 +232,7 @@ function Method({ snapshot }: { snapshot: Snapshot }) {
       </h3>
       <ol className="mt-3 list-decimal space-y-2 pl-5 max-w-[68ch]">
         <li>
-          {t("base", {
-            source: snapshot.kmlSource === "inmetro" ? t("baseInmetro") : t("baseManual"),
+          {t(snapshot.kmlSource === "inmetro" ? "baseInmetro" : "baseManual", {
             city: fig.kml(pair.city),
             highway: fig.kml(pair.highway),
           })}

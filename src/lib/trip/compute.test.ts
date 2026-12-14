@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareFuels, estimateTrip, tripCost } from "../estimate/estimate";
-import { availableFuels, computeTrip, kmlFromFillUp, parseLocaleNumber } from "./compute";
+import { availableFuels, computeTrip, kmlFromFillUp, parseLocaleNumber, formatMoney, thousandsMark } from "./compute";
 
 const flex = { gasoline: { city: 14, highway: 15.1 }, ethanol: { city: 9.8, highway: 10.6 } };
 const trip = { distanceKm: 100 };
@@ -82,5 +82,35 @@ describe("kmlFromFillUp", () => {
     [-10, 30],
   ])("gives nothing for %s km and %s L", (km, litres) => {
     expect(kmlFromFillUp(km, litres)).toBeNull();
+  });
+});
+
+describe("thousands marks and money", () => {
+  it.each([
+    ["1.200", ".", 1200],
+    ["1,200", ",", 1200],
+    ["12.500", ".", 12500],
+    ["1.200", ",", 1.2],
+    ["1,200", ".", 1.2],
+    ["0.125", ".", 0.125],
+    ["103.7", ".", 103.7],
+    ["1.234,5", ".", 1234.5],
+  ] as const)("reads %s with thousands %s as %s", (raw, mark, value) => {
+    expect(parseLocaleNumber(raw, mark)).toBe(value);
+  });
+
+  it("keeps a three-decimal price as a decimal without the mark", () => {
+    expect(parseLocaleNumber("5.799")).toBe(5.799);
+  });
+
+  it("uses the locale's grouping mark", () => {
+    expect([thousandsMark("en"), thousandsMark("pt-BR"), thousandsMark("es")]).toEqual([",", ".", "."]);
+  });
+
+  it("writes reais as R$ in every language", () => {
+    const plain = (s: string) => s.replace(/\s/g, " ");
+    expect(plain(formatMoney(1234.5, "es"))).toBe("R$ 1.234,50");
+    expect(plain(formatMoney(1234.5, "pt-BR"))).toBe("R$ 1.234,50");
+    expect(formatMoney(1234.5, "en")).toBe("R$1,234.50");
   });
 });

@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { useFormatter } from "next-intl";
+import { useFormatter, useLocale } from "next-intl";
 import { AlertTriangle } from "lucide-react";
-import { parseLocaleNumber } from "@/lib/trip/compute";
+import { parseLocaleNumber, thousandsMark } from "@/lib/trip/compute";
 
 export function FieldError({ id, children }: { id: string; children: ReactNode }) {
   if (!children) return null;
@@ -30,6 +30,7 @@ export function NumberField({
   decimals = 2,
   inputMode = "decimal",
   labelClass = "t-label",
+  grouped = false,
 }: {
   id?: string;
   label: ReactNode;
@@ -41,12 +42,15 @@ export function NumberField({
   decimals?: number;
   inputMode?: "decimal" | "numeric";
   labelClass?: string;
+  /** A whole quantity (km, kg): the locale's grouping mark means thousands. */
+  grouped?: boolean;
 }) {
   const uid = useId();
   const inputId = id ?? `${uid}-n`;
   const errorId = `${inputId}-error`;
   const hintId = `${inputId}-hint`;
   const format = useFormatter();
+  const locale = useLocale();
 
   return (
     <div>
@@ -65,7 +69,7 @@ export function NumberField({
           aria-describedby={[error ? errorId : "", hint ? hintId : ""].filter(Boolean).join(" ") || undefined}
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => {
-            const n = parseLocaleNumber(value);
+            const n = parseLocaleNumber(value, grouped ? thousandsMark(locale) : undefined);
             if (n !== null) onChange(format.number(n, { maximumFractionDigits: decimals, useGrouping: false }));
           }}
           className="field num"

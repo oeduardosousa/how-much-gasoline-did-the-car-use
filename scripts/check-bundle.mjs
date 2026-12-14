@@ -1,7 +1,8 @@
 /**
  * Proves no server secret ships to the browser. Run after `next build`.
  * Scans every file in .next/static (what browsers download) for the server
- * variable names and, when they are set in this environment, their values.
+ * variable names and, when they are set in this environment or in
+ * .env.local, their values.
  * Prints only file names, never a secret.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -9,6 +10,13 @@ import { join } from "node:path";
 
 const SERVER_ONLY = ["ORS_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_FALLBACK_MODEL"];
 const root = ".next/static";
+
+// Without this the values in .env.local are unknown here and only names are checked.
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // No .env.local (CI, Vercel): the environment already holds the values.
+}
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
