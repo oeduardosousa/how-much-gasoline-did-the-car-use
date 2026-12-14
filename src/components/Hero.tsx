@@ -44,7 +44,7 @@ export function Hero({ question, lead }: { question: string; lead: string }) {
   const words = question.split(" ");
 
   return (
-    <div ref={ref} className="mb-8">
+    <div ref={ref}>
       <div data-slat className="border-b-4 border-ink pb-4">
         <h1 className="t-display uppercase" style={{ perspective: "400px" }}>
           <span className="sr-only">{question}</span>

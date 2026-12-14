@@ -356,8 +356,9 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   return (
     <>
       <div id="calculator" className="mx-auto grid max-w-[1280px] gap-x-8 gap-y-10 px-4 pb-16 sm:px-6 md:grid-cols-12 md:pb-24 pt-6 md:pt-8">
-        <div className="md:col-span-5">
-        {intro}
+        {/* The question spans the full width; the form and the live aside share the row below. */}
+        <div className="md:col-span-12">{intro}</div>
+        <div className="md:col-span-7">
         <form
           className="space-y-14 md:space-y-16"
           noValidate
@@ -631,7 +632,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
             <StepHeading n={8} id="step-prices" hint={`${t("prices.intro")} ${t("prices.optional")}`}>
               {t("steps.prices")}
             </StepHeading>
-            <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+            <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
               <NumberField
                 id="price-gasoline"
                 label={<span className="text-gasoline">{t("prices.gasoline")}</span>}
@@ -665,7 +666,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
         </form>
         </div>
 
-        <div className="space-y-6 md:col-span-7">
+        {/* Pinned while short (map + idle board) so the right side never sits empty; a full result is taller than the screen, so it scrolls normally. */}
+        <div className={`space-y-6 md:col-span-5 ${snapshot ? "" : "md:sticky md:top-6 md:self-start"}`}>
           {route.mode === "route" && (
             <div className="hidden md:block">
               <RouteMap state={route} setState={setRoute} placement="aside" />
