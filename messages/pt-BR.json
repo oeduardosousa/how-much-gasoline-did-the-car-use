@@ -134,7 +134,8 @@
     "nothingFound": "Seu texto não trouxe detalhes da viagem, então nada foi preenchido.",
     "missing": "Não está no seu texto, então nada foi chutado. Defina abaixo:",
     "contradictions": "Seu texto dá duas respostas diferentes para estes. Escolha a certa abaixo:",
-    "askLoad": "{count, plural, one {Você mencionou # passageiro} other {Você mencionou # passageiros}} além do motorista. Digite a carga extra em kg abaixo: o app não chuta pesos."
+    "askLoad": "{count, plural, one {Você mencionou # passageiro} other {Você mencionou # passageiros}} além do motorista. Digite a carga extra em kg abaixo: o app não chuta pesos.",
+    "assumed": "Presumido a partir do seu texto. Mude o que estiver errado:"
   },
   "details": {
     "cityShare": "Parte da distância na cidade",
@@ -225,7 +226,10 @@
     "aggressive-range": "Dirigir de forma agressiva reduz a eficiência em 10%–40% na cidade e 15%–30% na estrada.",
     "aggressive-likely": "Para o valor provável com direção agressiva: o meio dessas faixas, −25% na cidade e −22,5% na estrada.",
     "heavy-traffic": "Trânsito pesado: a parte de estrada usa o km/L de cidade do carro, porque o anda e para se comporta como o ciclo urbano.",
-    "no-credit": "Trânsito leve não ganha bônus: os números do Inmetro já representam o uso típico."
+    "no-credit": "Trânsito leve não ganha bônus: os números do Inmetro já representam o uso típico.",
+    "mostly-highway": "“Quase tudo estrada”, sem número, é lido como 20% cidade e 80% estrada.",
+    "mostly-city": "“Quase tudo cidade”, sem número, é lido como 80% cidade e 20% estrada.",
+    "adult-weight": "Cada adulto a mais, sem peso informado, conta como 75 kg. Bagagem e crianças não entram: some você mesmo."
   },
   "compare": {
     "heading": "Comparar dois carros",

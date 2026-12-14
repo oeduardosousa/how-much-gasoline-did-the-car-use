@@ -21,6 +21,11 @@ Inmetro's published km/L is already adjusted, using EPA-derived factors adopted 
 | Aggressive driving, range | −10% to −40% in the city and −15% to −30% on the highway, used for the low/high ends. | Cited | [AFDC (DOE)](https://afdc.energy.gov/conserve/driving-behavior); DOE guide p. 1 |
 | Aggressive driving, likely value | Midpoint of the cited ranges: −25% city, −22.5% highway. | **Assumption**, approved 2026-12-12 | none |
 | Heavy traffic | The highway share is driven at the car's own city km/L. | **Assumption**, approved 2026-12-12 | none |
+| "Mostly highway" in a description, no figure | Read as 20% city / 80% highway. | **Assumption**, approved 2026-12-14 | none |
+| "Mostly city" in a description, no figure | Read as 80% city / 20% highway. | **Assumption**, approved 2026-12-14 | none |
+| Extra adults in a description, no weight | 75 kg each. Luggage and children are not counted. | **Assumption**, approved 2026-12-14 | none |
+
+The last three only fill form fields, which stay editable. Gemini labels the wording; the numbers are applied in `src/lib/trip/extract.ts`, and a result that used one lists it.
 
 ## Not used
 

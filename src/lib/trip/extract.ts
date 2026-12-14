@@ -5,13 +5,21 @@
  * The model only labels what the text says. It returns enums, booleans and
  * numbers the user stated, never litres, prices, distances or free text.
  * Everything it does not know is null, and this file turns nulls and
- * contradictions into questions for the user instead of guessing.
+ * contradictions into questions for the user. The only values it fills that
+ * the text did not state are the owner-approved assumptions below, which are
+ * reported so the UI can label them.
  */
 import { z } from "zod";
 import { LIMITS } from "../estimate/estimate";
 
 export const DESCRIPTION_MAX = 600;
 export const MAX_PASSENGERS = 8;
+
+/** Assumptions (approved 2026-12-14), registered in ../estimate/sources.ts. */
+export const MOSTLY_CITY_SHARE = { highway: 0.2, city: 0.8 } as const;
+export const ADULT_KG = 75;
+export const ASSUMPTIONS = ["mostly-highway", "mostly-city", "adult-weight"] as const;
+export type ExtractAssumption = (typeof ASSUMPTIONS)[number];
 
 export const FIELDS = ["cityShare", "traffic", "airConditioning", "extraLoadKg"] as const;
 export type ExtractField = (typeof FIELDS)[number];
@@ -41,6 +49,8 @@ export const modelOutputSchema = z
     airConditioning: z.boolean().nullable(),
     extraLoadKg: z.number().min(0).max(LIMITS.maxExtraLoadKg).nullable(),
     passengersBesidesDriver: z.number().int().min(0).max(MAX_PASSENGERS).nullable(),
+    mostlyOn: z.enum(["city", "highway"]).nullable(),
+    adultsBesidesDriver: z.number().int().min(0).max(MAX_PASSENGERS).nullable(),
     contradictions: z.array(z.enum(FIELDS)).max(FIELDS.length),
   })
   .strict();
@@ -58,6 +68,8 @@ export const MODEL_JSON_SCHEMA = {
     airConditioning: nullable({ type: "boolean" }),
     extraLoadKg: nullable({ type: "number", minimum: 0, maximum: LIMITS.maxExtraLoadKg, description: "only a weight stated in kg" }),
     passengersBesidesDriver: nullable({ type: "integer", minimum: 0, maximum: MAX_PASSENGERS }),
+    mostlyOn: nullable({ type: "string", enum: ["city", "highway"], description: "only for wording like mostly city or mostly highway, without a figure" }),
+    adultsBesidesDriver: nullable({ type: "integer", minimum: 0, maximum: MAX_PASSENGERS }),
     contradictions: { type: "array", items: { type: "string", enum: [...FIELDS] }, maxItems: FIELDS.length },
   },
   required: [
@@ -67,6 +79,8 @@ export const MODEL_JSON_SCHEMA = {
     "airConditioning",
     "extraLoadKg",
     "passengersBesidesDriver",
+    "mostlyOn",
+    "adultsBesidesDriver",
     "contradictions",
   ],
   additionalProperties: false,
@@ -77,6 +91,8 @@ export const MODEL_JSON_SCHEMA = {
     "airConditioning",
     "extraLoadKg",
     "passengersBesidesDriver",
+    "mostlyOn",
+    "adultsBesidesDriver",
     "contradictions",
   ],
 } as const;
@@ -90,6 +106,8 @@ export const extractResultSchema = z.object({
     extraLoadKg: z.number().min(0).max(LIMITS.maxExtraLoadKg).nullable(),
   }),
   passengers: z.number().int().min(0).max(MAX_PASSENGERS).nullable(),
+  /** Values above that come from an assumption, not from a figure in the text. */
+  assumed: z.array(z.enum(ASSUMPTIONS)),
   /** Not in the text: the user sets these. */
   missing: z.array(z.enum(FIELDS)),
   /** Stated two ways: cleared, and the user picks. */
@@ -111,7 +129,7 @@ const EMPTY_FIELDS: ExtractResult["fields"] = {
 /** Deterministic: turns the validated model answer into what the form applies and asks. */
 export function toExtractResult(output: ModelOutput): ExtractResult {
   if (!output.isTripDescription) {
-    return { status: "not-trip", fields: EMPTY_FIELDS, passengers: null, missing: [...FIELDS], contradictions: [], askLoad: false };
+    return { status: "not-trip", fields: EMPTY_FIELDS, passengers: null, assumed: [], missing: [...FIELDS], contradictions: [], askLoad: false };
   }
   const contradictions = FIELDS.filter((f) => output.contradictions.includes(f));
   const fields: ExtractResult["fields"] = {
@@ -120,6 +138,16 @@ export function toExtractResult(output: ModelOutput): ExtractResult {
     airConditioning: output.airConditioning,
     extraLoadKg: output.extraLoadKg,
   };
+  const assumed: ExtractAssumption[] = [];
+  if (fields.cityShare === null && output.mostlyOn !== null && !contradictions.includes("cityShare")) {
+    fields.cityShare = MOSTLY_CITY_SHARE[output.mostlyOn];
+    assumed.push(`mostly-${output.mostlyOn}`);
+  }
+  const adults = output.adultsBesidesDriver ?? 0;
+  if (fields.extraLoadKg === null && adults > 0 && !contradictions.includes("extraLoadKg")) {
+    fields.extraLoadKg = Math.min(adults * ADULT_KG, LIMITS.maxExtraLoadKg);
+    assumed.push("adult-weight");
+  }
   for (const f of contradictions) fields[f] = null;
   const missing = FIELDS.filter((f) => fields[f] === null && !contradictions.includes(f));
   const passengers = output.passengersBesidesDriver;
@@ -127,6 +155,7 @@ export function toExtractResult(output: ModelOutput): ExtractResult {
     status: "ok",
     fields,
     passengers,
+    assumed,
     missing,
     contradictions,
     askLoad: fields.extraLoadKg === null && passengers !== null && passengers > 0,

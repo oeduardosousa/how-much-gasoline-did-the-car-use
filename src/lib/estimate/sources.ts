@@ -39,7 +39,10 @@ export type FactorId =
   | "aggressive-range"
   | "aggressive-likely"
   | "heavy-traffic"
-  | "no-credit";
+  | "no-credit"
+  | "mostly-highway"
+  | "mostly-city"
+  | "adult-weight";
 
 export type Factor = {
   id: FactorId;
@@ -108,5 +111,26 @@ export const FACTORS: Record<FactorId, Factor> = {
     statement:
       "Calm driving, light traffic and no air-conditioning get no bonus over the published figure: Inmetro's figures already represent typical use.",
     sources: ["inmetro-method"],
+  },
+  "mostly-highway": {
+    id: "mostly-highway",
+    status: "assumption",
+    statement: "A description that says mostly highway, with no figure, is read as 20% city and 80% highway.",
+    sources: [],
+    approvedOn: "2026-12-14",
+  },
+  "mostly-city": {
+    id: "mostly-city",
+    status: "assumption",
+    statement: "A description that says mostly city, with no figure, is read as 80% city and 20% highway.",
+    sources: [],
+    approvedOn: "2026-12-14",
+  },
+  "adult-weight": {
+    id: "adult-weight",
+    status: "assumption",
+    statement: "A description that mentions extra adults, with no weight, counts 75 kg each. Luggage and children are not included.",
+    sources: [],
+    approvedOn: "2026-12-14",
   },
 };

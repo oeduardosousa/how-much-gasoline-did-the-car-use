@@ -134,7 +134,8 @@
     "nothingFound": "Your text did not give any trip details, so nothing was filled in.",
     "missing": "Not in your text, so nothing was guessed. Set these below:",
     "contradictions": "Your text gives two different answers for these. Pick the right one below:",
-    "askLoad": "{count, plural, one {You mentioned # passenger} other {You mentioned # passengers}} besides the driver. Type the extra load in kg below: the app does not guess weights."
+    "askLoad": "{count, plural, one {You mentioned # passenger} other {You mentioned # passengers}} besides the driver. Type the extra load in kg below: the app does not guess weights.",
+    "assumed": "Assumed from your words. Change anything that is wrong:"
   },
   "details": {
     "cityShare": "City share of the distance",
@@ -225,7 +226,10 @@
     "aggressive-range": "Aggressive driving lowers fuel economy by 10%–40% in the city and 15%–30% on the highway.",
     "aggressive-likely": "For the likely value with aggressive driving: the middle of those ranges, −25% city and −22.5% highway.",
     "heavy-traffic": "Heavy traffic: the highway part is driven at the car's city km/L, because stop-and-go behaves like the city cycle.",
-    "no-credit": "Light traffic gets no bonus: Inmetro's figures already represent typical use."
+    "no-credit": "Light traffic gets no bonus: Inmetro's figures already represent typical use.",
+    "mostly-highway": "“Mostly highway” with no figure is read as 20% city, 80% highway.",
+    "mostly-city": "“Mostly city” with no figure is read as 80% city, 20% highway.",
+    "adult-weight": "Each extra adult with no weight given counts as 75 kg. Luggage and children are not included: add them yourself."
   },
   "compare": {
     "heading": "Compare two cars",

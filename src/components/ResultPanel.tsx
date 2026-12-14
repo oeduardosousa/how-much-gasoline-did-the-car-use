@@ -18,6 +18,8 @@ export type Snapshot = {
   carName: string;
   routeLabel: string;
   conditions: TripConditions;
+  /** Assumptions that filled trip conditions from the description. */
+  assumed: FactorId[];
   prices: Prices;
   fuel: Fuel;
 };
@@ -208,7 +210,7 @@ function Method({ snapshot }: { snapshot: Snapshot }) {
   const main = snapshot.result.main;
   const pair = snapshot.kml[main.fuel]!;
   const city = main.estimate.cityShare;
-  const factors = main.estimate.factors;
+  const factors = [...main.estimate.factors, ...snapshot.assumed];
   const sources = Array.from(new Set(factors.flatMap((id) => FACTORS[id].sources))) as SourceId[];
 
   function status(id: FactorId) {

@@ -16,6 +16,8 @@ const NOTHING: ModelOutput = {
   airConditioning: null,
   extraLoadKg: null,
   passengersBesidesDriver: null,
+  mostlyOn: null,
+  adultsBesidesDriver: null,
   contradictions: [],
 };
 
@@ -100,11 +102,45 @@ describe("clear descriptions", () => {
   });
 });
 
+describe("approved assumptions for vague wording", () => {
+  it.each([
+    ["highway", 0.2, "mostly-highway"],
+    ["city", 0.8, "mostly-city"],
+  ] as const)("reads mostly %s as %d city and reports the assumption", async (mostlyOn, share, id) => {
+    const result = await run("trip", "en", model({ ...NOTHING, mostlyOn }));
+    expect(result.fields.cityShare).toBe(share);
+    expect(result.assumed).toEqual([id]);
+    expect(result.missing).not.toContain("cityShare");
+  });
+
+  it("counts 75 kg for each extra adult, not for children", async () => {
+    const result = await run("trip", "en", model({ ...NOTHING, passengersBesidesDriver: 3, adultsBesidesDriver: 2 }));
+    expect(result.fields.extraLoadKg).toBe(150);
+    expect(result.assumed).toEqual(["adult-weight"]);
+    expect(result.askLoad).toBe(false);
+  });
+
+  it("still asks for the load when only children are mentioned", async () => {
+    const result = await run("trip", "en", model({ ...NOTHING, passengersBesidesDriver: 2, adultsBesidesDriver: 0 }));
+    expect(result.fields.extraLoadKg).toBeNull();
+    expect(result.askLoad).toBe(true);
+  });
+
+  it("never overrides a stated figure or a contradiction", async () => {
+    const stated = await run("trip", "en", model({ ...NOTHING, cityPercent: 40, mostlyOn: "highway", extraLoadKg: 30, adultsBesidesDriver: 2 }));
+    expect(stated.fields).toMatchObject({ cityShare: 0.4, extraLoadKg: 30 });
+    expect(stated.assumed).toEqual([]);
+    const clash = await run("trip", "en", model({ ...NOTHING, mostlyOn: "city", contradictions: ["cityShare"] }));
+    expect(clash.fields.cityShare).toBeNull();
+    expect(clash.assumed).toEqual([]);
+  });
+});
+
 describe("vague descriptions: nothing guessed, everything asked", () => {
   it.each([
     ["pt-BR", "Fui viajar no fim de semana."],
     ["es", "Un viaje normal, nada especial."],
-    ["en", "Just a trip, mostly highway I think."],
+    ["en", "Just a trip, some roads."],
   ] as const)("%s", async (locale, text) => {
     const result = await run(text, locale, model(NOTHING));
     expect(result.status).toBe("ok");

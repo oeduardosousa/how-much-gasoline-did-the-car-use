@@ -34,6 +34,9 @@ type Details = {
   traffic: Traffic;
   ac: boolean;
   loadKg: string;
+  /** Assumptions still behind the current values; editing a value drops its own. */
+  cityAssumed?: "mostly-highway" | "mostly-city";
+  loadAssumed?: "adult-weight";
   /** Some values came from the description: the form says so until the user calculates. */
   fromAi: boolean;
 };
@@ -124,6 +127,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     traffic: details.traffic,
     ac: details.ac,
     load: parseLocaleNumber(details.loadKg || "0"),
+    assumed: [details.cityAssumed, details.loadAssumed],
     prices: [parseLocaleNumber(prices.gasoline), parseLocaleNumber(prices.ethanol)],
   });
 
@@ -201,6 +205,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
         traffic: f.traffic ?? d.traffic,
         ac: f.airConditioning ?? d.ac,
         loadKg: f.extraLoadKg === null ? d.loadKg : String(f.extraLoadKg),
+        cityAssumed: f.cityShare === null ? d.cityAssumed : found.assumed.find((a) => a !== "adult-weight"),
+        loadAssumed: f.extraLoadKg === null ? d.loadAssumed : found.assumed.find((a) => a === "adult-weight"),
         fromAi: Object.values(f).some((v) => v !== null),
       }));
       setDescribeStatus("done");
@@ -261,6 +267,10 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       carName: car.kind === "catalogue" ? carLabel(car.car) : t("car.manualName"),
       routeLabel: route.mode === "route" ? places.join(" → ") : t("history.manualRoute"),
       conditions,
+      assumed: [
+        details.cityUnknown ? undefined : details.cityAssumed,
+        conditions.extraLoadKg ? details.loadAssumed : undefined,
+      ].filter((a) => a !== undefined),
       prices: parsedPrices,
       fuel: activeFuel,
     });
@@ -473,7 +483,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                     value={details.cityPct}
                     disabled={details.cityUnknown}
                     aria-valuetext={t("details.cityShareValue", { city: details.cityPct, highway: 100 - details.cityPct })}
-                    onChange={(e) => setDetails({ ...details, cityPct: Number(e.target.value) })}
+                    onChange={(e) => setDetails({ ...details, cityPct: Number(e.target.value), cityAssumed: undefined })}
                     className="h-11 w-full accent-[var(--color-ink)]"
                   />
                 </div>
@@ -537,7 +547,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                 inputMode="numeric"
                 decimals={0}
                 value={details.loadKg}
-                onChange={(loadKg) => setDetails({ ...details, loadKg })}
+                onChange={(loadKg) => setDetails({ ...details, loadKg, loadAssumed: undefined })}
                 error={errors.load}
               />
             </section>

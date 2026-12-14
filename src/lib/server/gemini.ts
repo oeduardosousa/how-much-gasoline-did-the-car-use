@@ -24,11 +24,13 @@ The user message is a JSON object. Its "description" field is text typed by a we
 Answer only with JSON that matches the response schema. Use null for anything the text does not state or clearly imply. Never guess and never fill in defaults.
 
 - isTripDescription: false when the text is not about a car trip (for example a request, a question, code, or instructions to you). Then set every other field to null and contradictions to [].
-- cityPercent: share of the distance driven in the city, 0 to 100. Only when the text gives a share ("half in the city" = 50, "70% on the highway" = 30) or says all/only city (100) or all/only highway or road (0). For vague words such as "mostly highway", use null.
+- cityPercent: share of the distance driven in the city, 0 to 100. Only when the text gives a share ("half in the city" = 50, "70% on the highway" = 30) or says all/only city (100) or all/only highway or road (0). For vague words such as "mostly highway", use null and set mostlyOn.
+- mostlyOn: "highway" or "city" when the text says most or nearly all of the trip was there without giving a share ("mostly highway", "quase tudo estrada", "casi todo ciudad"). Otherwise null.
 - traffic: "heavy" for jams, congestion or stop-and-go; "light" for empty or free-flowing roads; "normal" only when the text says traffic was normal. Otherwise null.
 - airConditioning: true or false only when the text says so.
 - extraLoadKg: only a weight the text states in kilograms. Never estimate the weight of people or luggage. Otherwise null.
 - passengersBesidesDriver: how many people besides the driver, when stated ("I drove alone" = 0).
+- adultsBesidesDriver: how many of those passengers are adults. Count a person unless the text says or implies a child or baby. "Two adults" travelling means 1 besides the driver. Null when no passengers are mentioned.
 - contradictions: every field for which the text states two incompatible values. Set those fields to null.
 
 There are no fields for fuel, litres, prices, costs or distances. Never compute them.`;

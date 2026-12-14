@@ -134,7 +134,8 @@
     "nothingFound": "Tu texto no dio detalles del viaje, así que no se completó nada.",
     "missing": "No está en tu texto, así que no se adivinó nada. Defínelo abajo:",
     "contradictions": "Tu texto da dos respuestas distintas para estos. Elige la correcta abajo:",
-    "askLoad": "{count, plural, one {Mencionaste # pasajero} other {Mencionaste # pasajeros}} además del conductor. Escribe la carga extra en kg abajo: la app no adivina pesos."
+    "askLoad": "{count, plural, one {Mencionaste # pasajero} other {Mencionaste # pasajeros}} además del conductor. Escribe la carga extra en kg abajo: la app no adivina pesos.",
+    "assumed": "Supuesto a partir de tu texto. Cambia lo que esté mal:"
   },
   "details": {
     "cityShare": "Parte de la distancia en ciudad",
@@ -225,7 +226,10 @@
     "aggressive-range": "Manejar de forma agresiva reduce la eficiencia entre 10% y 40% en ciudad y entre 15% y 30% en carretera.",
     "aggressive-likely": "Para el valor probable con manejo agresivo: el centro de esos rangos, −25% en ciudad y −22,5% en carretera.",
     "heavy-traffic": "Tráfico pesado: la parte de carretera usa el km/L de ciudad del auto, porque el arranca y para se comporta como el ciclo urbano.",
-    "no-credit": "El tráfico ligero no recibe bonificación: las cifras del Inmetro ya representan el uso típico."
+    "no-credit": "El tráfico ligero no recibe bonificación: las cifras del Inmetro ya representan el uso típico.",
+    "mostly-highway": "“Casi todo carretera”, sin cifra, se lee como 20 % ciudad y 80 % carretera.",
+    "mostly-city": "“Casi todo ciudad”, sin cifra, se lee como 80 % ciudad y 20 % carretera.",
+    "adult-weight": "Cada adulto adicional, sin peso indicado, cuenta como 75 kg. El equipaje y los niños no se incluyen: súmalos tú."
   },
   "compare": {
     "heading": "Comparar dos autos",
