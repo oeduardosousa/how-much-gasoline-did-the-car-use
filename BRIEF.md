@@ -28,7 +28,7 @@ The project must prove four things, equally:
 ## Features
 
 1. **Pick a car.** Searchable by brand, model, year and version. If a car has no data, the user types their own km/L; the app never guesses silently. The car picker states plainly that the catalogue only holds cars from 2009 onwards (the first year Inmetro published), so older cars need their own km/L. The year range shown comes from the car JSON's coverage metadata, not a hard-coded number, so it stays true if a year is added or dropped.
-2. **Route.** Google Maps place autocomplete for origin, destination and up to 10 ordered stops (add, remove, reorder). Total and per-leg distance, route drawn on the map. Or type the distance manually.
+2. **Route.** Place autocomplete (openrouteservice) for origin, destination and up to 10 ordered stops (add, remove, reorder). Total and per-leg distance, route drawn on the map (MapLibre with OpenFreeMap tiles). Or type the distance manually.
 3. **Describe the trip in your own words.** Gemini extracts city/highway share, traffic, air conditioning, load and driving style. Missing essentials are asked for, not guessed.
 4. **Review extracted details.** Every extracted field is editable before calculating.
 5. **Result.** Litres (likely value and range), trip cost in R$, and how it was calculated. Labelled as an estimate.
@@ -43,11 +43,11 @@ Units everywhere: km, litres, km/L, R$. Number formatting follows the active loc
 
 - [ ] A visitor reaches a result from the first screen without scrolling to find the calculator.
 - [ ] The site states, in all three languages, that the catalogue covers only cars from 2009 onwards (range read from the car JSON), and points older cars to manual km/L.
-- [ ] Every number shown traces to the car JSON, the user's input, Maps distance, or a cited/approved factor. Results carry an "estimate" label and a range.
+- [ ] Every number shown traces to the car JSON, the user's input, the routed distance, or a cited/approved factor. Results carry an "estimate" label and a range.
 - [ ] Calculation functions are pure and covered by unit tests; 5 sample trips recalculated by hand match the site.
 - [ ] Gemini runs only on the server, returns schema-validated JSON, never returns litres or prices, and handles vague, contradictory and malicious descriptions in all three languages (mocked tests).
-- [ ] Maps routing runs on a server key; the browser bundle contains only the restricted Maps key. A bundle check proves no server key ships.
-- [ ] With Gemini or Maps unavailable, the manual form still produces a result.
+- [ ] Routing and place search run on a server-only openrouteservice key; the browser bundle contains no key at all. A bundle check proves no server key ships.
+- [ ] With Gemini or the route service unavailable, the manual form still produces a result.
 - [ ] Inputs validated and length-limited; per-visitor rate limiting and timeouts on both integrations.
 - [ ] All UI text in `en`, `pt-BR` and `es`; no hard-coded strings; longer PT/ES text does not break layouts.
 - [ ] Default language: browser language when it is en/pt/es, otherwise PT-BR. The user can switch at any time.
@@ -59,14 +59,14 @@ Units everywhere: km, litres, km/L, R$. Number formatting follows the active loc
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | **Next.js (App Router)** | Static pages plus server Route Handlers in one project, so Gemini and the Maps server key never reach the browser. First-class, zero-config on Vercel. |
+| Framework | **Next.js (App Router)** | Static pages plus server Route Handlers in one project, so the Gemini and openrouteservice keys never reach the browser. First-class, zero-config on Vercel. |
 | Language | **TypeScript** (strict) | Shared types between the car JSON, the Gemini schema and the calculation functions. |
 | Styling | **Tailwind CSS** | Tokens from DESIGN.md as theme variables; no runtime CSS cost. |
 | i18n | **next-intl** | App Router support, locale routing and middleware detection, ICU plurals, locale number/currency formatting. |
 | Car data | **Static JSON** in the repo, built by a repeatable import script | No database, versioned in git, bundled at build time. |
 | Validation | **Zod** | One schema validates Gemini output, API inputs and the car JSON. |
 | AI | **Gemini** via the official Google Gen AI SDK, model name from an environment variable | Server-only; structured output with a schema. |
-| Maps | Maps JavaScript API + Places (browser, restricted key); Routes API (server key) | Map and autocomplete in the browser; routing and distances on the server. |
+| Maps | **openrouteservice** (HeiGIT) directions and geocoding, server key; **MapLibre GL JS** with **OpenFreeMap** tiles, no key | Free with no card and no paid tier: at the limit requests fail, they are never billed. Changed from Google Maps on 2026-12-14 (owner approval: no payment ever). |
 | Motion | GSAP (+ ScrollTrigger for the story section), Lenis on the story section only | Defined in DESIGN.md (step 3). |
 | Tests | **Vitest** for units; Playwright for the main flows | Fast pure-function tests; real-browser checks for flows and i18n. |
 | Storage | `localStorage` | Trip history without login or database. |
@@ -83,7 +83,7 @@ Package manager: npm. Node: current LTS. Versions: current stable at scaffold ti
 
 - No official API gives Brazilian fuel consumption. Inmetro (PBE Veicular) publishes PDF tables; they are imported by a script and spot-checked. FIPE lists cars and prices, not consumption.
 - Inmetro tables will not cover every car, year or version; those cars use user-entered km/L.
-- Google Maps requires a billing account with a card, even inside the free monthly amount. Daily quota limits will be set, and trips stay at 10 stops or fewer to remain in the cheaper tier.
+- The project must never cost money. Google Maps was dropped because it needs a billing account. openrouteservice's free Standard plan (0 €, no card) allows 2,000 routes and 3,000 place searches a day; at the limit the app falls back to typed distance. Its terms require the credit "© openrouteservice by HeiGIT | Data from OpenStreetMap". Gemini uses a project without billing for the same reason.
 - Gemini free-tier limits vary by model; free-tier prompts may be used by Google to improve its products, so the site says so.
 - Adjustment factors (traffic, A/C, load, style) need a cited source; any factor without one is an assumption the owner approves before use.
 

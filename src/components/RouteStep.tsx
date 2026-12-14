@@ -3,16 +3,15 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, GripVertical, MapPin, Plus, X } from "lucide-react";
-import { MAX_STOPS, type RouteErrorCode, type RouteResult } from "@/lib/maps/route";
-import { mapsConfigured } from "@/lib/maps/loader";
+import { MAX_STOPS, type LatLng, type RouteErrorCode, type RouteResult } from "@/lib/maps/route";
 import { FieldError, NumberField, WarningPlate } from "./fields";
-import { GoogleMap } from "./GoogleMap";
+import { RouteMapView } from "./RouteMapView";
 import { Loader } from "./Loader";
 import { PlaceInput } from "./PlaceInput";
 import { RouteStrip } from "./RouteStrip";
 
-/** `placeId` is set when the name was picked from Google's suggestions. */
-export type Place = { id: string; name: string; placeId?: string };
+/** `at` is set when the name was picked from the suggestions. */
+export type Place = { id: string; name: string; at?: LatLng };
 export type RouteMode = "route" | "manual";
 export type RouteStatus = "idle" | "loading" | "error" | "done";
 
@@ -187,8 +186,8 @@ export function RouteStep({
                       }}
                       placeholder={t("placePlaceholder")}
                       value={place.name}
-                      onChange={(name, placeId) => {
-                        update((list) => list.map((p) => (p.id === place.id ? { ...p, name, placeId } : p)));
+                      onChange={(name, at) => {
+                        update((list) => list.map((p) => (p.id === place.id ? { ...p, name, at } : p)));
                       }}
                     />
                   </div>
@@ -260,12 +259,12 @@ function subscribeWide(onChange: () => void) {
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 }
-/** Which layout is showing; null on the server. Only the visible map may load (each load is billed). */
+/** Which layout is showing; null on the server. Only the visible map renders, so tiles load once. */
 function useWide(): boolean | null {
   return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => null);
 }
 
-/** The Google map and per-leg distances, with loading and error states. */
+/** The route map and per-leg distances, with loading and error states. */
 export function RouteMap({
   state,
   setState,
@@ -282,7 +281,7 @@ export function RouteMap({
   const onMapError = useCallback(() => setMapFailed(true), []);
   const visible = wide !== null && wide === (placement === "aside");
   const route = state.status === "done" ? state.route : null;
-  const showMap = visible && route !== null && !mapFailed && mapsConfigured();
+  const showMap = visible && route !== null && !mapFailed;
 
   const errorText = state.error === "not-found" ? t("notFound") : state.error === "rate-limited" ? t("rateLimited") : t("mapsError");
 
@@ -301,7 +300,7 @@ export function RouteMap({
         }
       >
         {showMap ? (
-          <GoogleMap route={route} onError={onMapError} />
+          <RouteMapView route={route} onError={onMapError} />
         ) : (
           <p className="t-body-sm m-4 max-w-[40ch] border-2 border-ink bg-board px-3 py-2">
             {route ? t("mapUnavailable") : t("mapPlaceholder")}

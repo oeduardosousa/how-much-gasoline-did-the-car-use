@@ -9,18 +9,18 @@ describe("routeRequestSchema", () => {
     expect(routeRequestSchema.safeParse({ places, locale: "pt-BR" }).success).toBe(true);
   });
 
-  it("refuses 11 stops, which would move the request to the Pro SKU", () => {
+  it("refuses 11 stops (the product limit)", () => {
     const places = Array.from({ length: MAX_STOPS + 3 }, (_, i) => place(`Cidade ${i}`));
     expect(routeRequestSchema.safeParse({ places, locale: "pt-BR" }).success).toBe(false);
   });
 
-  it("refuses fewer than two places, blank or long text, odd ids, unknown locales and extra keys", () => {
+  it("refuses fewer than two places, blank or long text, impossible coordinates, unknown locales and extra keys", () => {
     const ok = [place("São Paulo"), place("Campinas")];
     expect(routeRequestSchema.safeParse({ places: [place("São Paulo")], locale: "en" }).success).toBe(false);
     expect(routeRequestSchema.safeParse({ places: [place("  "), place("Campinas")], locale: "en" }).success).toBe(false);
     expect(routeRequestSchema.safeParse({ places: [place("x".repeat(121)), place("Campinas")], locale: "en" }).success).toBe(false);
     expect(
-      routeRequestSchema.safeParse({ places: [{ text: "A", placeId: "../../etc" }, place("B")], locale: "en" }).success,
+      routeRequestSchema.safeParse({ places: [{ text: "A", at: { lat: -23, lng: 200 } }, place("B")], locale: "en" }).success,
     ).toBe(false);
     expect(routeRequestSchema.safeParse({ places: ok, locale: "fr" }).success).toBe(false);
     expect(routeRequestSchema.safeParse({ places: ok, locale: "en", optimize: true }).success).toBe(false);

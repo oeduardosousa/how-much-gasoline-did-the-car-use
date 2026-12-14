@@ -324,7 +324,7 @@ Plain enamel fields.
 ### History and empty, loading and error states
 - History is a dense table of past trips (date, route, car, litres, R$) with per-row delete and "Clear all". The empty state is one sentence and a link back to the calculator.
 - Loading uses the board's language (see Motion), never a generic spinner over the form.
-- Service failures (Gemini, Maps) show an amber warning plate inline at the affected step with a direct manual alternative button. The form never resets.
+- Service failures (Gemini, routes) show an amber warning plate inline at the affected step with a direct manual alternative button. The form never resets.
 
 ## Motion
 
@@ -390,7 +390,7 @@ Reduced means gentler, not broken. It is set up through `gsap.matchMedia()` and 
 
 - **No photos and no illustrations of people.** The board, the panel, the route strip and real data are the imagery.
 - **Icons:** Lucide (outline, 2px stroke, square caps and joins configured), 20px in body and 24px in buttons, always in ink or Panel Text. Icons support labels and never replace them. No emoji.
-- **Map:** Google Maps with a custom flat style (greyscale roads, board-tinted land, ink labels, no POI clutter). The route polyline is drawn in ink at 4px and stop markers are ink circles with board numerals. This styling is set in the Maps style JSON, not with CSS filters.
+- **Map:** MapLibre GL JS with OpenFreeMap's greyscale Positron style (no key, free). The route line is drawn in ink at 4px and stop markers are ink circles with board numerals. Map attribution stays visible (compact control), as the OpenFreeMap and openrouteservice terms require.
 
 ## Do's and Don'ts
 
@@ -407,7 +407,7 @@ Reduced means gentler, not broken. It is set up through `gsap.matchMedia()` and 
 - **Don't** use gradients, glassmorphism, glows, blur effects, blobs, drop shadows or rounded pills.
 - **Don't** use emoji icons, a grid of three identical feature cards, or a chat-bubble interface for the trip description.
 - **Don't** use the brand, colours, logo or board layout of a real fuel company, and don't pair amber with red, green or blue fills.
-- **Don't** show car photos, stock photos or any number that is not traceable to the car JSON, user input, Maps distance or a cited/approved factor.
+- **Don't** show car photos, stock photos or any number that is not traceable to the car JSON, user input, the routed distance or a cited/approved factor.
 - **Don't** pin, parallax, smooth-scroll or scroll-animate anything on the calculator page.
 - **Don't** animate keyboard-initiated actions, use `ease-in` for interface responses, or exceed 300ms for interface motion.
 - **Don't** use placeholder text as a label, or colour as the only signal of state.

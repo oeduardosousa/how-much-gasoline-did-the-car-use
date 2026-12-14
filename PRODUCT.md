@@ -29,10 +29,10 @@ Planning a trip or reviewing one afterwards; often on a phone. Units: km, litres
 ## Capabilities and Constraints
 
 - Car search; user-entered km/L when a car has no data.
-- Google Maps route: origin, destination, up to 10 ordered stops.
+- Route (openrouteservice, map by MapLibre and OpenFreeMap): origin, destination, up to 10 ordered stops.
 - Trip cost, ethanol vs gasoline, compare two cars, trip history in localStorage.
-- Free tiers only, no login, no database. Gemini and Maps keys server-side, except a restricted Maps browser key.
-- A manual path must work when Gemini or Maps fails.
+- Free services only, never a paid tier or a card, no login, no database. Gemini and openrouteservice keys server-side; no key in the browser.
+- A manual path must work when Gemini or the route service fails.
 
 ## Brand Commitments
 

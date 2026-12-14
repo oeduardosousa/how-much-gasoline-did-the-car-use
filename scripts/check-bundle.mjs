@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const SERVER_ONLY = ["GOOGLE_ROUTES_SERVER_KEY", "GEMINI_API_KEY", "GEMINI_MODEL"];
+const SERVER_ONLY = ["ORS_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL"];
 const root = ".next/static";
 
 function files(dir) {

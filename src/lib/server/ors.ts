@@ -1,0 +1,185 @@
+/**
+ * openrouteservice (HeiGIT), server side: place suggestions, place lookup
+ * and driving routes. Free plan only, which has no paid tier to fall into:
+ * at the daily limit requests fail and the app falls back to typed distance.
+ * Limits (2026-12-14): Directions 2,000/day, 40/min; Geocoding 3,000/day, 100/min.
+ * Results © openrouteservice by HeiGIT | Data from OpenStreetMap (CC-BY-SA 4.0).
+ */
+import "server-only";
+import { z } from "zod";
+import {
+  metresToKm,
+  totalKm,
+  type LatLng,
+  type PlaceQuery,
+  type PlaceQueryRequest,
+  type RouteRequest,
+  type RouteResult,
+  type Suggestion,
+} from "../maps/route";
+
+export const ORS_BASE = "https://api.heigit.org";
+export const ORS_TIMEOUT_MS = 8_000;
+const MAX_SUGGESTIONS = 5;
+/** South America: Brazilian cars, trips that may cross into Mercosur neighbours. */
+const BOUNDS = { min_lon: -82, min_lat: -56, max_lon: -34, max_lat: 13 } as const;
+
+export class OrsError extends Error {
+  constructor(public code: "not-configured" | "not-found" | "unavailable") {
+    super(`ors: ${code}`);
+  }
+}
+
+type Options = { apiKey?: string; fetchImpl?: typeof fetch; timeoutMs?: number };
+
+function key(options: Options): string {
+  const apiKey = options.apiKey ?? process.env.ORS_API_KEY;
+  if (!apiKey) throw new OrsError("not-configured");
+  return apiKey;
+}
+
+async function getJson(url: string | URL, init: RequestInit, options: Options): Promise<{ status: number; body: unknown }> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  let response: Response;
+  try {
+    response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(options.timeoutMs ?? ORS_TIMEOUT_MS), cache: "no-store" });
+  } catch {
+    throw new OrsError("unavailable");
+  }
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    if (response.ok) throw new OrsError("unavailable");
+  }
+  return { status: response.status, body };
+}
+
+// --- Geocoding (Pelias) ---------------------------------------------------
+
+const featuresSchema = z.object({
+  features: z.array(
+    z.object({
+      geometry: z.object({ coordinates: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]).rest(z.number()) }),
+      properties: z.object({ label: z.string().optional(), name: z.string().optional() }).loose(),
+    }),
+  ),
+});
+
+function peliasUrl(path: "autocomplete" | "search", text: string, apiKey: string, size?: number): URL {
+  const url = new URL(`/pelias/v1/${path}`, ORS_BASE);
+  url.searchParams.set("api_key", apiKey);
+  url.searchParams.set("text", text);
+  for (const [k, v] of Object.entries(BOUNDS)) url.searchParams.set(`boundary.rect.${k}`, String(v));
+  if (size) url.searchParams.set("size", String(size));
+  return url;
+}
+
+function toSuggestions(body: unknown): Suggestion[] {
+  const parsed = featuresSchema.safeParse(body);
+  if (!parsed.success) throw new OrsError("unavailable");
+  return parsed.data.features.map((f) => ({
+    label: (f.properties.label ?? f.properties.name ?? "").slice(0, 300),
+    at: { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] },
+  }));
+}
+
+/** Tiny in-memory cache: popular places ("São Paulo") are typed by many visitors. */
+const cache = new Map<string, { at: number; value: Suggestion[] }>();
+const CACHE_MS = 60 * 60_000;
+const CACHE_MAX = 500;
+
+export function clearSuggestionCache() {
+  cache.clear();
+}
+
+export async function suggestPlaces({ q }: PlaceQueryRequest, options: Options = {}): Promise<Suggestion[]> {
+  const apiKey = key(options);
+  const cacheKey = q.toLocaleLowerCase("pt-BR");
+  const hit = cache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
+
+  const { status, body } = await getJson(peliasUrl("autocomplete", q, apiKey), { method: "GET" }, options);
+  if (status < 200 || status >= 300) throw new OrsError("unavailable");
+  const value = toSuggestions(body)
+    .filter((s) => s.label)
+    .slice(0, MAX_SUGGESTIONS);
+  cache.delete(cacheKey);
+  cache.set(cacheKey, { at: Date.now(), value });
+  while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
+  return value;
+}
+
+/** Coordinates for a place typed but not picked from the suggestions. */
+async function locate(place: PlaceQuery, apiKey: string, options: Options): Promise<LatLng> {
+  if (place.at) return place.at;
+  const { status, body } = await getJson(peliasUrl("search", place.text, apiKey, 1), { method: "GET" }, options);
+  if (status < 200 || status >= 300) throw new OrsError("unavailable");
+  const [first] = toSuggestions(body);
+  if (!first) throw new OrsError("not-found");
+  return first.at;
+}
+
+// --- Directions -----------------------------------------------------------
+
+const directionsSchema = z.object({
+  routes: z
+    .array(
+      z.object({
+        // JSON drops zero values, so a 0 m segment may arrive without a distance.
+        segments: z.array(z.object({ distance: z.number().nonnegative().default(0) })),
+        geometry: z.string().optional(),
+      }),
+    )
+    .min(1),
+});
+const errorSchema = z.object({ error: z.object({ code: z.number() }).loose() }).loose();
+/** 2004 limit exceeded (e.g. over 6,000 km), 2009 no route, 2010 point not on a road. */
+const NOT_FOUND_CODES = new Set([2004, 2009, 2010]);
+
+export function buildDirectionsBody(points: LatLng[], locale: RouteRequest["locale"]) {
+  return {
+    coordinates: points.map((p) => [p.lng, p.lat]),
+    preference: "recommended",
+    units: "m",
+    // Language only affects instruction text, which the app does not show.
+    language: locale === "pt-BR" ? "pt" : locale,
+    // Per-segment (per-leg) distances come with the instruction data.
+    instructions: true,
+    maneuvers: false,
+    geometry: true,
+  };
+}
+
+export async function computeRoute(request: RouteRequest, options: Options = {}): Promise<RouteResult> {
+  const apiKey = key(options);
+  const points = await Promise.all(request.places.map((place) => locate(place, apiKey, options)));
+
+  const { status, body } = await getJson(
+    new URL("/openrouteservice/v2/directions/driving-car/json", ORS_BASE),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: apiKey },
+      body: JSON.stringify(buildDirectionsBody(points, request.locale)),
+    },
+    options,
+  );
+  if (status < 200 || status >= 300) {
+    const error = errorSchema.safeParse(body);
+    if ((status === 400 || status === 404) && error.success && NOT_FOUND_CODES.has(error.data.error.code)) {
+      throw new OrsError("not-found");
+    }
+    throw new OrsError("unavailable");
+  }
+  const parsed = directionsSchema.safeParse(body);
+  if (!parsed.success) throw new OrsError("unavailable");
+  const route = parsed.data.routes[0];
+  if (route.segments.length !== points.length - 1) throw new OrsError("unavailable");
+
+  const metres = route.segments.map((s) => s.distance);
+  return {
+    legs: metres.map((m, i) => ({ distanceKm: metresToKm(m), start: points[i], end: points[i + 1] })),
+    totalKm: totalKm(metres),
+    polyline: route.geometry ?? "",
+  };
+}

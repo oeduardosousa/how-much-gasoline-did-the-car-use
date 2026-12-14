@@ -137,7 +137,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
 
   async function findRoute() {
     const places = route.places
-      .map((p) => ({ text: p.name.trim(), placeId: p.placeId }))
+      .map((p) => ({ text: p.name.trim(), at: p.at }))
       .filter((p) => p.text);
     abortRef.current?.abort();
     const controller = new AbortController();

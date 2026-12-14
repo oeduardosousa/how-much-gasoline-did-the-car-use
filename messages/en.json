@@ -82,20 +82,20 @@
     "distanceHint": "One-way distance in km. Use the odometer or a map.",
     "kmUnit": "km",
     "needPlaces": "Enter an origin and a destination.",
-    "mapsError": "Google Maps is not available right now. Your places are kept. Type the distance to continue.",
+    "mapsError": "The route service is not available right now. Your places are kept. Type the distance to continue.",
     "useManual": "Type the distance",
     "moved": "{name} moved to position {position}.",
     "empty": "Enter an origin and a destination to see the route.",
     "suggestions": "Place suggestions",
-    "suggestionsBy": "Suggestions by Google",
+    "suggestionsBy": "Suggestions: openrouteservice · OpenStreetMap",
     "suggestionsCount": "{count, plural, one {# suggestion} other {# suggestions}}. Use the up and down arrows to choose.",
     "stopMarker": "Stop {n}",
     "mapLabel": "Route map",
     "mapPlaceholder": "The map appears here once a route is found.",
-    "mapUnavailable": "The map could not load. The distances below still come from Google Maps.",
-    "notFound": "Google Maps found no driving route between these places. Check the names, or type the distance.",
+    "mapUnavailable": "The map could not load. The distances below still come from the route service.",
+    "notFound": "No driving route was found between these places. Check the names, or type the distance.",
     "rateLimited": "Too many route searches in a short time. Wait a minute, or type the distance.",
-    "source": "Driving distances from Google Maps, without live traffic."
+    "source": "Driving distances from openrouteservice by HeiGIT, with OpenStreetMap data, without live traffic."
   },
   "describe": {
     "label": "In your own words",
@@ -256,6 +256,7 @@
   },
   "footer": {
     "sources": "Data: Inmetro PBE Veicular tables {min}–{max} (CC BY-ND 3.0, figures extracted with attribution). Adjustment factors: Inmetro, U.S. DOE and AFDC.",
+    "routes": "Routes and place search: © openrouteservice by HeiGIT (results CC BY-SA 4.0). Map: OpenFreeMap © OpenMapTiles. Map and route data © OpenStreetMap contributors.",
     "gemini": "Trip descriptions are read by Google Gemini. On the free tier Google may use them to improve its products.",
     "estimate": "All results are estimates with a range, not a measurement.",
     "method": "How the number is made",

@@ -82,20 +82,20 @@
     "distanceHint": "Distância de ida em km. Use o hodômetro ou um mapa.",
     "kmUnit": "km",
     "needPlaces": "Informe uma origem e um destino.",
-    "mapsError": "O Google Maps não está disponível agora. Seus lugares foram mantidos. Digite a distância para continuar.",
+    "mapsError": "O serviço de rotas não está disponível agora. Seus lugares foram mantidos. Digite a distância para continuar.",
     "useManual": "Digitar a distância",
     "moved": "{name} movido para a posição {position}.",
     "empty": "Informe uma origem e um destino para ver a rota.",
     "suggestions": "Sugestões de lugares",
-    "suggestionsBy": "Sugestões do Google",
+    "suggestionsBy": "Sugestões: openrouteservice · OpenStreetMap",
     "suggestionsCount": "{count, plural, one {# sugestão} other {# sugestões}}. Use as setas para cima e para baixo para escolher.",
     "stopMarker": "Parada {n}",
     "mapLabel": "Mapa da rota",
     "mapPlaceholder": "O mapa aparece aqui quando a rota for encontrada.",
-    "mapUnavailable": "O mapa não carregou. As distâncias abaixo continuam vindo do Google Maps.",
-    "notFound": "O Google Maps não encontrou uma rota de carro entre esses lugares. Confira os nomes ou digite a distância.",
+    "mapUnavailable": "O mapa não carregou. As distâncias abaixo continuam vindo do serviço de rotas.",
+    "notFound": "Nenhuma rota de carro foi encontrada entre esses lugares. Confira os nomes ou digite a distância.",
     "rateLimited": "Muitas buscas de rota em pouco tempo. Espere um minuto ou digite a distância.",
-    "source": "Distâncias de carro do Google Maps, sem trânsito em tempo real."
+    "source": "Distâncias de carro do openrouteservice (HeiGIT), com dados do OpenStreetMap, sem trânsito em tempo real."
   },
   "describe": {
     "label": "Com as suas palavras",
@@ -256,6 +256,7 @@
   },
   "footer": {
     "sources": "Dados: tabelas PBE Veicular do Inmetro {min}–{max} (CC BY-ND 3.0, números extraídos com atribuição). Fatores de ajuste: Inmetro, U.S. DOE e AFDC.",
+    "routes": "Rotas e busca de lugares: © openrouteservice, da HeiGIT (resultados CC BY-SA 4.0). Mapa: OpenFreeMap © OpenMapTiles. Dados de mapa e rota © colaboradores do OpenStreetMap.",
     "gemini": "As descrições de viagem são lidas pelo Google Gemini. No plano gratuito, o Google pode usá-las para melhorar os produtos dele.",
     "estimate": "Todos os resultados são estimativas com faixa, não uma medição.",
     "method": "Como o número é feito",

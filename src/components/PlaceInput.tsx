@@ -2,20 +2,25 @@
 
 import { useEffect, useId, useState, type KeyboardEvent, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { PLACE_TEXT_MAX } from "@/lib/maps/route";
-import { loadMaps, mapsConfigured } from "@/lib/maps/loader";
+import { PLACE_QUERY_MIN, PLACE_TEXT_MAX, suggestionsSchema, type LatLng } from "@/lib/maps/route";
 
-type Suggestion = { placeId: string; main: string; secondary: string; full: string };
+type Suggestion = { key: string; main: string; secondary: string; full: string; at: LatLng };
 
-/** Characters typed before asking Google, and the pause after typing: each request is billed. */
-const MIN_CHARS = 3;
+/** Pause after typing before asking: the free geocoding allowance is shared by every visitor. */
 const DEBOUNCE_MS = 350;
-const MAX_SUGGESTIONS = 5;
+/** Set once the server says suggestions are off (no key, or the daily limit is used up). */
+let suggestionsOff = false;
+
+/** "Campinas, SP, Brasil" → main "Campinas", secondary "SP, Brasil". */
+function split(label: string): { main: string; secondary: string } {
+  const i = label.indexOf(",");
+  return i < 0 ? { main: label, secondary: "" } : { main: label.slice(0, i), secondary: label.slice(i + 1).trim() };
+}
 
 /**
- * A place field with Google Places autocomplete. Without a browser key, or
- * when Places fails, it is a plain text field: the server routes typed text
- * as an address, so the route still works.
+ * A place field with suggestions from openrouteservice (through /api/places,
+ * so the key stays on the server). When suggestions fail it is a plain text
+ * field: the server looks typed text up, so the route still works.
  */
 export function PlaceInput({
   id,
@@ -26,7 +31,7 @@ export function PlaceInput({
 }: {
   id: string;
   value: string;
-  onChange: (text: string, placeId?: string) => void;
+  onChange: (text: string, at?: LatLng) => void;
   placeholder: string;
   ref?: Ref<HTMLInputElement>;
 }) {
@@ -42,50 +47,39 @@ export function PlaceInput({
 
   useEffect(() => {
     const q = query?.trim() ?? "";
-    if (q.length < MIN_CHARS || !mapsConfigured()) return;
-    let cancelled = false;
+    if (q.length < PLACE_QUERY_MIN || suggestionsOff) return;
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        await loadMaps(locale);
-        const { AutocompleteSuggestion } = (await google.maps.importLibrary("places")) as google.maps.PlacesLibrary;
-        const { suggestions: found } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
-          input: q,
-          language: locale,
-          region: "br",
-        });
-        if (cancelled) return;
-        const list = found
-          .map((s) => s.placePrediction)
-          .filter((p): p is google.maps.places.PlacePrediction => !!p)
-          .slice(0, MAX_SUGGESTIONS)
-          .map((p) => ({
-            placeId: p.placeId,
-            main: p.mainText?.text ?? p.text.text,
-            secondary: p.secondaryText?.text ?? "",
-            full: p.text.text,
-          }));
+        const params = new URLSearchParams({ q: q.slice(0, PLACE_TEXT_MAX), locale });
+        const response = await fetch(`/api/places?${params}`, { signal: controller.signal });
+        if (response.status === 503) suggestionsOff = true;
+        if (!response.ok) throw new Error(String(response.status));
+        const parsed = suggestionsSchema.safeParse(await response.json());
+        if (!parsed.success) throw new Error("bad suggestions");
+        const list = parsed.data.suggestions.map((s, i) => ({ key: `${i}-${s.label}`, full: s.label, at: s.at, ...split(s.label) }));
         setSuggestions(list);
         setActive(list.length ? 0 : -1);
       } catch {
-        // Autocomplete is a convenience: on any failure the field stays a plain text input.
-        if (!cancelled) setSuggestions([]);
+        // Suggestions are a convenience: on any failure the field stays a plain text input.
+        if (!controller.signal.aborted) setSuggestions([]);
       }
     }, DEBOUNCE_MS);
     return () => {
-      cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [query, locale]);
 
   function type(text: string) {
-    onChange(text); // a typed edit drops any earlier picked place id
+    onChange(text); // a typed edit drops any earlier picked coordinates
     setQuery(text);
     setOpen(true);
-    if (text.trim().length < MIN_CHARS) setSuggestions([]);
+    if (text.trim().length < PLACE_QUERY_MIN) setSuggestions([]);
   }
 
   function pick(s: Suggestion) {
-    onChange(s.full.slice(0, PLACE_TEXT_MAX), s.placeId);
+    onChange(s.full.slice(0, PLACE_TEXT_MAX), s.at);
     setQuery(null);
     setSuggestions([]);
     setOpen(false);
@@ -136,7 +130,7 @@ export function PlaceInput({
         <ul id={listId} role="listbox" aria-label={t("suggestions")}>
           {suggestions.map((s, i) => (
             <li
-              key={s.placeId}
+              key={s.key}
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}

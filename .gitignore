@@ -26,3 +26,6 @@ next-env.d.ts
 
 # raw source PDFs (downloaded by scripts/data/fetch-pbe.ts; not redistributed)
 /data/raw/
+
+# MapLibre worker, copied from node_modules by scripts/copy-maplibre-worker.mjs
+/public/vendor/
