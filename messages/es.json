@@ -19,12 +19,8 @@
   },
   "sample": {
     "tag": "Ejemplo",
-    "banner": "Versión de vista previa: los detalles del viaje y las distancias de la ruta son datos de ejemplo. Gemini y Google Maps se conectan en el próximo paso.",
-    "extract": "Detalles de ejemplo. Gemini aún no está conectado, así que son valores fijos, no leídos de tu texto. Revísalos y edítalos.",
-    "route": "Distancias de ejemplo. Google Maps aún no está conectado, así que cada tramo muestra 100 km fijos. Escribe la distancia real para una estimación real.",
-    "map": "Mapa de ejemplo",
-    "mapNote": "El mapa de Google aparece aquí cuando Maps esté conectado.",
-    "resultWarning": "Este resultado usa distancias de ejemplo, no tu ruta real."
+    "banner": "Versión de vista previa: los detalles del viaje leídos de tu descripción son datos de ejemplo. Gemini se conecta en el próximo paso.",
+    "extract": "Detalles de ejemplo. Gemini aún no está conectado, así que son valores fijos, no leídos de tu texto. Revísalos y edítalos."
   },
   "steps": {
     "car": "Auto",
@@ -91,10 +87,20 @@
     "distanceHint": "Distancia de ida en km. Usa el cuentakilómetros o un mapa.",
     "kmUnit": "km",
     "needPlaces": "Indica un origen y un destino.",
-    "mapsError": "Maps no está disponible ahora. Tus lugares se conservan. Escribe la distancia para seguir.",
+    "mapsError": "Google Maps no está disponible ahora. Tus lugares se mantienen. Escribe la distancia para continuar.",
     "useManual": "Escribir la distancia",
     "moved": "{name} movido a la posición {position}.",
-    "empty": "Indica un origen y un destino para ver la ruta."
+    "empty": "Indica un origen y un destino para ver la ruta.",
+    "suggestions": "Sugerencias de lugares",
+    "suggestionsBy": "Sugerencias de Google",
+    "suggestionsCount": "{count, plural, one {# sugerencia} other {# sugerencias}}. Usa las flechas arriba y abajo para elegir.",
+    "stopMarker": "Parada {n}",
+    "mapLabel": "Mapa de la ruta",
+    "mapPlaceholder": "El mapa aparece aquí cuando se encuentra la ruta.",
+    "mapUnavailable": "El mapa no se cargó. Las distancias de abajo siguen viniendo de Google Maps.",
+    "notFound": "Google Maps no encontró una ruta en auto entre estos lugares. Revisa los nombres o escribe la distancia.",
+    "rateLimited": "Demasiadas búsquedas de ruta en poco tiempo. Espera un minuto o escribe la distancia.",
+    "source": "Distancias en auto de Google Maps, sin tráfico en tiempo real."
   },
   "describe": {
     "label": "Con tus palabras",

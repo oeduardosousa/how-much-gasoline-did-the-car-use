@@ -1,25 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, GripVertical, MapPin, Plus, X } from "lucide-react";
-import type { SampleRoute } from "@/lib/sample/sample";
-import { FieldError, NumberField, SampleNote, WarningPlate } from "./fields";
+import { MAX_STOPS, type RouteErrorCode, type RouteResult } from "@/lib/maps/route";
+import { mapsConfigured } from "@/lib/maps/loader";
+import { FieldError, NumberField, WarningPlate } from "./fields";
+import { GoogleMap } from "./GoogleMap";
 import { Loader } from "./Loader";
+import { PlaceInput } from "./PlaceInput";
 import { RouteStrip } from "./RouteStrip";
 
-export const MAX_STOPS = 10;
-
-export type Place = { id: string; name: string };
+/** `placeId` is set when the name was picked from Google's suggestions. */
+export type Place = { id: string; name: string; placeId?: string };
 export type RouteMode = "route" | "manual";
 export type RouteStatus = "idle" | "loading" | "error" | "done";
+
+export type FoundRoute = RouteResult & { labels: string[] };
 
 export type RouteState = {
   mode: RouteMode;
   places: Place[];
   manualKm: string;
   status: RouteStatus;
-  route: SampleRoute | null;
+  error?: RouteErrorCode;
+  route: FoundRoute | null;
 };
 
 let counter = 0;
@@ -64,7 +69,7 @@ export function RouteStep({
 
   function update(change: (places: Place[]) => Place[]) {
     // Any edit makes the old route stale.
-    setState((s) => ({ ...s, places: change(s.places), route: null, status: "idle" }));
+    setState((s) => ({ ...s, places: change(s.places), route: null, status: "idle", error: undefined }));
   }
 
   function move(from: number, to: number, viaKeyboard: boolean) {
@@ -174,22 +179,17 @@ export function RouteStep({
                       </span>
                       {label}
                     </label>
-                    <input
+                    <PlaceInput
                       id={`place-${place.id}`}
                       ref={(el) => {
                         if (el) inputs.current.set(place.id, el);
                         else inputs.current.delete(place.id);
                       }}
-                      type="text"
-                      autoComplete="off"
-                      maxLength={120}
                       placeholder={t("placePlaceholder")}
                       value={place.name}
-                      onChange={(e) => {
-                        const name = e.target.value;
-                        update((list) => list.map((p) => (p.id === place.id ? { ...p, name } : p)));
+                      onChange={(name, placeId) => {
+                        update((list) => list.map((p) => (p.id === place.id ? { ...p, name, placeId } : p)));
                       }}
-                      className="field"
                     />
                   </div>
                   <div className="flex shrink-0 gap-1">
@@ -245,7 +245,7 @@ export function RouteStep({
 
           {/* Below 1024px the map sits under the route fields; above, the calculator shows it over the result. */}
           <div className="md:hidden">
-            <RouteMap state={state} setState={setState} />
+            <RouteMap state={state} setState={setState} placement="inline" />
           </div>
           <FieldError id={errorId}>{distanceError}</FieldError>
         </>
@@ -254,26 +254,59 @@ export function RouteStep({
   );
 }
 
-/** Sample map and route strip, with loading and error states. */
-export function RouteMap({ state, setState }: { state: RouteState; setState: (update: (s: RouteState) => RouteState) => void }) {
+const WIDE = "(min-width: 768px)";
+function subscribeWide(onChange: () => void) {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+/** Which layout is showing; null on the server. Only the visible map may load (each load is billed). */
+function useWide(): boolean | null {
+  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => null);
+}
+
+/** The Google map and per-leg distances, with loading and error states. */
+export function RouteMap({
+  state,
+  setState,
+  placement,
+}: {
+  state: RouteState;
+  setState: (update: (s: RouteState) => RouteState) => void;
+  placement: "inline" | "aside";
+}) {
   const t = useTranslations("route");
-  const ts = useTranslations("sample");
   const format = useFormatter();
+  const wide = useWide();
+  const [mapFailed, setMapFailed] = useState(false);
+  const onMapError = useCallback(() => setMapFailed(true), []);
+  const visible = wide !== null && wide === (placement === "aside");
+  const route = state.status === "done" ? state.route : null;
+  const showMap = visible && route !== null && !mapFailed && mapsConfigured();
+
+  const errorText = state.error === "not-found" ? t("notFound") : state.error === "rate-limited" ? t("rateLimited") : t("mapsError");
+
   return (
     <div className="border-2 border-ink">
       <div
-        className="relative flex aspect-[16/9] items-center justify-center p-4 text-center md:aspect-[21/9]"
-        style={{
-          backgroundColor: "var(--color-slat)",
-          backgroundImage:
-            "repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in srgb, var(--color-ink) 7%, transparent) 22px 24px)",
-        }}
+        className="relative flex aspect-[16/9] items-center justify-center text-center md:aspect-[21/9]"
+        style={
+          showMap
+            ? undefined
+            : {
+                backgroundColor: "var(--color-slat)",
+                backgroundImage:
+                  "repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in srgb, var(--color-ink) 7%, transparent) 22px 24px)",
+              }
+        }
       >
-        <span className="sample-tag absolute left-3 top-3">{ts("tag")}</span>
-        <p className="t-body-sm max-w-[40ch] bg-board px-3 py-2 border-2 border-ink">
-          <span className="t-label block">{ts("map")}</span>
-          {ts("mapNote")}
-        </p>
+        {showMap ? (
+          <GoogleMap route={route} onError={onMapError} />
+        ) : (
+          <p className="t-body-sm m-4 max-w-[40ch] border-2 border-ink bg-board px-3 py-2">
+            {route ? t("mapUnavailable") : t("mapPlaceholder")}
+          </p>
+        )}
       </div>
       <div className="border-t-2 border-ink p-3">
         {state.status === "loading" ? (
@@ -286,22 +319,22 @@ export function RouteMap({ state, setState }: { state: RouteState; setState: (up
               </button>
             }
           >
-            {t("mapsError")}
+            {errorText}
           </WarningPlate>
-        ) : state.route ? (
+        ) : route ? (
           <div className="space-y-3">
             <RouteStrip
-              places={[state.route.legs[0]?.from ?? "", ...state.route.legs.map((leg) => leg.to)]}
-              legs={state.route.legs.map((leg) => ({ label: `${format.number(leg.distanceKm)} ${t("kmUnit")}` }))}
-              drawKey={state.route.legs.map((l) => l.from + l.to).join("|")}
+              places={route.labels}
+              legs={route.legs.map((leg) => ({ label: `${format.number(leg.distanceKm, { maximumFractionDigits: 1 })} ${t("kmUnit")}` }))}
+              drawKey={route.labels.join("|") + route.totalKm}
             />
             <p className="flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-ink pt-2">
               <span className="t-label">{t("total")}</span>
               <span className="num t-title">
-                {format.number(state.route.totalKm)} {t("kmUnit")} <span className="sample-tag ml-1">{ts("tag")}</span>
+                {format.number(route.totalKm, { maximumFractionDigits: 1 })} {t("kmUnit")}
               </span>
             </p>
-            <SampleNote tag={ts("tag")}>{ts("route")}</SampleNote>
+            <p className="t-body-sm text-ink-muted">{t("source")}</p>
           </div>
         ) : (
           <p className="t-body-sm text-ink-muted">{t("empty")}</p>

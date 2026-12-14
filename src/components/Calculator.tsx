@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Calculator as CalcIcon, Sparkles } from "lucide-react";
 import type { Car } from "@/lib/cars/schema";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
 import { LIMITS, type DrivingStyle, type Traffic } from "@/lib/estimate/estimate";
 import { computeTrip, parseLocaleNumber, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
-import { DESCRIPTION_MAX, sampleExtract, sampleRoute } from "@/lib/sample/sample";
+import { DESCRIPTION_MAX, sampleExtract } from "@/lib/sample/sample";
+import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
 import { CarPicker } from "./CarPicker";
 import { CompareCars } from "./CompareCars";
 import { FieldError, NumberField, SampleNote, Segmented, StepHeading, WarningPlate } from "./fields";
@@ -16,6 +17,9 @@ import { Loader } from "./Loader";
 import { carLabel, Nameplate } from "./Nameplate";
 import { ResultPanel, type Snapshot } from "./ResultPanel";
 import { RouteMap, RouteStep, type RouteState } from "./RouteStep";
+
+/** A little over the server timeout, so the server answers first. */
+const ROUTE_CLIENT_TIMEOUT_MS = 10_000;
 
 type CarChoice = { kind: "none" } | { kind: "catalogue"; car: Car } | { kind: "manual"; gasoline: string; ethanol: string };
 
@@ -43,7 +47,7 @@ const FIELD_FOR_ERROR: Record<keyof Errors, string> = {
 function useDemoError(): boolean {
   const [fail, setFail] = useState(false);
   useEffect(() => {
-    // ?demo=error shows the Gemini and Maps failure states (sample build only).
+    // ?demo=error shows the Gemini failure state (sample extraction only).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFail(new URLSearchParams(window.location.search).get("demo") === "error");
   }, []);
@@ -52,6 +56,7 @@ function useDemoError(): boolean {
 
 export function Calculator({ coverage, intro }: { coverage: { min: number; max: number }; intro: ReactNode }) {
   const t = useTranslations();
+  const locale = useLocale();
   const demoError = useDemoError();
   const history = useHistory();
 
@@ -129,17 +134,35 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   }
 
   async function findRoute() {
-    const places = route.places.map((p) => p.name.trim()).filter(Boolean);
+    const places = route.places
+      .map((p) => ({ text: p.name.trim(), placeId: p.placeId }))
+      .filter((p) => p.text);
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setRoute((s) => ({ ...s, status: "loading", route: null }));
+    setRoute((s) => ({ ...s, status: "loading", route: null, error: undefined }));
     try {
-      const result = await sampleRoute(places, { fail: demoError, signal: controller.signal });
-      setRoute((s) => ({ ...s, status: "done", route: result }));
+      const response = await fetch("/api/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ places, locale }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(ROUTE_CLIENT_TIMEOUT_MS)]),
+      });
+      const body: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const code = (body as { error?: RouteErrorCode } | null)?.error;
+        setRoute((s) => ({ ...s, status: "error", error: code ?? "unavailable" }));
+        return;
+      }
+      const parsed = routeResultSchema.safeParse(body);
+      if (!parsed.success) {
+        setRoute((s) => ({ ...s, status: "error", error: "unavailable" }));
+        return;
+      }
+      setRoute((s) => ({ ...s, status: "done", route: { ...parsed.data, labels: places.map((p) => p.text) } }));
       setErrors((e) => ({ ...e, distance: undefined }));
-    } catch (error) {
-      if ((error as Error).name !== "AbortError") setRoute((s) => ({ ...s, status: "error" }));
+    } catch {
+      if (!controller.signal.aborted) setRoute((s) => ({ ...s, status: "error", error: "unavailable" }));
     }
   }
 
@@ -213,7 +236,6 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       id: `${Date.now()}`,
       result,
       distanceKm,
-      sampleDistance: route.mode === "route",
       kmlSource: car.kind === "catalogue" ? "inmetro" : "manual",
       kml,
       carName: car.kind === "catalogue" ? carLabel(car.car) : t("car.manualName"),
@@ -240,7 +262,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       car: snapshot.carName,
       route: snapshot.routeLabel,
       distanceKm: snapshot.distanceKm,
-      sampleDistance: snapshot.sampleDistance,
+      // Kept in the stored entry so trips saved with the old sample route keep their tag.
+      sampleDistance: false,
       fuel: main.fuel,
       litres: main.estimate.litres,
       cost: main.cost ? main.cost.likely : null,
@@ -528,7 +551,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
         <div className="space-y-6 md:col-span-7">
           {route.mode === "route" && (
             <div className="hidden md:block">
-              <RouteMap state={route} setState={setRoute} />
+              <RouteMap state={route} setState={setRoute} placement="aside" />
             </div>
           )}
           <ResultPanel

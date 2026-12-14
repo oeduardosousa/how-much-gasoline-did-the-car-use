@@ -13,7 +13,6 @@ export type Snapshot = {
   id: string;
   result: TripResult;
   distanceKm: number;
-  sampleDistance: boolean;
   kmlSource: "inmetro" | "manual";
   kml: KmlByFuel;
   carName: string;
@@ -40,7 +39,6 @@ export const ResultPanel = forwardRef<HTMLHeadingElement, { snapshot: Snapshot |
   function ResultPanel({ snapshot, stale, onSave, saved }, headingRef) {
     const t = useTranslations("result");
     const tf = useTranslations("fuel");
-    const ts = useTranslations("sample");
     const ta = useTranslations("actions");
     const fig = useFigures();
     const [announcement, setAnnouncement] = useState("");
@@ -129,12 +127,6 @@ export const ResultPanel = forwardRef<HTMLHeadingElement, { snapshot: Snapshot |
               <p className="num t-body-sm text-panel-muted">
                 {t("distance", { km: fig.km(snapshot.distanceKm) })} · {t("kml", { value: fig.kml(main.estimate.kmPerLitre.likely) })}
               </p>
-              {snapshot.sampleDistance && (
-                <p className="t-body-sm flex items-start gap-2 border border-led-amber px-3 py-2 text-panel-text">
-                  <span className="sample-tag shrink-0">{ts("tag")}</span>
-                  {ts("resultWarning")}
-                </p>
-              )}
               <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={onSave} disabled={saved}>
                 {saved ? <Check aria-hidden size={20} strokeWidth={2} /> : <Save aria-hidden size={20} strokeWidth={2} />}
                 {saved ? ta("saved") : ta("save")}

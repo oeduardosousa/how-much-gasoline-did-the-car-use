@@ -19,12 +19,8 @@
   },
   "sample": {
     "tag": "Sample",
-    "banner": "Preview build: trip details and route distances below are sample data. Gemini and Google Maps connect in the next step.",
-    "extract": "Sample details. Gemini is not connected yet, so these are fixed values, not read from your text. Check and edit them.",
-    "route": "Sample distances. Google Maps is not connected yet, so every leg shows a fixed 100 km. Type the real distance for a real estimate.",
-    "map": "Sample map",
-    "mapNote": "The Google map appears here once Maps is connected.",
-    "resultWarning": "This result uses sample distances, not your real route."
+    "banner": "Preview build: trip details read from your description are sample data. Gemini connects in the next step.",
+    "extract": "Sample details. Gemini is not connected yet, so these are fixed values, not read from your text. Check and edit them."
   },
   "steps": {
     "car": "Car",
@@ -91,10 +87,20 @@
     "distanceHint": "One-way distance in km. Use the odometer or a map.",
     "kmUnit": "km",
     "needPlaces": "Enter an origin and a destination.",
-    "mapsError": "Maps is not available right now. Your places are kept. Type the distance to continue.",
+    "mapsError": "Google Maps is not available right now. Your places are kept. Type the distance to continue.",
     "useManual": "Type the distance",
     "moved": "{name} moved to position {position}.",
-    "empty": "Enter an origin and a destination to see the route."
+    "empty": "Enter an origin and a destination to see the route.",
+    "suggestions": "Place suggestions",
+    "suggestionsBy": "Suggestions by Google",
+    "suggestionsCount": "{count, plural, one {# suggestion} other {# suggestions}}. Use the up and down arrows to choose.",
+    "stopMarker": "Stop {n}",
+    "mapLabel": "Route map",
+    "mapPlaceholder": "The map appears here once a route is found.",
+    "mapUnavailable": "The map could not load. The distances below still come from Google Maps.",
+    "notFound": "Google Maps found no driving route between these places. Check the names, or type the distance.",
+    "rateLimited": "Too many route searches in a short time. Wait a minute, or type the distance.",
+    "source": "Driving distances from Google Maps, without live traffic."
   },
   "describe": {
     "label": "In your own words",

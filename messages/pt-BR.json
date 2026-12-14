@@ -19,12 +19,8 @@
   },
   "sample": {
     "tag": "Exemplo",
-    "banner": "Versão de prévia: os detalhes da viagem e as distâncias da rota abaixo são dados de exemplo. O Gemini e o Google Maps entram na próxima etapa.",
-    "extract": "Detalhes de exemplo. O Gemini ainda não está conectado, então estes são valores fixos, não lidos do seu texto. Confira e edite.",
-    "route": "Distâncias de exemplo. O Google Maps ainda não está conectado, então cada trecho mostra 100 km fixos. Digite a distância real para uma estimativa real.",
-    "map": "Mapa de exemplo",
-    "mapNote": "O mapa do Google aparece aqui quando o Maps estiver conectado.",
-    "resultWarning": "Este resultado usa distâncias de exemplo, não a sua rota real."
+    "banner": "Versão de prévia: os detalhes da viagem lidos da sua descrição são dados de exemplo. O Gemini entra na próxima etapa.",
+    "extract": "Detalhes de exemplo. O Gemini ainda não está conectado, então estes são valores fixos, não lidos do seu texto. Confira e edite."
   },
   "steps": {
     "car": "Carro",
@@ -91,10 +87,20 @@
     "distanceHint": "Distância de ida em km. Use o hodômetro ou um mapa.",
     "kmUnit": "km",
     "needPlaces": "Informe uma origem e um destino.",
-    "mapsError": "O Maps não está disponível agora. Seus lugares foram mantidos. Digite a distância para continuar.",
+    "mapsError": "O Google Maps não está disponível agora. Seus lugares foram mantidos. Digite a distância para continuar.",
     "useManual": "Digitar a distância",
     "moved": "{name} movido para a posição {position}.",
-    "empty": "Informe uma origem e um destino para ver a rota."
+    "empty": "Informe uma origem e um destino para ver a rota.",
+    "suggestions": "Sugestões de lugares",
+    "suggestionsBy": "Sugestões do Google",
+    "suggestionsCount": "{count, plural, one {# sugestão} other {# sugestões}}. Use as setas para cima e para baixo para escolher.",
+    "stopMarker": "Parada {n}",
+    "mapLabel": "Mapa da rota",
+    "mapPlaceholder": "O mapa aparece aqui quando a rota for encontrada.",
+    "mapUnavailable": "O mapa não carregou. As distâncias abaixo continuam vindo do Google Maps.",
+    "notFound": "O Google Maps não encontrou uma rota de carro entre esses lugares. Confira os nomes ou digite a distância.",
+    "rateLimited": "Muitas buscas de rota em pouco tempo. Espere um minuto ou digite a distância.",
+    "source": "Distâncias de carro do Google Maps, sem trânsito em tempo real."
   },
   "describe": {
     "label": "Com as suas palavras",

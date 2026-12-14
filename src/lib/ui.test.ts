@@ -4,7 +4,7 @@ import es from "../../messages/es.json";
 import ptBR from "../../messages/pt-BR.json";
 import { flapSequence } from "./flap";
 import { FACTORS } from "./estimate/sources";
-import { DESCRIPTION_MAX, SAMPLE_LEG_KM, sampleExtract, sampleRoute, SampleServiceError } from "./sample/sample";
+import { DESCRIPTION_MAX, sampleExtract, SampleServiceError } from "./sample/sample";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -44,16 +44,11 @@ describe("flapSequence", () => {
 });
 
 describe("sample services", () => {
-  it("marks every extraction and route as sample data", async () => {
+  it("marks every extraction as sample data", async () => {
     vi.useFakeTimers();
     const details = sampleExtract("some trip");
-    const route = sampleRoute(["A", "B", "C"]);
     await vi.runAllTimersAsync();
     expect((await details).sample).toBe(true);
-    const r = await route;
-    expect(r.sample).toBe(true);
-    expect(r.legs).toHaveLength(2);
-    expect(r.totalKm).toBe(2 * SAMPLE_LEG_KM);
     vi.useRealTimers();
   });
 
@@ -64,7 +59,7 @@ describe("sample services", () => {
 
   it("can simulate a service failure for the error state", async () => {
     vi.useFakeTimers();
-    const failing = sampleRoute(["A", "B"], { fail: true });
+    const failing = sampleExtract("some trip", { fail: true });
     const check = expect(failing).rejects.toBeInstanceOf(SampleServiceError);
     await vi.runAllTimersAsync();
     await check;
