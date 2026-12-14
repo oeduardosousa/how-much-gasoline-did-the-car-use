@@ -53,6 +53,16 @@ export function computeTrip(trip: TripConditions, kml: KmlByFuel, fuel: Fuel, pr
 }
 
 /**
+ * km/L measured by the driver: fill the tank, drive, fill it again. The litres of
+ * the second fill are what the distance used. Returns null without two positive
+ * numbers; the caller checks the result against the accepted km/L range.
+ */
+export function kmlFromFillUp(km: number | null, litres: number | null): number | null {
+  if (km === null || litres === null || !(km > 0) || !(litres > 0)) return null;
+  return Math.round((km / litres) * 10) / 10;
+}
+
+/**
  * Parses a number typed in any of the three locales: "5,79", "5.79",
  * "1.234,5" and "1,234.5" all work. With both marks, the last one is the
  * decimal mark; a single mark is a decimal mark; a repeated one groups

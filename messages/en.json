@@ -31,7 +31,7 @@
   "car": {
     "label": "Search brand, model, year or version",
     "placeholder": "e.g. Onix 2024 LT",
-    "coverage": "The catalogue covers cars from {min} to {max} (Inmetro tables). For older cars, type your own km/L.",
+    "coverage": "The catalogue covers cars from {min} to {max} (Inmetro tables), but not every model is listed. For a missing or older car, use your own km/L.",
     "manualButton": "Type my own km/L",
     "useCatalogue": "Search the catalogue instead",
     "change": "Change car",
@@ -51,7 +51,20 @@
     "manualEthanol": "Ethanol (km/L)",
     "manualName": "My car",
     "fuelInTank": "Fuel in the tank",
-    "kmlUnit": "km/L"
+    "kmlUnit": "km/L",
+    "measureButton": "Measure my km/L",
+    "fillUp": {
+      "toggle": "Don't know it? Measure it with two fill-ups",
+      "steps": "Fill the tank and note the odometer. Drive as usual. Fill it again with the same fuel. Then type both numbers.",
+      "fuel": "Fuel you filled with",
+      "km": "Distance driven between the fill-ups",
+      "litres": "Litres of the second fill",
+      "litresUnit": "L",
+      "positive": "Type a number above 0.",
+      "result": "Your car did about {value} km/L. This is an estimate: it changes with roads, traffic and how you drive.",
+      "outOfRange": "That works out to {value} km/L, outside {min} to {max}. Check both numbers.",
+      "use": "Use this value"
+    }
   },
   "fuel": {
     "gasoline": "Gasoline",

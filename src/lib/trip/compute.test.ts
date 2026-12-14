@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareFuels, estimateTrip, tripCost } from "../estimate/estimate";
-import { availableFuels, computeTrip, parseLocaleNumber } from "./compute";
+import { availableFuels, computeTrip, kmlFromFillUp, parseLocaleNumber } from "./compute";
 
 const flex = { gasoline: { city: 14, highway: 15.1 }, ethanol: { city: 9.8, highway: 10.6 } };
 const trip = { distanceKm: 100 };
@@ -65,5 +65,22 @@ describe("computeTrip", () => {
     const result = computeTrip(trip, flex, "gasoline", { gasoline: 5, ethanol: null });
     expect(result.main.estimate.litres.likely).toBeCloseTo(likely, 10);
     expect(result.main.cost!.likely).toBeCloseTo(likely * 5, 10);
+  });
+});
+
+describe("kmlFromFillUp", () => {
+  it("divides the distance by the second fill, to one decimal", () => {
+    expect(kmlFromFillUp(420, 35)).toBe(12);
+    expect(kmlFromFillUp(400, 31.5)).toBe(12.7);
+  });
+
+  it.each([
+    [null, 30],
+    [300, null],
+    [0, 30],
+    [300, 0],
+    [-10, 30],
+  ])("gives nothing for %s km and %s L", (km, litres) => {
+    expect(kmlFromFillUp(km, litres)).toBeNull();
   });
 });

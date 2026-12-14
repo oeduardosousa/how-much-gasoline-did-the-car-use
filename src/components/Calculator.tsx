@@ -12,6 +12,7 @@ import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
 import { CarPicker } from "./CarPicker";
 import { CompareCars } from "./CompareCars";
 import { DescribeResult } from "./DescribeResult";
+import { FillUpHelper } from "./FillUpHelper";
 import { FieldError, NumberField, Segmented, StepHeading, WarningPlate } from "./fields";
 import { useHistory } from "./HistoryProvider";
 import { Loader } from "./Loader";
@@ -25,7 +26,7 @@ const EXTRACT_CLIENT_TIMEOUT_MS = 18_000;
 
 type DescribeStatus = "idle" | "loading" | "error" | "rate-limited" | "done" | "not-trip" | "empty" | "long";
 
-type CarChoice = { kind: "none" } | { kind: "catalogue"; car: Car } | { kind: "manual"; gasoline: string; ethanol: string };
+type CarChoice = { kind: "none" } | { kind: "catalogue"; car: Car } | { kind: "manual"; gasoline: string; ethanol: string; measure?: boolean };
 
 type Details = {
   cityUnknown: boolean;
@@ -340,13 +341,28 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                     onChange={(v) => setCar({ ...car, ethanol: v })}
                   />
                 </div>
+                <FillUpHelper
+                  defaultOpen={car.measure}
+                  onUse={(filled, value) => {
+                    setCar({ ...car, [filled]: value });
+                    setFuel(filled);
+                    setErrors((e) => ({ ...e, kml: undefined }));
+                    document.getElementById(`manual-${filled}`)?.focus();
+                  }}
+                />
                 <button type="button" className="btn-quiet" onClick={() => setCar({ kind: "none" })}>
                   {t("car.useCatalogue")}
                 </button>
               </fieldset>
             ) : (
               <>
-                <CarPicker onPick={pickCar} inputId="car-search" invalid={!!errors.car} describedBy={errors.car ? "car-error" : undefined} />
+                <CarPicker
+                  onPick={pickCar}
+                  onMeasure={() => setCar({ kind: "manual", gasoline: "", ethanol: "", measure: true })}
+                  inputId="car-search"
+                  invalid={!!errors.car}
+                  describedBy={errors.car ? "car-error" : undefined}
+                />
                 <FieldError id="car-error">{errors.car}</FieldError>
                 <p className="t-body-sm text-ink-muted">{t("car.coverage", { min: coverage.min, max: coverage.max })}</p>
                 <button type="button" className="btn btn-secondary" onClick={() => setCar({ kind: "manual", gasoline: "", ethanol: "" })}>

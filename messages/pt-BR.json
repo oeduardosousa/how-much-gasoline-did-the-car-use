@@ -31,7 +31,7 @@
   "car": {
     "label": "Busque marca, modelo, ano ou versão",
     "placeholder": "ex.: Onix 2024 LT",
-    "coverage": "O catálogo cobre carros de {min} a {max} (tabelas do Inmetro). Para carros mais antigos, digite o seu próprio km/L.",
+    "coverage": "O catálogo cobre carros de {min} a {max} (tabelas do Inmetro), mas nem todo modelo está listado. Se o seu carro não aparece ou é mais antigo, use o seu próprio km/L.",
     "manualButton": "Digitar meu km/L",
     "useCatalogue": "Buscar no catálogo",
     "change": "Trocar carro",
@@ -51,7 +51,20 @@
     "manualEthanol": "Etanol (km/L)",
     "manualName": "Meu carro",
     "fuelInTank": "Combustível no tanque",
-    "kmlUnit": "km/L"
+    "kmlUnit": "km/L",
+    "measureButton": "Medir meu km/L",
+    "fillUp": {
+      "toggle": "Não sabe? Meça com dois abastecimentos",
+      "steps": "Encha o tanque e anote o hodômetro. Rode como de costume. Encha de novo com o mesmo combustível. Depois digite os dois números.",
+      "fuel": "Combustível abastecido",
+      "km": "Distância rodada entre os abastecimentos",
+      "litres": "Litros do segundo abastecimento",
+      "litresUnit": "L",
+      "positive": "Digite um número maior que 0.",
+      "result": "Seu carro fez cerca de {value} km/L. É uma estimativa: muda com o caminho, o trânsito e o jeito de dirigir.",
+      "outOfRange": "Isso dá {value} km/L, fora do intervalo de {min} a {max}. Confira os dois números.",
+      "use": "Usar este valor"
+    }
   },
   "fuel": {
     "gasoline": "Gasolina",

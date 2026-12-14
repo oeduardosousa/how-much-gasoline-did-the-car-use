@@ -16,12 +16,15 @@ type Status = "idle" | "short" | "loading" | "error" | "done";
  */
 export function CarPicker({
   onPick,
+  onMeasure,
   invalid,
   describedBy,
   inputId,
   autoFocus = false,
 }: {
   onPick: (car: Car) => void;
+  /** When given, a search with no match offers to measure km/L instead. */
+  onMeasure?: () => void;
   invalid?: boolean;
   describedBy?: string;
   inputId?: string;
@@ -196,6 +199,11 @@ export function CarPicker({
         )}
         {status !== "loading" && status !== "error" && message}
       </div>
+      {onMeasure && status === "done" && results.length === 0 && (
+        <button type="button" className="btn btn-secondary mt-2" onClick={onMeasure}>
+          {t("measureButton")}
+        </button>
+      )}
     </div>
   );
 }
