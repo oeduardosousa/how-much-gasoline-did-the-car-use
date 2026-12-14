@@ -2,14 +2,15 @@
 
 import { useEffect, useId, useState, type KeyboardEvent, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { pauseUntil } from "@/lib/maps/suggestion-pause";
 import { PLACE_QUERY_MIN, PLACE_TEXT_MAX, suggestionsSchema, type LatLng } from "@/lib/maps/route";
 
 type Suggestion = { key: string; main: string; secondary: string; full: string; at: LatLng };
 
 /** Pause after typing before asking: the free geocoding allowance is shared by every visitor. */
 const DEBOUNCE_MS = 350;
-/** Set once the server says suggestions are off (no key, or the daily limit is used up). */
-let suggestionsOff = false;
+/** No field asks before this time: set when the server says suggestions are unavailable. */
+let pausedUntil = 0;
 
 /** "Campinas, SP, Brasil" → main "Campinas", secondary "SP, Brasil". */
 function split(label: string): { main: string; secondary: string } {
@@ -47,14 +48,17 @@ export function PlaceInput({
 
   useEffect(() => {
     const q = query?.trim() ?? "";
-    if (q.length < PLACE_QUERY_MIN || suggestionsOff) return;
+    if (q.length < PLACE_QUERY_MIN || Date.now() < pausedUntil) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ q: q.slice(0, PLACE_TEXT_MAX), locale });
         const response = await fetch(`/api/places?${params}`, { signal: controller.signal });
-        if (response.status === 503) suggestionsOff = true;
-        if (!response.ok) throw new Error(String(response.status));
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          pausedUntil = pauseUntil(response.status, body?.error, Date.now());
+          throw new Error(String(response.status));
+        }
         const parsed = suggestionsSchema.safeParse(await response.json());
         if (!parsed.success) throw new Error("bad suggestions");
         const list = parsed.data.suggestions.map((s, i) => ({ key: `${i}-${s.label}`, full: s.label, at: s.at, ...split(s.label) }));
