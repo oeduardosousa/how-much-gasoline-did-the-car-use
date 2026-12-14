@@ -187,7 +187,7 @@ export function CarPicker({
           ))}
         </ul>
       </div>
-      <div id={statusId} className="mt-2 min-h-6 t-body-sm text-ink-muted" aria-live="polite">
+      <div id={statusId} className="mt-2 empty:mt-0 t-body-sm text-ink-muted" aria-live="polite">
         {status === "loading" && <Loader label={t("searching")} />}
         {status === "error" && (
           <span className="flex flex-wrap items-center gap-x-3">
