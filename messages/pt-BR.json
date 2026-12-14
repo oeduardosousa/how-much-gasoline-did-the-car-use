@@ -118,6 +118,7 @@
     "source": "Distâncias de carro do openrouteservice (HeiGIT), com dados do OpenStreetMap, sem trânsito em tempo real."
   },
   "describe": {
+    "optional": "Opcional. Descreva e as etapas 4 a 7 são preenchidas com o que você escreveu.",
     "label": "Com as suas palavras",
     "placeholder": "ex.: Quase tudo estrada, dois adultos e bagagem, ar ligado o caminho todo, um pouco de trânsito na saída da cidade.",
     "count": "{count} / {max}",

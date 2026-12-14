@@ -395,7 +395,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
 
           {/* 3. Describe */}
           <section aria-labelledby="step-describe" className="space-y-6">
-            <StepHeading n={3} id="step-describe">
+            <StepHeading n={3} id="step-describe" hint={t("describe.optional")}>
               {t("steps.describe")}
             </StepHeading>
             <div>

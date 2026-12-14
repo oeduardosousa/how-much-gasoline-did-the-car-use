@@ -118,6 +118,7 @@
     "source": "Driving distances from openrouteservice by HeiGIT, with OpenStreetMap data, without live traffic."
   },
   "describe": {
+    "optional": "Optional. Describe it and steps 4 to 7 fill in from your words.",
     "label": "In your own words",
     "placeholder": "e.g. Mostly highway, two adults and luggage, air on the whole way, some traffic leaving the city.",
     "count": "{count} / {max}",
