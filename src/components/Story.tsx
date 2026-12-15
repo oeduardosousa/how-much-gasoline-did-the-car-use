@@ -43,7 +43,7 @@ export function Story({ car }: { car: Car }) {
     s2: (
       <div className="num">
         <div className="flex h-3.5" aria-hidden="true">
-          <i className="block bg-[repeating-linear-gradient(135deg,#8d968f_0_3px,#fff_3px_6px)] shadow-[inset_0_0_0_1.5px_var(--color-field)]" style={{ width: `${DEFAULT_CITY_SHARE * 100}%` }} />
+          <i className="block hatch shadow-[inset_0_0_0_1.5px_var(--color-field)]" style={{ width: `${DEFAULT_CITY_SHARE * 100}%` }} />
           <i className="block bg-road" style={{ width: `${(1 - DEFAULT_CITY_SHARE) * 100}%` }} />
         </div>
         <p className="split-labels mt-2">

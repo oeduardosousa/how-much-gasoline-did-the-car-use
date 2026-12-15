@@ -30,6 +30,7 @@ export function PlaceInput({
   placeholder,
   ref,
   invalid,
+  describedBy,
 }: {
   id: string;
   value: string;
@@ -37,6 +38,8 @@ export function PlaceInput({
   placeholder: string;
   ref?: Ref<HTMLInputElement>;
   invalid?: boolean;
+  /** The id of the error that explains why this field is marked invalid. */
+  describedBy?: string;
 }) {
   const t = useTranslations("route");
   const locale = useLocale();
@@ -131,6 +134,7 @@ export function PlaceInput({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? describedBy : undefined}
         className="field"
       />
       <div hidden={!showList} className="listbox">

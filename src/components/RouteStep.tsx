@@ -182,7 +182,9 @@ export function RouteStep({
                     }}
                     placeholder={t("placePlaceholder")}
                     value={place.name}
-                    invalid={needPlaces && (i === 0 || i === last) && !place.name.trim()}
+                    // An empty start or end is what the route error is about, so it is marked too.
+                    invalid={(needPlaces || !!distanceError) && (i === 0 || i === last) && !place.name.trim()}
+                    describedBy={needPlaces ? `${errorId}-places` : errorId}
                     onChange={(name, at) => {
                       update((list) => list.map((p) => (p.id === place.id ? { ...p, name, at } : p)));
                     }}

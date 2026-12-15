@@ -38,7 +38,9 @@ export function LanguageMenu() {
 
   function place() {
     const button = buttonRef.current?.getBoundingClientRect();
-    const menu = rootRef.current?.querySelector<HTMLElement>(".lang-menu")?.offsetWidth ?? 0;
+    const list = rootRef.current?.querySelector<HTMLElement>(".lang-menu");
+    // Closed, the list has no width yet, so its CSS min-width stands in for it.
+    const menu = list ? Math.max(list.offsetWidth, parseFloat(getComputedStyle(list).minWidth) || 0) : 0;
     setAlign(button && button.right < menu ? "start" : "end");
   }
 
