@@ -62,20 +62,31 @@ export function totalKm(legMetres: number[]): number {
 /** Assumption (approved 2026-12-14), registered in ../estimate/sources.ts. */
 export const CITY_MAX_KMH = 60;
 
+/** Assumption: a shorter fast stretch is an urban avenue, not a highway. */
+export const HIGHWAY_MIN_METRES = 10_000;
+
 /**
- * City share from the route itself: a stretch whose average speed, as the route
- * service models it, is up to CITY_MAX_KMH counts as city, a faster one as
- * highway. Null when no stretch has both a distance and a duration.
+ * City share from the route itself. Highway is an unbroken run of at least
+ * HIGHWAY_MIN_METRES whose steps average more than CITY_MAX_KMH, as the route
+ * service models them; everything else is city. Null when no step has both a
+ * distance and a duration.
  */
 export function cityShareFromSteps(steps: { distance: number; duration: number }[]): number | null {
-  let city = 0;
+  let highway = 0;
+  let run = 0;
   let total = 0;
+  const endRun = () => {
+    if (run >= HIGHWAY_MIN_METRES) highway += run;
+    run = 0;
+  };
   for (const { distance, duration } of steps) {
     if (!(distance > 0 && duration > 0)) continue;
     total += distance;
-    if (Math.round((distance / duration) * 3.6) <= CITY_MAX_KMH) city += distance;
+    if (Math.round((distance / duration) * 3.6) > CITY_MAX_KMH) run += distance;
+    else endRun();
   }
-  return total > 0 ? city / total : null;
+  endRun();
+  return total > 0 ? (total - highway) / total : null;
 }
 
 /**

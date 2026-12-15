@@ -65,9 +65,11 @@ describe("decodePolyline", () => {
 describe("cityShareFromSteps", () => {
   const at = (kmh: number, distance: number) => ({ distance, duration: distance / (kmh / 3.6) });
 
-  it("counts stretches up to 60 km/h as city, faster ones as highway", () => {
-    expect(cityShareFromSteps([at(30, 2_000), at(60, 1_000), at(100, 7_000)])).toBeCloseTo(0.3);
-    expect(cityShareFromSteps([at(62, 1_000)])).toBe(0);
+  it("counts only long runs above 60 km/h as highway", () => {
+    expect(cityShareFromSteps([at(30, 4_000), at(60, 2_000), at(100, 8_000), at(80, 6_000)])).toBeCloseTo(0.3);
+    // Fast urban avenues: each run is under 10 km.
+    expect(cityShareFromSteps([at(75, 8_000), at(40, 1_000), at(75, 9_000)])).toBe(1);
+    expect(cityShareFromSteps([at(62, 10_000)])).toBe(0);
   });
 
   it("skips stretches without a distance or a duration, and says null when none is left", () => {

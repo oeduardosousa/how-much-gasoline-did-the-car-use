@@ -208,7 +208,7 @@
     "aggressive-likely": "Para el valor probable con manejo agresivo, el medio de esos rangos: 25% menos en ciudad y 22,5% menos en ruta.",
     "heavy-traffic": "Con tránsito pesado, la parte de ruta usa el consumo de ciudad del auto, porque el anda y para se comporta como el ciclo urbano.",
     "no-credit": "Tránsito tranquilo, manejo calmo y aire apagado no dan bonificación: el consumo del Inmetro ya representa el uso común.",
-    "route-speeds": "Leído de las velocidades de la ruta: los tramos de hasta 60 km/h cuentan como ciudad; los más rápidos, como ruta.",
+    "route-speeds": "Leído de la ruta: solo cuentan como ruta los tramos de 10 km o más seguidos por encima de 60 km/h; el resto es ciudad.",
     "mostly-highway": "“Casi todo ruta”, sin número, se toma como 20% ciudad y 80% ruta.",
     "mostly-city": "“Casi todo ciudad”, sin número, se toma como 80% ciudad y 20% ruta.",
     "adult-weight": "Cada adulto de más, sin peso indicado, cuenta como 75 kg. El equipaje y los niños quedan afuera: súmelos usted."
@@ -272,7 +272,7 @@
       },
       "s2": {
         "title": "Ciudad y ruta",
-        "body": "La distancia se divide en una parte de ciudad y una de ruta, y cada parte usa su consumo. Sin saber la división, vale 55% ciudad, la mezcla detrás del consumo combinado del Inmetro. En una ruta dibujada sale de las velocidades: hasta 60 km/h cuenta como ciudad, una suposición que se puede cambiar."
+        "body": "La distancia se divide en una parte de ciudad y una de ruta, y cada parte usa su consumo. Sin saber la división, vale 55% ciudad, la mezcla detrás del consumo combinado del Inmetro. En una ruta dibujada solo cuenta como ruta lo que sigue 10 km o más por encima de 60 km/h; el resto es ciudad, una suposición que se puede cambiar."
       },
       "s3": {
         "title": "Los ajustes",

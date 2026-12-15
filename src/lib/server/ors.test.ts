@@ -27,8 +27,8 @@ const directions = {
       summary: { distance: 257_359, duration: 11_000 },
       segments: [
         // 36 km/h (city) and 90 km/h (highway).
-        { distance: 95_349, duration: 4_000, steps: [{ distance: 1_000, duration: 100 }] },
-        { distance: 162_010, duration: 7_000, steps: [{ distance: 3_000, duration: 120 }] },
+        { distance: 95_349, duration: 4_000, steps: [{ distance: 4_000, duration: 400 }] },
+        { distance: 162_010, duration: 7_000, steps: [{ distance: 12_000, duration: 480 }] },
       ],
       geometry: "_p~iF~ps|U_ulLnnqC",
       way_points: [0, 1, 2],

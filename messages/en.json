@@ -208,7 +208,7 @@
     "aggressive-likely": "For the likely value with aggressive driving, the middle of those ranges: 25% less in the city and 22.5% less on the highway.",
     "heavy-traffic": "In heavy traffic, the highway part uses the car's city km/L, because stop-and-go behaves like the city cycle.",
     "no-credit": "Light traffic, calm driving and the air off earn no bonus: Inmetro's km/L already stands for ordinary use.",
-    "route-speeds": "Read from the route's speeds: stretches up to 60 km/h count as city, faster ones as highway.",
+    "route-speeds": "Read from the route: only 10 km or more without a break above 60 km/h counts as highway; the rest is city.",
     "mostly-highway": "“Mostly highway”, with no figure, is read as 20% city and 80% highway.",
     "mostly-city": "“Mostly city”, with no figure, is read as 80% city and 20% highway.",
     "adult-weight": "Each extra adult with no weight given counts as 75 kg. Luggage and children are left out: add them yourself."
@@ -272,7 +272,7 @@
       },
       "s2": {
         "title": "City and highway",
-        "body": "The distance splits into a city part and a highway part, each at its own km/L. When the split is unknown, it is 55% city, the mix behind Inmetro's combined figure. A drawn route is read from its speeds: up to 60 km/h counts as city, an assumption you can change."
+        "body": "The distance splits into a city part and a highway part, each at its own km/L. When the split is unknown, it is 55% city, the mix behind Inmetro's combined figure. A drawn route counts as highway only where it stays above 60 km/h for 10 km or more; the rest is city, an assumption you can change."
       },
       "s3": {
         "title": "The adjustments",

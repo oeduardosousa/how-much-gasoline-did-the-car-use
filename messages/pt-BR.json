@@ -208,7 +208,7 @@
     "aggressive-likely": "Para o valor provável com direção agressiva, o meio dessas faixas: 25% a menos na cidade e 22,5% a menos na estrada.",
     "heavy-traffic": "Com trânsito pesado, a parte de estrada usa o consumo de cidade do carro, porque o anda e para se comporta como o ciclo urbano.",
     "no-credit": "Trânsito tranquilo, direção calma e ar desligado não dão bônus: o consumo do Inmetro já representa o uso comum.",
-    "route-speeds": "Lido das velocidades da rota: trechos de até 60 km/h contam como cidade; os mais rápidos, como estrada.",
+    "route-speeds": "Lido da rota: só conta como estrada o trecho de 10 km ou mais seguidos acima de 60 km/h; o resto é cidade.",
     "mostly-highway": "“Quase tudo estrada”, sem número, vira 20% cidade e 80% estrada.",
     "mostly-city": "“Quase tudo cidade”, sem número, vira 80% cidade e 20% estrada.",
     "adult-weight": "Cada adulto a mais, sem peso dito, conta como 75 kg. Bagagem e crianças ficam de fora: some você."
@@ -272,7 +272,7 @@
       },
       "s2": {
         "title": "Cidade e estrada",
-        "body": "A distância se divide em uma parte de cidade e uma de estrada, e cada parte usa o seu consumo. Sem saber a divisão, vale 55% cidade, a mistura por trás do consumo combinado do Inmetro. Numa rota desenhada, ela vem das velocidades: até 60 km/h conta como cidade, uma suposição que dá para mudar."
+        "body": "A distância se divide em uma parte de cidade e uma de estrada, e cada parte usa o seu consumo. Sem saber a divisão, vale 55% cidade, a mistura por trás do consumo combinado do Inmetro. Numa rota desenhada, só conta como estrada o que segue 10 km ou mais acima de 60 km/h; o resto é cidade, uma suposição que dá para mudar."
       },
       "s3": {
         "title": "Os ajustes",

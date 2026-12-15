@@ -117,7 +117,7 @@ export const FACTORS: Record<FactorId, Factor> = {
     id: "route-speeds",
     status: "assumption",
     statement:
-      "City and highway from a drawn route: a stretch whose average speed, as openrouteservice models it, is up to 60 km/h counts as city, a faster one as highway.",
+      "City and highway from a drawn route: only an unbroken run of at least 10 km above 60 km/h, as openrouteservice models it, counts as highway; the rest is city.",
     sources: [],
     approvedOn: "2026-12-14",
   },
