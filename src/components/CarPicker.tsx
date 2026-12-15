@@ -2,11 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Search } from "lucide-react";
 import type { Car } from "@/lib/cars/schema";
 import { SEARCH_LIMITS } from "@/lib/cars/search";
 import { Loader } from "./Loader";
-import { NameplateRow } from "./Nameplate";
+import { CarRow } from "./CarInfo";
 
 type Status = "idle" | "short" | "loading" | "error" | "done";
 
@@ -21,6 +20,7 @@ export function CarPicker({
   describedBy,
   inputId,
   autoFocus = false,
+  label,
 }: {
   onPick: (car: Car) => void;
   /** When given, a search with no match offers to measure km/L instead. */
@@ -29,6 +29,8 @@ export function CarPicker({
   describedBy?: string;
   inputId?: string;
   autoFocus?: boolean;
+  /** Visible label; the search hint is the default. */
+  label?: string;
 }) {
   const t = useTranslations("car");
   const uid = useId();
@@ -135,11 +137,10 @@ export function CarPicker({
 
   return (
     <div className="relative">
-      <label htmlFor={inputId ?? `${uid}-input`} className="t-label block mb-2">
-        {t("label")}
+      <label htmlFor={inputId ?? `${uid}-input`} className="label">
+        {label ?? t("label")}
       </label>
       <div className="relative">
-        <Search aria-hidden size={20} strokeWidth={2} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           ref={inputRef}
           id={inputId ?? `${uid}-input`}
@@ -160,14 +161,14 @@ export function CarPicker({
           onKeyDown={onKeyDown}
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
-          className="field pl-11"
+          className="field"
         />
         <ul
           id={listId}
           role="listbox"
-          aria-label={t("label")}
+          aria-label={label ?? t("label")}
           hidden={!showList}
-          className="absolute left-0 right-0 top-full z-30 border-t-0 max-h-[min(60vh,420px)] overflow-y-auto border-2 border-ink bg-board"
+          className="listbox"
         >
           {results.map((car, i) => (
             <li
@@ -178,21 +179,18 @@ export function CarPicker({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(car)}
               onMouseMove={() => setActive(i)}
-              className={`cursor-pointer border-b-2 border-slat px-3 py-2.5 last:border-b-0 ${
-                i === active ? "bg-slat shadow-[inset_4px_0_0_var(--color-ink)]" : ""
-              }`}
             >
-              <NameplateRow car={car} />
+              <CarRow car={car} />
             </li>
           ))}
         </ul>
       </div>
-      <div id={statusId} className="mt-2 empty:mt-0 t-body-sm text-ink-muted" aria-live="polite">
+      <div id={statusId} className="small muted mt-2 empty:mt-0" aria-live="polite">
         {status === "loading" && <Loader label={t("searching")} />}
         {status === "error" && (
           <span className="flex flex-wrap items-center gap-x-3">
-            <span className="text-error">{t("searchError")}</span>
-            <button type="button" className="btn-quiet text-ink" onClick={() => setAttempt((n) => n + 1)}>
+            <span className="text-road-dark">{t("searchError")}</span>
+            <button type="button" className="link action" onClick={() => setAttempt((n) => n + 1)}>
               {t("retry")}
             </button>
           </span>
@@ -200,7 +198,7 @@ export function CarPicker({
         {status !== "loading" && status !== "error" && message}
       </div>
       {onMeasure && status === "done" && results.length === 0 && (
-        <button type="button" className="btn btn-secondary mt-2" onClick={onMeasure}>
+        <button type="button" className="link action" onClick={onMeasure}>
           {t("measureButton")}
         </button>
       )}

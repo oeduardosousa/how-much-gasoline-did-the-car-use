@@ -41,13 +41,13 @@ export function FillUpHelper({ defaultOpen = false, onUse }: { defaultOpen?: boo
 
   return (
     <div>
-      <button type="button" className="btn-quiet text-left" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
+      <button type="button" className="link action" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
         {t("car.fillUp.toggle")}
       </button>
       {open && (
         <div
           id={panelId}
-          className="mt-2 space-y-4 border-l-4 border-ink pl-3 transition-opacity duration-200 ease-out starting:opacity-0"
+          className="mt-2 space-y-4 border-l-4 border-hair pl-4"
           // Enter here means "use this value", not "calculate the whole trip".
           onKeyDown={(event) => {
             if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
@@ -56,7 +56,7 @@ export function FillUpHelper({ defaultOpen = false, onUse }: { defaultOpen?: boo
             }
           }}
         >
-          <p className="t-body-sm text-ink-muted">{t("car.fillUp.steps")}</p>
+          <p className="small muted">{t("car.fillUp.steps")}</p>
           <Segmented
             legend={t("car.fillUp.fuel")}
             name={`${uid}-fuel`}
@@ -84,14 +84,14 @@ export function FillUpHelper({ defaultOpen = false, onUse }: { defaultOpen?: boo
             onChange={setLitres}
             error={invalid(litres, litresValue)}
           />
-          <p className={`t-body-sm ${result !== null && !usable ? "text-error" : ""}`} aria-live="polite">
+          <p className={`small ${result !== null && !usable ? "text-road-dark" : ""}`} aria-live="polite">
             {result === null
               ? ""
               : usable
                 ? t("car.fillUp.result", { value: shown })
                 : t("car.fillUp.outOfRange", { value: shown, min: KM_PER_LITRE_HARD.min, max: KM_PER_LITRE_HARD.max })}
           </p>
-          <button type="button" className="btn btn-secondary" disabled={!usable} onClick={use}>
+          <button type="button" className="btn" disabled={!usable} onClick={use}>
             {t("car.fillUp.use")}
           </button>
         </div>

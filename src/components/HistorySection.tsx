@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
 import { useHistory } from "./HistoryProvider";
-import { useFigures } from "./ResultPanel";
+import { useFigures } from "./Answer";
 
+/** Saved trips, kept in this browser only. */
 export function HistorySection() {
   const t = useTranslations("history");
   const ta = useTranslations("actions");
@@ -25,20 +25,20 @@ export function HistorySection() {
 
   return (
     <section id="history" aria-labelledby="history-heading" className="scroll-mt-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div>
-          <h2 id="history-heading" tabIndex={-1} className="t-headline uppercase">
+          <h2 id="history-heading" tabIndex={-1} className="h-section">
             {t("heading")}
           </h2>
-          <p className="mt-2 text-ink-muted">{t("intro")}</p>
+          <p className="small muted mt-1">{t("intro")}</p>
         </div>
         {entries.length > 0 &&
           (confirming === "all" ? (
-            <div className="flex flex-wrap items-center gap-3" role="group" aria-label={t("clearAll")}>
-              <p className="t-body-sm">{t("confirmClear", { count: entries.length })}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label={t("clearAll")}>
+              <p className="small">{t("confirmClear", { count: entries.length })}</p>
               <button
                 type="button"
-                className="btn btn-secondary btn-danger"
+                className="btn"
                 onClick={() => {
                   clear();
                   setConfirming(null);
@@ -48,12 +48,12 @@ export function HistorySection() {
               >
                 {ta("confirm")}
               </button>
-              <button type="button" className="btn btn-secondary" autoFocus onClick={() => setConfirming(null)}>
+              <button type="button" className="link action" autoFocus onClick={() => setConfirming(null)}>
                 {ta("keep")}
               </button>
             </div>
           ) : (
-            <button type="button" className="btn btn-secondary btn-danger" onClick={() => setConfirming("all")}>
+            <button type="button" className="link action" onClick={() => setConfirming("all")}>
               {t("clearAll")}
             </button>
           ))}
@@ -61,97 +61,93 @@ export function HistorySection() {
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>
-      {!persistent && <p className="mt-4 plate t-body-sm">{t("storageError")}</p>}
+      {!persistent && <p className="error-text mt-4">{t("storageError")}</p>}
 
       {!ready ? (
-        <p className="mt-6 t-body-sm text-ink-muted">{te("loading")}</p>
+        <p className="small muted mt-6">{te("loading")}</p>
       ) : entries.length === 0 ? (
-        <p className="mt-6 border-2 border-dashed border-ink px-4 py-4">
+        <p className="mt-5 max-w-[60ch]">
           {t("empty")}{" "}
-          <a href="#calculator" className="underline decoration-2 underline-offset-4 font-bold">
+          <a href="#calculator" className="link">
             {t("backToCalculator")}
           </a>
         </p>
       ) : (
-        <div className="mt-6 border-2 border-ink">
-          {/* Table from 640px; stacked rows below so nothing scrolls sideways. */}
-          <table className="w-full text-left">
-            <thead className="hidden sm:table-header-group">
-              <tr className="bg-ink text-board">
-                <th scope="col" className="t-label px-3 py-2">{t("date")}</th>
-                <th scope="col" className="t-label px-3 py-2">{t("route")}</th>
-                <th scope="col" className="t-label px-3 py-2">{t("car")}</th>
-                <th scope="col" className="t-label px-3 py-2 text-right">{t("litres")}</th>
-                <th scope="col" className="t-label px-3 py-2 text-right">{t("cost")}</th>
-                <th scope="col" className="t-label px-3 py-2 text-right">
-                  <span className="sr-only">{t("actions")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry) => {
-                const date = format.dateTime(new Date(entry.savedAt), { dateStyle: "medium", timeStyle: "short" });
-                return (
-                  <tr key={entry.id} className="grid grid-cols-2 gap-x-3 gap-y-1 border-t-2 border-ink px-3 py-3 first:border-t-0 sm:table-row sm:px-0 sm:py-0">
-                    <td className="col-span-2 t-body-sm text-ink-muted sm:px-3 sm:py-3 sm:text-ink">
-                      <span className="num">{date}</span>
-                    </td>
-                    <td className="col-span-2 sm:px-3 sm:py-3">
-                      <span className="block">{entry.route}</span>
-                      <span className="t-body-sm text-ink-muted">
-                        <span className="num">{fig.km(entry.distanceKm)} {tk("kmUnit")}</span>
-                        {entry.sampleDistance && <span className="sample-tag ml-2">{t("sampleRoute")}</span>}
+        /* A table from 760px; stacked rows below so nothing scrolls sideways. */
+        <table className="table mt-5">
+          <thead className="max-sm:hidden">
+            <tr>
+              <th scope="col">{t("date")}</th>
+              <th scope="col">{t("route")}</th>
+              <th scope="col">{t("car")}</th>
+              <th scope="col" className="text-right">
+                {t("litres")}
+              </th>
+              <th scope="col" className="text-right">
+                {t("cost")}
+              </th>
+              <th scope="col">
+                <span className="sr-only">{t("actions")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => {
+              const date = format.dateTime(new Date(entry.savedAt), { dateStyle: "medium", timeStyle: "short" });
+              return (
+                <tr key={entry.id} className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:border-t max-sm:border-hair max-sm:py-3">
+                  <td className="small muted num max-sm:col-span-2 max-sm:border-0 max-sm:p-0">{date}</td>
+                  <td className="max-sm:col-span-2 max-sm:border-0 max-sm:p-0">
+                    <span className="block font-semibold">{entry.route}</span>
+                    <span className="small muted">
+                      <span className="num">
+                        {fig.km(entry.distanceKm)} {tk("kmUnit")}
                       </span>
-                    </td>
-                    <td className="col-span-2 t-body-sm sm:px-3 sm:py-3">
-                      {entry.car} · <span className={entry.fuel === "gasoline" ? "text-gasoline" : "text-ethanol"}>{tf(entry.fuel)}</span>
-                    </td>
-                    <td className="num t-data sm:px-3 sm:py-3 sm:text-right">
-                      <span className="t-label mr-2 sm:hidden">{t("litres")}</span>
-                      {fig.litres(entry.litres.likely)} {tr("unitL")}
-                    </td>
-                    <td className="num t-data text-right sm:px-3 sm:py-3">
-                      <span className="t-label mr-2 sm:hidden">{t("cost")}</span>
-                      {entry.cost !== null ? fig.money(entry.cost) : "—"}
-                    </td>
-                    <td className="col-span-2 sm:px-3 sm:py-3 sm:text-right">
-                      {confirming === entry.id ? (
-                        <span className="inline-flex flex-wrap items-center justify-end gap-2" role="group" aria-label={t("confirmDelete")}>
-                          <span className="t-body-sm">{t("confirmDelete")}</span>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-danger"
-                            onClick={() => {
-                              remove(entry.id);
-                              setConfirming(null);
-                              setAnnounce(t("deleted"));
-                              focusAfterDelete();
-                            }}
-                          >
-                            {ta("confirm")}
-                          </button>
-                          <button type="button" className="btn btn-secondary" autoFocus onClick={() => setConfirming(null)}>
-                            {ta("keep")}
-                          </button>
-                        </span>
-                      ) : (
+                      {entry.sampleDistance && <span className="ml-2 italic">{t("sampleRoute")}</span>}
+                    </span>
+                  </td>
+                  <td className="small max-sm:col-span-2 max-sm:border-0 max-sm:p-0">
+                    {entry.car}, <span className={entry.fuel === "ethanol" ? "text-ethanol" : undefined}>{tf(entry.fuel)}</span>
+                  </td>
+                  <td className="num font-bold sm:text-right max-sm:mt-1 max-sm:border-0 max-sm:p-0">
+                    <span className="small muted mr-2 font-normal sm:hidden">{t("litres")}</span>
+                    {fig.litres(entry.litres.likely)} {tr("unitL")}
+                  </td>
+                  <td className="num font-bold text-right max-sm:mt-1 max-sm:border-0 max-sm:p-0">
+                    <span className="small muted mr-2 font-normal sm:hidden">{t("cost")}</span>
+                    {entry.cost !== null ? fig.money(entry.cost) : <span className="small muted font-normal">{t("noCost")}</span>}
+                  </td>
+                  <td className="text-right max-sm:col-span-2 max-sm:border-0 max-sm:p-0">
+                    {confirming === entry.id ? (
+                      <span className="inline-flex flex-wrap items-center justify-end gap-x-4 gap-y-1" role="group" aria-label={t("confirmDelete")}>
+                        <span className="small">{t("confirmDelete")}</span>
                         <button
                           type="button"
-                          className="btn-quiet text-error"
-                          aria-label={t("deleteLabel", { date })}
-                          onClick={() => setConfirming(entry.id)}
+                          className="btn"
+                          onClick={() => {
+                            remove(entry.id);
+                            setConfirming(null);
+                            setAnnounce(t("deleted"));
+                            focusAfterDelete();
+                          }}
                         >
-                          <Trash2 aria-hidden size={18} strokeWidth={2} />
-                          {t("delete")}
+                          {ta("confirm")}
                         </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        <button type="button" className="link action" autoFocus onClick={() => setConfirming(null)}>
+                          {ta("keep")}
+                        </button>
+                      </span>
+                    ) : (
+                      <button type="button" className="link action" aria-label={t("deleteLabel", { date })} onClick={() => setConfirming(entry.id)}>
+                        {t("delete")}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
     </section>
   );

@@ -1,13 +1,9 @@
-/** The board's loading row: one amber segment chasing unlit ones, shown after 300ms. */
+/** Waiting on a service: a short piece of road running along a hairline, and what is happening. */
 export function Loader({ label, hideLabel = false }: { label: string; hideLabel?: boolean }) {
   return (
-    <span role="status" className="inline-flex items-center gap-3">
-      <span className="chase" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, i) => (
-          <i key={i} />
-        ))}
-      </span>
-      <span className={hideLabel ? "sr-only" : "t-body-sm text-ink-muted"}>{label}</span>
+    <span className="loading" role="status">
+      <i aria-hidden="true" />
+      <span className={hideLabel ? "sr-only" : undefined}>{label}</span>
     </span>
   );
 }

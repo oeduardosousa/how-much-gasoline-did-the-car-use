@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, GripVertical, MapPin, Plus, X } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { useTranslations } from "next-intl";
+import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import { MAX_STOPS, type LatLng, type RouteErrorCode, type RouteResult } from "@/lib/maps/route";
-import { FieldError, NumberField, WarningPlate } from "./fields";
-import { RouteMapView } from "./RouteMapView";
+import { FieldError, Notice, NumberField } from "./fields";
 import { Loader } from "./Loader";
 import { PlaceInput } from "./PlaceInput";
-import { RouteStrip } from "./RouteStrip";
 
 /** `at` is set when the name was picked from the suggestions. */
 export type Place = { id: string; name: string; at?: LatLng };
@@ -33,16 +31,20 @@ export function newPlace(name = ""): Place {
   return { id: `stop-${counter}`, name };
 }
 
+/** The places under the strip map, or the typed distance, with the route actions. */
 export function RouteStep({
   state,
   setState,
   onFind,
+  total,
   distanceError,
   errorId,
 }: {
   state: RouteState;
   setState: (update: (s: RouteState) => RouteState) => void;
   onFind: () => void;
+  /** The route's total, formatted, once it is found. */
+  total: string | null;
   distanceError?: string;
   errorId: string;
 }) {
@@ -56,13 +58,14 @@ export function RouteStep({
   useEffect(() => {
     afterCommit.current?.();
     afterCommit.current = null;
-  }, [state.places]);
+  }, [state.places, state.mode]);
   const { places, mode } = state;
   const stops = places.length - 2;
+  const last = places.length - 1;
 
   function nameAt(i: number) {
     if (i === 0) return t("origin");
-    if (i === places.length - 1) return t("destination");
+    if (i === last) return t("destination");
     return t("stop", { n: i });
   }
 
@@ -86,7 +89,7 @@ export function RouteStep({
       // Keep focus on the same control of the moved row.
       afterCommit.current = () => {
         const btn = document.querySelector<HTMLButtonElement>(`[data-move="${moved.id}-${to < from ? "up" : "down"}"]`);
-        (btn && !btn.disabled ? btn : document.querySelector<HTMLButtonElement>(`[data-move="${moved.id}-${to < from ? "down" : "up"}"]`))?.focus();
+        (btn ?? document.querySelector<HTMLButtonElement>(`[data-move="${moved.id}-${to < from ? "down" : "up"}"]`))?.focus();
       };
     }
   }
@@ -104,9 +107,15 @@ export function RouteStep({
   }
 
   function find() {
-    const ok = places[0].name.trim() && places[places.length - 1].name.trim();
+    const ok = places[0].name.trim() && places[last].name.trim();
     setNeedPlaces(!ok);
     if (ok) onFind();
+  }
+
+  function setMode(next: RouteMode) {
+    setState((s) => ({ ...s, mode: next }));
+    afterCommit.current = () =>
+      (next === "manual" ? document.getElementById("distance-km") : inputs.current.get(places[0].id))?.focus();
   }
 
   function onDrop(event: DragEvent, to: number) {
@@ -115,50 +124,38 @@ export function RouteStep({
     setDragging(null);
   }
 
-  return (
-    <div className="space-y-4">
-      <fieldset>
-        <legend className="sr-only">{t("distance")}</legend>
-        <div className="seg t-label">
-        {(["route", "manual"] as const).map((m) => (
-          <label key={m}>
-            <input
-              type="radio"
-              name="route-mode"
-              checked={mode === m}
-              onChange={() => setState((s) => ({ ...s, mode: m }))}
-            />
-            <span>{m === "route" ? t("modeRoute") : t("modeManual")}</span>
-          </label>
-        ))}
-        </div>
-      </fieldset>
+  const errorText = state.error === "not-found" ? t("notFound") : state.error === "rate-limited" ? t("rateLimited") : t("mapsError");
 
+  return (
+    <div>
+      <span id="distance-target" tabIndex={-1} />
       {mode === "manual" ? (
-        <NumberField
-          id="distance-km"
-          label={t("distance")}
-          unit={t("kmUnit")}
-          value={state.manualKm}
-          decimals={1}
-          grouped
-          onChange={(v) => setState((s) => ({ ...s, manualKm: v }))}
-          hint={t("distanceHint")}
-          error={distanceError}
-        />
+        <div className="pt-4 sm:max-w-xs">
+          <NumberField
+            id="distance-km"
+            label={t("distance")}
+            unit={t("kmUnit")}
+            value={state.manualKm}
+            decimals={1}
+            grouped
+            onChange={(v) => setState((s) => ({ ...s, manualKm: v }))}
+            error={distanceError}
+          />
+        </div>
       ) : (
-        <>
-          <ol className="space-y-2" aria-describedby={distanceError ? errorId : undefined}>
-            {places.map((place, i) => {
-              const label = nameAt(i);
-              const display = place.name.trim() || label;
-              return (
-                <li
-                  key={place.id}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => onDrop(e, i)}
-                  className={`flex items-end gap-2 ${dragging === i ? "opacity-50" : ""}`}
-                >
+        <ol className="stops" aria-describedby={distanceError ? errorId : undefined}>
+          {places.map((place, i) => {
+            const label = nameAt(i);
+            const display = place.name.trim() || label;
+            const controls = [i > 0 && "up", i < last && "down", places.length > 2 && "remove"].filter(Boolean) as string[];
+            return (
+              <li
+                key={place.id}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => onDrop(e, i)}
+                className={dragging === i ? "opacity-50" : undefined}
+              >
+                <div className="stop-label">
                   <span
                     draggable
                     onDragStart={(e) => {
@@ -167,178 +164,109 @@ export function RouteStep({
                     }}
                     onDragEnd={() => setDragging(null)}
                     title={t("drag", { name: display })}
-                    className="hidden h-[52px] w-8 shrink-0 cursor-grab items-center justify-center sm:flex"
+                    className="hidden cursor-grab text-ink-2 sm:inline-flex"
                     aria-hidden="true"
                   >
-                    <GripVertical size={20} strokeWidth={2} />
+                    <GripVertical size={16} strokeWidth={2} />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor={`place-${place.id}`} className="t-label mb-1 flex items-center gap-2">
-                      <span className="num inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink text-board text-xs" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      {label}
-                    </label>
-                    <PlaceInput
-                      id={`place-${place.id}`}
-                      ref={(el) => {
-                        if (el) inputs.current.set(place.id, el);
-                        else inputs.current.delete(place.id);
-                      }}
-                      placeholder={t("placePlaceholder")}
-                      value={place.name}
-                      onChange={(name, at) => {
-                        update((list) => list.map((p) => (p.id === place.id ? { ...p, name, at } : p)));
-                      }}
-                    />
+                  <label htmlFor={`place-${place.id}`} className="label mb-1.5">
+                    {label}
+                  </label>
+                </div>
+                <div className="stop-field" style={{ "--controls": `${controls.length * 32 + 10}px` } as CSSProperties}>
+                  <PlaceInput
+                    id={`place-${place.id}`}
+                    ref={(el) => {
+                      if (el) inputs.current.set(place.id, el);
+                      else inputs.current.delete(place.id);
+                    }}
+                    placeholder={t("placePlaceholder")}
+                    value={place.name}
+                    invalid={needPlaces && (i === 0 || i === last) && !place.name.trim()}
+                    onChange={(name, at) => {
+                      update((list) => list.map((p) => (p.id === place.id ? { ...p, name, at } : p)));
+                    }}
+                  />
+                  <div className="stop-controls">
+                    {controls.includes("up") && (
+                      <button
+                        type="button"
+                        className="btn-icon"
+                        data-move={`${place.id}-up`}
+                        aria-label={t("moveUp", { name: display })}
+                        onClick={(e) => move(i, i - 1, e.detail === 0)}
+                      >
+                        <ArrowUp aria-hidden size={17} strokeWidth={2} />
+                      </button>
+                    )}
+                    {controls.includes("down") && (
+                      <button
+                        type="button"
+                        className="btn-icon"
+                        data-move={`${place.id}-down`}
+                        aria-label={t("moveDown", { name: display })}
+                        onClick={(e) => move(i, i + 1, e.detail === 0)}
+                      >
+                        <ArrowDown aria-hidden size={17} strokeWidth={2} />
+                      </button>
+                    )}
+                    {controls.includes("remove") && (
+                      <button type="button" className="btn-icon" aria-label={t("remove", { name: display })} onClick={() => remove(i)}>
+                        <X aria-hidden size={17} strokeWidth={2} />
+                      </button>
+                    )}
                   </div>
-                  <div className="flex shrink-0 gap-1">
-                    <button
-                      type="button"
-                      className="btn-icon"
-                      data-move={`${place.id}-up`}
-                      disabled={i === 0}
-                      aria-label={t("moveUp", { name: display })}
-                      onClick={(e) => move(i, i - 1, e.detail === 0)}
-                    >
-                      <ArrowUp aria-hidden size={18} strokeWidth={2} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-icon"
-                      data-move={`${place.id}-down`}
-                      disabled={i === places.length - 1}
-                      aria-label={t("moveDown", { name: display })}
-                      onClick={(e) => move(i, i + 1, e.detail === 0)}
-                    >
-                      <ArrowDown aria-hidden size={18} strokeWidth={2} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-icon"
-                      disabled={places.length <= 2}
-                      aria-label={t("remove", { name: display })}
-                      onClick={() => remove(i)}
-                    >
-                      <X aria-hidden size={18} strokeWidth={2} />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="sr-only" aria-live="polite">
-            {announce}
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" className="btn btn-secondary" onClick={addStop} disabled={stops >= MAX_STOPS}>
-              <Plus aria-hidden size={20} strokeWidth={2} />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
+
+      <div className="route-actions">
+        {mode === "route" ? (
+          <>
+            <button type="button" className="link action" onClick={addStop} disabled={stops >= MAX_STOPS}>
               {t("addStop")}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={find} disabled={state.status === "loading"}>
-              <MapPin aria-hidden size={20} strokeWidth={2} />
+            <button type="button" className="btn" onClick={find} disabled={state.status === "loading"}>
               {state.status === "loading" ? t("finding") : t("find")}
             </button>
-            <span className="t-body-sm text-ink-muted">{t("maxStops", { max: MAX_STOPS })}</span>
-          </div>
-          {needPlaces && <FieldError id={`${errorId}-places`}>{t("needPlaces")}</FieldError>}
-
-          {/* Below 1024px the map sits under the route fields; above, the calculator shows it over the result. */}
-          <div className="md:hidden">
-            <RouteMap state={state} setState={setState} placement="inline" />
-          </div>
-          <FieldError id={errorId}>{distanceError}</FieldError>
-        </>
-      )}
-    </div>
-  );
-}
-
-const WIDE = "(min-width: 768px)";
-function subscribeWide(onChange: () => void) {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-/** Which layout is showing; null on the server. Only the visible map renders, so tiles load once. */
-function useWide(): boolean | null {
-  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => null);
-}
-
-/** The route map and per-leg distances, with loading and error states. */
-export function RouteMap({
-  state,
-  setState,
-  placement,
-}: {
-  state: RouteState;
-  setState: (update: (s: RouteState) => RouteState) => void;
-  placement: "inline" | "aside";
-}) {
-  const t = useTranslations("route");
-  const format = useFormatter();
-  const wide = useWide();
-  const [mapFailed, setMapFailed] = useState(false);
-  const onMapError = useCallback(() => setMapFailed(true), []);
-  const visible = wide !== null && wide === (placement === "aside");
-  const route = state.status === "done" ? state.route : null;
-  const showMap = visible && route !== null && !mapFailed;
-
-  const errorText = state.error === "not-found" ? t("notFound") : state.error === "rate-limited" ? t("rateLimited") : t("mapsError");
-
-  return (
-    <div className="border-2 border-ink">
-      <div
-        className="relative flex aspect-[16/9] items-center justify-center text-center md:aspect-[21/9]"
-        style={
-          showMap
-            ? undefined
-            : {
-                backgroundColor: "var(--color-slat)",
-                backgroundImage:
-                  "repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in srgb, var(--color-ink) 7%, transparent) 22px 24px)",
-              }
-        }
-      >
-        {showMap ? (
-          <RouteMapView route={route} onError={onMapError} />
+            <button type="button" className="link action" onClick={() => setMode("manual")}>
+              {t("modeManual")}
+            </button>
+            {stops >= MAX_STOPS && <span className="small muted">{t("maxStops", { max: MAX_STOPS })}</span>}
+            {state.status === "loading" && <Loader label={t("finding")} hideLabel />}
+          </>
         ) : (
-          <p className="t-body-sm m-4 max-w-[40ch] border-2 border-ink bg-board px-3 py-2">
-            {route ? t("mapUnavailable") : t("mapPlaceholder")}
+          <button type="button" className="link action" onClick={() => setMode("route")}>
+            {t("modeRoute")}
+          </button>
+        )}
+        {mode === "route" && total && (
+          <p className="route-total num sm:ml-auto">
+            <span className="sr-only">{t("total")} </span>
+            {total}
           </p>
         )}
       </div>
-      <div className="border-t-2 border-ink p-3">
-        {state.status === "loading" ? (
-          <Loader label={t("finding")} />
-        ) : state.status === "error" ? (
-          <WarningPlate
-            action={
-              <button type="button" className="btn btn-secondary" onClick={() => setState((s) => ({ ...s, mode: "manual" }))}>
-                {t("useManual")}
-              </button>
-            }
-          >
-            {errorText}
-          </WarningPlate>
-        ) : route ? (
-          <div className="space-y-3">
-            <RouteStrip
-              places={route.labels}
-              legs={route.legs.map((leg) => ({ label: `${format.number(leg.distanceKm, { maximumFractionDigits: 1 })} ${t("kmUnit")}` }))}
-              drawKey={route.labels.join("|") + route.totalKm}
-            />
-            <p className="flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-ink pt-2">
-              <span className="t-label">{t("total")}</span>
-              <span className="num t-title">
-                {format.number(route.totalKm, { maximumFractionDigits: 1 })} {t("kmUnit")}
-              </span>
-            </p>
-          </div>
-        ) : (
-          <p className="t-body-sm text-ink-muted">{t("empty")}</p>
-        )}
-      </div>
+
+      {mode === "route" && needPlaces && <FieldError id={`${errorId}-places`}>{t("needPlaces")}</FieldError>}
+      {mode === "route" && state.status === "error" && (
+        <Notice
+          action={
+            <button type="button" className="link action" onClick={() => setMode("manual")}>
+              {t("useManual")}
+            </button>
+          }
+        >
+          {errorText}
+        </Notice>
+      )}
+      {mode === "route" && <FieldError id={errorId}>{distanceError}</FieldError>}
     </div>
   );
 }

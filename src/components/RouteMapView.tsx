@@ -4,35 +4,58 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { decodePolyline, type RouteResult } from "@/lib/maps/route";
+import { decodePolyline, type LatLng } from "@/lib/maps/route";
+import { pointAlong } from "@/lib/trip/ticks";
+import type { FoundRoute } from "./RouteStep";
 
 /** OpenFreeMap: free public tiles, no key, no request limit, commercial use allowed. */
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 /** Required by the openrouteservice terms; OpenFreeMap/OpenStreetMap credits come from the style. */
 const ROUTE_ATTRIBUTION = "Route © openrouteservice by HeiGIT";
-const INK = "#141412";
-const BOARD = "#F3F0E8";
+/** DESIGN.md: land, water, road and casing. */
+const LAND = "#e6eadf";
+const WATER = "#c9d7d8";
+const ROAD = "#c42a1e";
+const CASING = "#ffffff";
 
-function pin(n: number, label: string): HTMLElement {
-  const el = document.createElement("span");
-  el.textContent = String(n);
-  el.setAttribute("role", "img");
-  el.setAttribute("aria-label", label);
-  el.style.cssText = `display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:${INK};color:${BOARD};border:2px solid ${BOARD};font:600 13px/1 Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums`;
-  return el;
+export type MapTicks = { key: string; marks: { label: string; at: number; minor: boolean }[] };
+
+function el(className: string, text?: string): HTMLElement {
+  const node = document.createElement("span");
+  node.className = className;
+  if (text) node.textContent = text;
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+
+/** The first part of a place name: "Paraty, RJ, Brasil" → "Paraty". */
+export function shortPlace(label: string): string {
+  return label.split(",")[0].trim() || label.trim();
 }
 
 /**
- * MapLibre map with the route line and numbered stops. The library loads only
- * when a route is shown. Calls onError when the map cannot start, so the
- * caller shows the distances alone.
+ * MapLibre map with the route, its stops, leg distances and, after a result,
+ * the litre ticks. The library loads only when a route is shown. Calls onError
+ * when the map cannot start, so the caller falls back to the straight road.
  */
-export function RouteMapView({ route, onError }: { route: RouteResult; onError: () => void }) {
+export function RouteMapView({
+  route,
+  legLabels,
+  ticks,
+  onError,
+}: {
+  route: FoundRoute;
+  legLabels: string[];
+  ticks: MapTicks | null;
+  onError: () => void;
+}) {
   const t = useTranslations("route");
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
-  const markers = useRef<Marker[]>([]);
+  const placeMarkers = useRef<Marker[]>([]);
+  const tickMarkers = useRef<Marker[]>([]);
   const [ready, setReady] = useState(false);
+  const [path, setPath] = useState<LatLng[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +72,10 @@ export function RouteMapView({ route, onError }: { route: RouteResult; onError: 
           center: [-47.9, -15.8],
           zoom: 3,
           cooperativeGestures: true,
+          // North stays up so the ticks keep their angle, like a printed map.
+          dragRotate: false,
+          pitchWithRotate: false,
+          touchPitch: false,
           attributionControl: { compact: true, customAttribution: ROUTE_ATTRIBUTION },
           // MapLibre's own interface text, in the page's language (only the controls this map uses).
           locale: {
@@ -59,18 +86,23 @@ export function RouteMapView({ route, onError }: { route: RouteResult; onError: 
             "Map.Title": t("mapLabel"),
           },
         });
+        created.touchZoomRotate.disableRotation();
+        created.keyboard.disableRotation();
         map.current = created;
         let loaded = false;
         created.on("load", () => {
           loaded = true;
-          created!.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          created!.addLayer({
-            id: "route-line",
-            type: "line",
-            source: "route",
-            layout: { "line-join": "round", "line-cap": "round" },
-            paint: { "line-color": INK, "line-width": 4 },
-          });
+          const m = created!;
+          for (const layer of m.getStyle().layers) {
+            if (layer.type === "background") m.setPaintProperty(layer.id, "background-color", LAND);
+            else if (layer.type === "fill" && layer.id.startsWith("water")) m.setPaintProperty(layer.id, "fill-color", WATER);
+            // The base map's own names stay as a quiet layer under the trip's places.
+            else if (layer.type === "symbol") m.setPaintProperty(layer.id, "text-opacity", 0.5);
+          }
+          m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          const layout = { "line-join": "round", "line-cap": "round" } as const;
+          m.addLayer({ id: "route-casing", type: "line", source: "route", layout, paint: { "line-color": CASING, "line-width": 10 } });
+          m.addLayer({ id: "route-line", type: "line", source: "route", layout, paint: { "line-color": ROAD, "line-width": 5 } });
           // Start the credits folded behind the (i) button so they do not cover the route;
           // the same credits are always visible under the map and in the footer.
           const credits = box.current?.querySelector<HTMLDetailsElement>("details.maplibregl-ctrl-attrib");
@@ -88,13 +120,16 @@ export function RouteMapView({ route, onError }: { route: RouteResult; onError: 
     })();
     return () => {
       cancelled = true;
-      markers.current.forEach((m) => m.remove());
-      markers.current = [];
+      placeMarkers.current.forEach((m) => m.remove());
+      tickMarkers.current.forEach((m) => m.remove());
+      placeMarkers.current = [];
+      tickMarkers.current = [];
       created?.remove();
       map.current = null;
     };
   }, [onError, t]);
 
+  // The route, its stops and the leg distances.
   useEffect(() => {
     const m = map.current;
     if (!ready || !m) return;
@@ -103,24 +138,70 @@ export function RouteMapView({ route, onError }: { route: RouteResult; onError: 
       const { LngLatBounds, Marker } = await import("maplibre-gl");
       if (cancelled) return;
       const stops = [route.legs[0].start, ...route.legs.map((leg) => leg.end)];
-      const path = decodePolyline(route.polyline);
-      const line = (path.length > 1 ? path : stops).map((p) => [p.lng, p.lat]);
+      const decoded = decodePolyline(route.polyline);
+      const line = decoded.length > 1 ? decoded : stops;
       (m.getSource("route") as GeoJSONSource | undefined)?.setData({
         type: "Feature",
         properties: {},
-        geometry: { type: "LineString", coordinates: line },
+        geometry: { type: "LineString", coordinates: line.map((p) => [p.lng, p.lat]) },
       });
-      markers.current.forEach((mk) => mk.remove());
-      markers.current = stops.map((p, i) => new Marker({ element: pin(i + 1, t("stopMarker", { n: i + 1 })) }).setLngLat([p.lng, p.lat]).addTo(m));
+      placeMarkers.current.forEach((mk) => mk.remove());
+      const last = stops.length - 1;
+      const marks: Marker[] = stops.flatMap((p, i) => {
+        const kind = i === 0 ? "mk mk-start" : i === last ? "mk mk-end" : "mk mk-stop";
+        const name = shortPlace(route.labels[i] ?? "");
+        const out = [new Marker({ element: el(kind) }).setLngLat([p.lng, p.lat])];
+        if (name) out.push(new Marker({ element: el("mk-label", name), anchor: "top", offset: [0, 13] }).setLngLat([p.lng, p.lat]));
+        return out;
+      });
+      // Each leg's distance at the middle of that leg, measured along the road.
+      let before = 0;
+      route.legs.forEach((leg, i) => {
+        const mid = pointAlong(line, route.totalKm > 0 ? (before + leg.distanceKm / 2) / route.totalKm : 0.5);
+        before += leg.distanceKm;
+        if (mid && legLabels[i]) marks.push(new Marker({ element: el("mk-leg", legLabels[i]), anchor: "bottom", offset: [0, -10] }).setLngLat([mid.at.lng, mid.at.lat]));
+      });
+      marks.forEach((mk) => mk.addTo(m));
+      placeMarkers.current = marks;
       const bounds = new LngLatBounds();
-      line.forEach((c) => bounds.extend(c as [number, number]));
+      line.forEach((p) => bounds.extend([p.lng, p.lat]));
       // Instant: the route line is the news, not a camera move.
-      m.fitBounds(bounds, { padding: 40, maxZoom: 13, duration: 0 });
+      m.fitBounds(bounds, { padding: { top: 44, bottom: 52, left: 56, right: 56 }, maxZoom: 13, duration: 0 });
+      setPath(line);
     })();
     return () => {
       cancelled = true;
     };
-  }, [ready, route, t]);
+  }, [ready, route, legLabels]);
+
+  // Litre ticks across the road, square to it where they fall.
+  useEffect(() => {
+    const m = map.current;
+    tickMarkers.current.forEach((mk) => mk.remove());
+    tickMarkers.current = [];
+    if (!ready || !m || !ticks || path.length < 2) return;
+    let cancelled = false;
+    (async () => {
+      const { Marker } = await import("maplibre-gl");
+      if (cancelled) return;
+      tickMarkers.current = ticks.marks.flatMap((mark, i) => {
+        const p = pointAlong(path, mark.at);
+        if (!p) return [];
+        // Web Mercator keeps angles, and the map never rotates, so the angle holds at every zoom.
+        const a = m.project([p.from.lng, p.from.lat]);
+        const b = m.project([p.to.lng, p.to.lat]);
+        const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+        const node = el(`mk-tick tick-in${mark.minor ? " is-minor" : ""}`);
+        node.style.setProperty("--i", String(i));
+        node.style.setProperty("--angle", `${angle}deg`);
+        node.append(document.createElement("i"), Object.assign(document.createElement("span"), { textContent: mark.label }));
+        return [new Marker({ element: node }).setLngLat([p.at.lng, p.at.lat]).addTo(m)];
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, path, ticks]);
 
   // MapLibre's CSS makes its container position: relative, so the sizing lives on a wrapper.
   return (

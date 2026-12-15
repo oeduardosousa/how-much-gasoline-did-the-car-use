@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -79,7 +79,7 @@ export function LanguageMenu() {
       <button
         ref={buttonRef}
         type="button"
-        className="lang-trigger t-label"
+        className="lang-trigger"
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`${t("language")}: ${NAMES[locale]}`}
@@ -88,9 +88,11 @@ export function LanguageMenu() {
           setOpen((o) => !o);
         }}
       >
-        <Globe aria-hidden size={18} strokeWidth={2} />
-        <span>{SHORT[locale]}</span>
-        <ChevronDown aria-hidden size={16} strokeWidth={2.5} className="lang-chevron" />
+        <span>
+          <span className="sm:hidden">{SHORT[locale]}</span>
+          <span className="max-sm:hidden">{NAMES[locale]}</span>
+        </span>
+        <ChevronDown aria-hidden size={16} strokeWidth={2} />
       </button>
 
       <ul id={listId} className="lang-menu" data-align={align} data-open={open || undefined}>
@@ -109,9 +111,9 @@ export function LanguageMenu() {
                 onClick={() => setOpen(false)}
                 className="lang-option"
               >
-                <span className="t-label w-7 shrink-0">{SHORT[l]}</span>
+                <span className="w-7 shrink-0 text-ink-2">{SHORT[l]}</span>
                 <span className="flex-1">{NAMES[l]}</span>
-                {current && <Check aria-hidden size={18} strokeWidth={2.5} />}
+                {current && <Check aria-hidden size={18} strokeWidth={2} />}
               </Link>
             </li>
           );

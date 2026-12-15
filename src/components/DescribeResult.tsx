@@ -32,10 +32,10 @@ const ASSUMED_FIELD: Record<ExtractAssumption, ExtractField> = {
 function FieldLinks({ fields }: { fields: ExtractField[] }) {
   const t = useTranslations();
   return (
-    <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+    <ul className="flex flex-wrap gap-x-4">
       {fields.map((f) => (
         <li key={f}>
-          <button type="button" className="btn-quiet text-left underline underline-offset-4" onClick={() => focusField(f)}>
+          <button type="button" className="link action" onClick={() => focusField(f)}>
             {t(LABEL_KEY[f])}
           </button>
         </li>
@@ -50,7 +50,7 @@ export function DescribeResult({ result }: { result: ExtractResult }) {
   const tfac = useTranslations("factors");
   const found = Object.values(result.fields).filter((v) => v !== null).length;
   return (
-    <div className="space-y-3 border-2 border-ink p-3 t-body-sm">
+    <div className="mt-3 space-y-2 border-l-4 border-hair pl-4 small">
       <p>{found > 0 ? t("done") : t("nothingFound")}</p>
       {result.assumed.length > 0 && (
         <div>
@@ -58,7 +58,7 @@ export function DescribeResult({ result }: { result: ExtractResult }) {
           <ul className="mt-1 space-y-1">
             {result.assumed.map((a) => (
               <li key={a}>
-                <span>{tfac(a)}</span>
+                <span className="italic text-note">{tfac(a)}</span>
                 <FieldLinks fields={[ASSUMED_FIELD[a]]} />
               </li>
             ))}

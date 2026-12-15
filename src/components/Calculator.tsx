@@ -1,26 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { Calculator as CalcIcon, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { Car } from "@/lib/cars/schema";
 import { KM_PER_LITRE_HARD } from "@/lib/cars/schema";
-import { LIMITS, type Traffic } from "@/lib/estimate/estimate";
+import { DEFAULT_CITY_SHARE, LIMITS, type Traffic } from "@/lib/estimate/estimate";
 import { computeTrip, parseLocaleNumber, relocalizeNumber, thousandsMark, type Fuel, type KmlByFuel, type Prices, type TripConditions } from "@/lib/trip/compute";
 import { DESCRIPTION_MAX, extractResultSchema, type ExtractErrorCode, type ExtractResult } from "@/lib/trip/extract";
 import { routeResultSchema, type RouteErrorCode } from "@/lib/maps/route";
+import { litreTicks } from "@/lib/trip/ticks";
+import { Answer, useFigures, type Snapshot } from "./Answer";
+import { CarSheet, carLabel } from "./CarInfo";
 import { CarPicker } from "./CarPicker";
 import { CompareCars } from "./CompareCars";
 import { DescribeResult } from "./DescribeResult";
 import { FillUpHelper } from "./FillUpHelper";
-import { FieldError, NumberField, Segmented, StepHeading, WarningPlate } from "./fields";
+import { FieldError, Notice, NumberField, Segmented } from "./fields";
 import { useHistory } from "./HistoryProvider";
 import { Loader } from "./Loader";
-import { carLabel, Nameplate } from "./Nameplate";
-import { ResultPanel, type Snapshot } from "./ResultPanel";
-import { RouteMap, RouteStep, type RouteState } from "./RouteStep";
+import { shortPlace, type MapTicks } from "./RouteMapView";
+import { RouteStep, type RouteState } from "./RouteStep";
+import { TripStrip } from "./TripStrip";
 import { useCarried } from "./useCarried";
-import { useSoftSticky } from "./useSoftSticky";
 
 /** A little over the server timeout, so the server answers first. */
 const ROUTE_CLIENT_TIMEOUT_MS = 10_000;
@@ -54,9 +55,11 @@ const FIELD_FOR_ERROR: Record<keyof Errors, string> = {
   priceEthanol: "price-ethanol",
 };
 
-export function Calculator({ coverage, intro }: { coverage: { min: number; max: number }; intro: ReactNode }) {
+export function Calculator({ coverage }: { coverage: { min: number; max: number } }) {
   const t = useTranslations();
   const locale = useLocale();
+  const format = useFormatter();
+  const fig = useFigures();
   const history = useHistory();
 
   const [car, setCar] = useState<CarChoice>({ kind: "none" });
@@ -90,7 +93,6 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   const thousands = thousandsMark(locale);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
-  const asideRef = useRef<HTMLDivElement>(null);
   const carRef = useRef<HTMLElement>(null);
   // Choosing or changing the car removes the control that had focus.
   const carFocus = useRef<string | null>(null);
@@ -285,7 +287,8 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     setErrors(next);
     const first = (Object.keys(FIELD_FOR_ERROR) as (keyof Errors)[]).find((k) => next[k]);
     if (first) {
-      const target = document.getElementById(FIELD_FOR_ERROR[first]);
+      const id = first === "distance" && route.mode === "manual" ? "distance-km" : FIELD_FOR_ERROR[first];
+      const target = document.getElementById(id);
       target?.focus();
       target?.scrollIntoView({ block: "center", behavior: "auto" });
       return;
@@ -312,7 +315,7 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
       kml,
       car: car.kind === "catalogue" ? car.car : null,
       carName: car.kind === "catalogue" ? carLabel(car.car) : t("car.manualName"),
-      routeLabel: route.mode === "route" ? places.join(" → ") : t("history.manualRoute"),
+      routeLabel: route.mode === "route" ? places.map(shortPlace).join(" → ") : t("history.manualRoute"),
       conditions,
       assumed: [
         details.cityUnknown ? undefined : details.cityAssumed,
@@ -323,16 +326,14 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
     });
     setSnapshotKey(inputsKey);
     setSaved(false);
-    // On narrow screens the result is below the form; on wide ones it sits at
-    // the top of the right column, far above the button. Go to it either way.
-    const heading = resultHeading.current;
-    if (!heading) return;
-    const { top, bottom } = heading.getBoundingClientRect();
-    if (window.matchMedia("(max-width: 1023px)").matches || top < 0 || bottom > window.innerHeight) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      heading.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    // The answer renders under the button; move to it once it is in the page.
+    requestAnimationFrame(() => {
+      const heading = resultHeading.current;
+      if (!heading) return;
       heading.focus({ preventScroll: true });
-    }
+      const { top, bottom } = heading.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight - 160) heading.scrollIntoView({ block: "start", behavior: "auto" });
+    });
   }
 
   function save() {
@@ -354,143 +355,186 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
   }
 
   const errorCount = Object.values(errors).filter(Boolean).length;
-  useSoftSticky(asideRef, !snapshot);
+  const stale = !!snapshot && snapshotKey !== inputsKey;
+
+  // The trip title: the places once both ends are named, or the typed distance.
+  const named = route.places.map((p) => shortPlace(p.name));
+  const from = named[0];
+  const to = named[named.length - 1];
+  const via = named.slice(1, -1).filter(Boolean);
+  const manualValid = route.mode === "manual" && distanceKm !== null && distanceKm >= 1 && distanceKm <= LIMITS.maxDistanceKm;
+  const title =
+    route.mode === "route" && from && to
+      ? via.length
+        ? t("trip.titleVia", { from, to, via: format.list(via, { type: "conjunction" }) })
+        : t("trip.titleRoute", { from, to })
+      : manualValid
+        ? t("trip.titleKm", { km: fig.km(distanceKm) })
+        : t("trip.title");
+
+  const kmLabel = (km: number) => `${fig.km(km)} ${t("route.kmUnit")}`;
+  const found = route.mode === "route" && route.status === "done" ? route.route : null;
+  const ticks: MapTicks | null = useMemo(() => {
+    if (!snapshot || stale) return null;
+    const marks = litreTicks(snapshot.result.main.estimate.litres.likely);
+    return {
+      key: snapshot.id,
+      marks: marks.map((m, i) => ({ label: `${m.litres} ${t("result.unitL")}`, at: m.at, minor: marks.length > 4 && i % 2 === 0 })),
+    };
+  }, [snapshot, stale, t]);
+
+  const shownCity = details.cityUnknown ? Math.round(DEFAULT_CITY_SHARE * 100) : details.cityPct;
+  const arrived =
+    snapshot && !stale
+      ? found && to
+        ? t("parts.arrived", { place: to, km: fig.km(snapshot.distanceKm) })
+        : t("parts.arrivedKm", { km: fig.km(snapshot.distanceKm) })
+      : null;
 
   return (
-    <>
-      <div id="calculator" className="mx-auto grid max-w-[1280px] gap-x-8 gap-y-10 px-4 pb-16 sm:px-6 md:grid-cols-12 md:pb-24 pt-6 md:pt-8">
-        {/* The question spans the full width; the form and the live aside share the row below. */}
-        <div className="md:col-span-12">{intro}</div>
-        <div className="md:col-span-7">
-        <form
-          className="space-y-14 md:space-y-16"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            calculate();
-          }}
-        >
-          {/* 1. Car */}
-          <section ref={carRef} aria-labelledby="step-car" className="space-y-4">
-            <StepHeading n={1} id="step-car">
-              {t("steps.car")}
-            </StepHeading>
-            {car.kind === "catalogue" ? (
-              <div className="space-y-3">
-                <Nameplate car={car.car} />
-                <button
-                  type="button"
-                  className="btn-quiet"
-                  data-change-car
-                  onClick={() => {
-                    carFocus.current = "#car-search";
-                    setCar({ kind: "none" });
-                  }}
-                >
-                  {t("car.change")}
-                </button>
-              </div>
-            ) : car.kind === "manual" ? (
-              <fieldset className="space-y-4 border-2 border-ink p-4">
-                <legend className="t-label px-1">{t("car.manualTitle")}</legend>
-                <p className="t-body-sm text-ink-muted">{t("car.manualHint")}</p>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <NumberField
-                    id="manual-gasoline"
-                    label={<span className="text-gasoline">{t("car.manualGasoline")}</span>}
-                    unit={t("car.kmlUnit")}
-                    decimals={1}
-                    value={car.gasoline}
-                    onChange={(v) => setCar({ ...car, gasoline: v })}
-                    error={errors.kml}
+    <div id="calculator" tabIndex={-1} className="wrap outline-none">
+      <h1 className="trip-title mt-4 mb-5 sm:mt-6">{title}</h1>
+      <TripStrip route={route} manualKm={manualValid ? kmLabel(distanceKm) : null} kmLabel={kmLabel} ticks={ticks} />
+
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          calculate();
+        }}
+      >
+        <RouteStep
+          state={route}
+          setState={setRoute}
+          onFind={findRoute}
+          total={found ? kmLabel(found.totalKm) : null}
+          distanceError={errors.distance}
+          errorId="distance-error"
+        />
+
+        <div className="legs">
+          {/* Before leaving: the car and the fuel in the tank. */}
+          <section ref={carRef} aria-labelledby="part-start" className="part">
+            <h2 id="part-start" className="h-part">
+              {t("parts.start")}
+              <span className="h-part-sub">{t("parts.startSub")}</span>
+            </h2>
+            <div className="group">
+              {car.kind === "catalogue" ? (
+                <CarSheet car={car.car}>
+                  {" "}
+                  <button
+                    type="button"
+                    className="link"
+                    data-change-car
+                    onClick={() => {
+                      carFocus.current = "#car-search";
+                      setCar({ kind: "none" });
+                    }}
+                  >
+                    {t("car.change")}
+                  </button>
+                </CarSheet>
+              ) : car.kind === "manual" ? (
+                <fieldset className="min-w-0">
+                  <legend className="car-name">{t("car.manualTitle")}</legend>
+                  <p className="small muted mt-1">{t("car.manualHint")}</p>
+                  <div className="mt-4 grid gap-4 min-[30rem]:grid-cols-2 lg:grid-cols-1 min-[90rem]:grid-cols-2">
+                    <NumberField
+                      id="manual-gasoline"
+                      label={t("car.manualGasoline")}
+                      unit={t("car.kmlUnit")}
+                      decimals={1}
+                      value={car.gasoline}
+                      onChange={(v) => setCar({ ...car, gasoline: v })}
+                      error={errors.kml}
+                    />
+                    <NumberField
+                      id="manual-ethanol"
+                      label={<span className="text-ethanol">{t("car.manualEthanol")}</span>}
+                      unit={t("car.kmlUnit")}
+                      decimals={1}
+                      value={car.ethanol}
+                      onChange={(v) => setCar({ ...car, ethanol: v })}
+                    />
+                  </div>
+                  <div className="mt-3">
+                    <FillUpHelper
+                      defaultOpen={car.measure}
+                      onUse={(filled, value) => {
+                        setCar({ ...car, [filled]: value });
+                        setFuel(filled);
+                        setErrors((e) => ({ ...e, kml: undefined }));
+                        document.getElementById(`manual-${filled}`)?.focus();
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="link action"
+                    onClick={() => {
+                      carFocus.current = "#car-search";
+                      setCar({ kind: "none" });
+                    }}
+                  >
+                    {t("car.useCatalogue")}
+                  </button>
+                </fieldset>
+              ) : (
+                <>
+                  <CarPicker
+                    onPick={pickCar}
+                    onMeasure={() => setCar({ kind: "manual", gasoline: "", ethanol: "", measure: true })}
+                    inputId="car-search"
+                    invalid={!!errors.car}
+                    describedBy={errors.car ? "car-error" : undefined}
                   />
-                  <NumberField
-                    id="manual-ethanol"
-                    label={<span className="text-ethanol">{t("car.manualEthanol")}</span>}
-                    unit={t("car.kmlUnit")}
-                    decimals={1}
-                    value={car.ethanol}
-                    onChange={(v) => setCar({ ...car, ethanol: v })}
-                  />
-                </div>
-                <FillUpHelper
-                  defaultOpen={car.measure}
-                  onUse={(filled, value) => {
-                    setCar({ ...car, [filled]: value });
-                    setFuel(filled);
-                    setErrors((e) => ({ ...e, kml: undefined }));
-                    document.getElementById(`manual-${filled}`)?.focus();
-                  }}
-                />
-                <button
-                  type="button"
-                  className="btn-quiet"
-                  onClick={() => {
-                    carFocus.current = "#car-search";
-                    setCar({ kind: "none" });
-                  }}
-                >
-                  {t("car.useCatalogue")}
-                </button>
-              </fieldset>
-            ) : (
-              <>
-                <CarPicker
-                  onPick={pickCar}
-                  onMeasure={() => setCar({ kind: "manual", gasoline: "", ethanol: "", measure: true })}
-                  inputId="car-search"
-                  invalid={!!errors.car}
-                  describedBy={errors.car ? "car-error" : undefined}
-                />
-                <FieldError id="car-error">{errors.car}</FieldError>
-                <p className="t-body-sm text-ink-muted">{t("car.coverage", { min: coverage.min, max: coverage.max })}</p>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    carFocus.current = "#manual-gasoline";
-                    setCar({ kind: "manual", gasoline: "", ethanol: "" });
-                  }}
-                >
-                  {t("car.manualButton")}
-                </button>
-              </>
-            )}
+                  <FieldError id="car-error">{errors.car}</FieldError>
+                  <p className="src mt-3">
+                    {t("car.coverage", { min: coverage.min, max: coverage.max })}{" "}
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        carFocus.current = "#manual-gasoline";
+                        setCar({ kind: "manual", gasoline: "", ethanol: "" });
+                      }}
+                    >
+                      {t("car.manualButton")}
+                    </button>
+                  </p>
+                </>
+              )}
+            </div>
             {fuels.length > 1 && (
-              <Segmented
-                legend={t("car.fuelInTank")}
-                name="fuel"
-                value={activeFuel}
-                onChange={setFuel}
-                options={[
-                  { value: "gasoline", label: t("fuel.gasoline") },
-                  { value: "ethanol", label: t("fuel.ethanol") },
-                ]}
-              />
+              <div className="group">
+                <Segmented
+                  legend={t("car.fuelInTank")}
+                  name="fuel"
+                  value={activeFuel}
+                  onChange={setFuel}
+                  options={[
+                    { value: "gasoline", label: t("fuel.gasoline") },
+                    { value: "ethanol", label: t("fuel.ethanol") },
+                  ]}
+                />
+              </div>
             )}
           </section>
 
-          {/* 2. Route */}
-          <section aria-labelledby="step-route" className="space-y-4">
-            <StepHeading n={2} id="step-route">
-              {t("steps.route")}
-            </StepHeading>
-            <span id="distance-target" tabIndex={-1} />
-            <RouteStep state={route} setState={setRoute} onFind={findRoute} distanceError={errors.distance} errorId="distance-error" />
-          </section>
-
-          {/* 3. Describe */}
-          <section aria-labelledby="step-describe" className="space-y-4">
-            <StepHeading n={3} id="step-describe" hint={t("describe.optional")}>
-              {t("steps.describe")}
-            </StepHeading>
-            <div>
-              <label htmlFor="trip-description" className="t-label block mb-2">
+          {/* On the way: what the road and the trip will be like. */}
+          <section aria-labelledby="part-way" className="part is-way">
+            <h2 id="part-way" className="h-part">
+              {t("parts.way")}
+              <span className="h-part-sub">{t("parts.waySub")}</span>
+            </h2>
+            <div className="group">
+              <label htmlFor="trip-description" className="label">
                 {t("describe.label")}
               </label>
               <textarea
                 id="trip-description"
-                rows={4}
+                rows={3}
                 maxLength={DESCRIPTION_MAX}
                 value={description}
                 onChange={(e) => {
@@ -498,147 +542,135 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
                   if (describeStatus === "empty" || describeStatus === "long") setDescribeStatus("idle");
                 }}
                 placeholder={t("describe.placeholder")}
-                aria-describedby="describe-count describe-error"
+                aria-describedby="describe-note describe-count describe-error"
                 aria-invalid={describeStatus === "empty" || describeStatus === "long" || undefined}
-                className="field block min-h-32 resize-y"
+                className="field"
               />
               <FieldError id="describe-error">
                 {describeStatus === "empty" ? t("describe.empty") : describeStatus === "long" ? t("describe.tooLong", { max: DESCRIPTION_MAX }) : null}
               </FieldError>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <button type="button" className="btn btn-secondary" onClick={readDescription} disabled={describeStatus === "loading"}>
-                <Sparkles aria-hidden size={20} strokeWidth={2} />
-                {describeStatus === "loading" ? t("describe.reading") : t("describe.read")}
-              </button>
-              {describeStatus === "loading" && <Loader label={t("describe.reading")} hideLabel />}
-              <p id="describe-count" className="num ml-auto t-body-sm text-ink-muted">
-                {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button type="button" className="btn" onClick={readDescription} disabled={describeStatus === "loading"}>
+                  {describeStatus === "loading" ? t("describe.reading") : t("describe.read")}
+                </button>
+                {describeStatus === "loading" && <Loader label={t("describe.reading")} hideLabel />}
+                <p id="describe-count" className="src num ml-auto">
+                  {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
+                </p>
+              </div>
+              <p id="describe-note" className="src mt-2">
+                {t("describe.notice")}
               </p>
+              {(describeStatus === "error" || describeStatus === "rate-limited" || describeStatus === "not-trip") && (
+                <Notice
+                  action={
+                    <button
+                      type="button"
+                      className="link action"
+                      onClick={() => detailsRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus()}
+                    >
+                      {t("describe.fillManually")}
+                    </button>
+                  }
+                >
+                  {describeStatus === "rate-limited" ? t("describe.rateLimited") : describeStatus === "not-trip" ? t("describe.notTrip") : t("describe.error")}
+                </Notice>
+              )}
+              <div aria-live="polite">{describeStatus === "done" && extracted && <DescribeResult result={extracted} />}</div>
             </div>
-            {(describeStatus === "error" || describeStatus === "rate-limited" || describeStatus === "not-trip") && (
-              <WarningPlate
-                action={
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => detailsRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus()}
-                  >
-                    {t("describe.fillManually")}
-                  </button>
-                }
-              >
-                {describeStatus === "rate-limited" ? t("describe.rateLimited") : describeStatus === "not-trip" ? t("describe.notTrip") : t("describe.error")}
-              </WarningPlate>
-            )}
-            <div aria-live="polite">{describeStatus === "done" && extracted && <DescribeResult result={extracted} />}</div>
-          </section>
 
-          {/* 4–7. Trip conditions: one question per step. */}
-          <div ref={detailsRef} className="space-y-14 md:space-y-16" aria-busy={describeStatus === "loading"}>
-            {details.fromAi && <p className="t-body-sm border-l-4 border-ink pl-3">{t("details.fromAi")}</p>}
+            <div ref={detailsRef} aria-busy={describeStatus === "loading"}>
+              {details.fromAi && <p className="small mt-5 border-l-4 border-note pl-3">{t("details.fromAi")}</p>}
 
-            <section aria-labelledby="step-city" className="space-y-4">
-              <StepHeading n={4} id="step-city">
-                {t("steps.cityShare")}
-              </StepHeading>
-              <div>
+              <fieldset className="group min-w-0">
+                <legend className="label">{t("details.cityShare")}</legend>
                 <label htmlFor="city-share" className="sr-only">
                   {t("details.cityShare")}
                 </label>
-                <div className={details.cityUnknown ? "opacity-50" : ""}>
-                  <span className="t-data block" aria-hidden="true">
-                    {t("details.cityShareValue", { city: details.cityPct, highway: 100 - details.cityPct })}
-                  </span>
-                  <input
-                    id="city-share"
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={details.cityPct}
-                    disabled={details.cityUnknown}
-                    aria-valuetext={t("details.cityShareValue", { city: details.cityPct, highway: 100 - details.cityPct })}
-                    onChange={(e) => setDetails({ ...details, cityPct: Number(e.target.value), cityAssumed: undefined })}
-                    className="h-11 w-full accent-[var(--color-ink)]"
-                  />
+                <input
+                  id="city-share"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={shownCity}
+                  disabled={details.cityUnknown}
+                  aria-valuetext={t("details.cityShareValue", { city: shownCity, highway: 100 - shownCity })}
+                  onChange={(e) => setDetails({ ...details, cityPct: Number(e.target.value), cityAssumed: undefined })}
+                  className="split"
+                  style={{ "--v": `${shownCity}%` } as CSSProperties}
+                />
+                <div className="split-labels num" aria-hidden="true">
+                  <span>{t("details.city", { city: shownCity })}</span>
+                  <span>{t("details.highway", { highway: 100 - shownCity })}</span>
                 </div>
-                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3">
+                <label className="check">
                   <input
                     id="city-unknown"
                     type="checkbox"
                     checked={details.cityUnknown}
                     onChange={(e) => setDetails({ ...details, cityUnknown: e.target.checked })}
-                    className="h-5 w-5 accent-[var(--color-ink)]"
                   />
                   <span>{t("details.cityShareUnknown")}</span>
                 </label>
+                {details.cityUnknown ? (
+                  <p className="src">{t("details.cityDefault")}</p>
+                ) : (
+                  details.cityAssumed && <p className="assumed">{t(`factors.${details.cityAssumed}`)}</p>
+                )}
+              </fieldset>
+
+              <div className="group space-y-5">
+                <Segmented
+                  legend={t("details.traffic")}
+                  name="traffic"
+                  value={details.traffic}
+                  onChange={(traffic) => setDetails({ ...details, traffic })}
+                  options={[
+                    { value: "light", label: t("details.trafficLight") },
+                    { value: "normal", label: t("details.trafficNormal") },
+                    { value: "heavy", label: t("details.trafficHeavy") },
+                  ]}
+                />
+                <Segmented
+                  legend={t("details.ac")}
+                  name="ac"
+                  value={details.ac ? "on" : "off"}
+                  onChange={(v) => setDetails({ ...details, ac: v === "on" })}
+                  options={[
+                    { value: "on", label: t("details.acOn") },
+                    { value: "off", label: t("details.acOff") },
+                  ]}
+                />
+                <NumberField
+                  id="extra-load"
+                  className="max-w-[16rem]"
+                  label={t("details.load")}
+                  unit={t("details.kgUnit")}
+                  inputMode="numeric"
+                  grouped
+                  decimals={0}
+                  value={details.loadKg}
+                  onChange={(loadKg) => setDetails({ ...details, loadKg, loadAssumed: undefined })}
+                  note={details.loadAssumed && <p className="assumed">{t(`factors.${details.loadAssumed}`)}</p>}
+                  error={errors.load}
+                />
               </div>
-            </section>
+            </div>
+          </section>
 
-            <section aria-labelledby="step-traffic" className="space-y-4">
-              <StepHeading n={5} id="step-traffic">
-                {t("steps.traffic")}
-              </StepHeading>
-              <Segmented
-                legend={t("details.traffic")}
-                hideLegend
-                name="traffic"
-                value={details.traffic}
-                onChange={(traffic) => setDetails({ ...details, traffic })}
-                options={[
-                  { value: "light", label: t("details.trafficLight") },
-                  { value: "normal", label: t("details.trafficNormal") },
-                  { value: "heavy", label: t("details.trafficHeavy") },
-                ]}
-              />
-            </section>
-
-            <section aria-labelledby="step-ac" className="space-y-4">
-              <StepHeading n={6} id="step-ac">
-                {t("steps.ac")}
-              </StepHeading>
-              <Segmented
-                legend={t("details.ac")}
-                hideLegend
-                name="ac"
-                value={details.ac ? "on" : "off"}
-                onChange={(v) => setDetails({ ...details, ac: v === "on" })}
-                options={[
-                  { value: "off", label: t("details.acOff") },
-                  { value: "on", label: t("details.acOn") },
-                ]}
-              />
-            </section>
-
-            <section aria-labelledby="step-load" className="space-y-4">
-              <StepHeading n={7} id="step-load" hint={t("details.loadHint")}>
-                {t("steps.load")}
-              </StepHeading>
-              <NumberField
-                id="extra-load"
-                label={t("details.load")}
-                labelClass="sr-only"
-                unit={t("details.kgUnit")}
-                inputMode="numeric"
-                grouped
-                decimals={0}
-                value={details.loadKg}
-                onChange={(loadKg) => setDetails({ ...details, loadKg, loadAssumed: undefined })}
-                error={errors.load}
-              />
-            </section>
-          </div>
-
-          {/* 8. Prices */}
-          <section aria-labelledby="step-prices" className="space-y-6">
-            <StepHeading n={8} id="step-prices" hint={`${t("prices.intro")} ${t("prices.optional")}`}>
-              {t("steps.prices")}
-            </StepHeading>
-            <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
+          {/* On arrival: the prices, the sum and the answer. */}
+          <section aria-labelledby="part-end" className="part is-end">
+            <h2 id="part-end" className="h-part">
+              {t("parts.end")}
+              <span className="h-part-sub">{arrived ?? t("parts.endSub")}</span>
+            </h2>
+            <div className="group space-y-3">
               <NumberField
                 id="price-gasoline"
-                label={<span className="text-gasoline">{t("prices.gasoline")}</span>}
+                className="pair"
+                label={t("prices.gasoline")}
+                prefix={t("prices.currency")}
                 unit={t("prices.unit")}
                 value={prices.gasoline}
                 onChange={(gasoline) => setPrices((p) => ({ ...p, gasoline }))}
@@ -646,51 +678,79 @@ export function Calculator({ coverage, intro }: { coverage: { min: number; max: 
               />
               <NumberField
                 id="price-ethanol"
+                className="pair"
                 label={<span className="text-ethanol">{t("prices.ethanol")}</span>}
+                prefix={t("prices.currency")}
                 unit={t("prices.unit")}
                 value={prices.ethanol}
                 onChange={(ethanol) => setPrices((p) => ({ ...p, ethanol }))}
                 error={errors.priceEthanol}
               />
             </div>
-          </section>
-
-          <div className="space-y-3 border-t-2 border-ink pt-8">
-            {errorCount > 0 && (
-              <p className="t-body-sm text-error" role="alert">
-                {t("errors.fixBelow", { count: errorCount })}
-              </p>
-            )}
-            <button type="submit" className="btn btn-primary w-full sm:w-auto">
-              <CalcIcon aria-hidden size={24} strokeWidth={2} />
-              {t("actions.calculate")}
-            </button>
-          </div>
-        </form>
-        </div>
-
-        {/* Pinned in the middle of the screen while short (map + idle board) so the right side never sits empty; a full result is taller than the screen, so it scrolls normally. */}
-        <div ref={asideRef} className={`space-y-6 md:col-span-5 ${snapshot ? "" : "soft-sticky md:sticky md:top-6 md:self-start"}`}>
-          {route.mode === "route" && (
-            <div className="hidden md:block">
-              <RouteMap state={route} setState={setRoute} placement="aside" />
+            <div className="mt-6">
+              {errorCount > 0 && (
+                <p className="error-text mb-3" role="alert">
+                  {t("errors.fixBelow", { count: errorCount })}
+                </p>
+              )}
+              <button type="submit" className="btn btn-go">
+                {t("actions.calculate")}
+                <span aria-hidden="true">→</span>
+              </button>
+              {!prices.gasoline.trim() && !prices.ethanol.trim() && <p className="src mt-2">{t("prices.none")}</p>}
             </div>
-          )}
-          <ResultPanel
-            ref={resultHeading}
-            snapshot={snapshot}
-            stale={!!snapshot && snapshotKey !== inputsKey}
-            onSave={save}
-            saved={saved}
-          />
+            {snapshot && <Answer snapshot={snapshot} stale={stale} onSave={save} saved={saved} headingRef={resultHeading} />}
+          </section>
         </div>
-      </div>
+      </form>
 
-      <div className="border-t-2 border-ink">
-        <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 md:py-24">
-          <CompareCars snapshot={snapshot} />
-        </div>
+      <Legend />
+
+      <div className="band">
+        <CompareCars snapshot={snapshot} />
       </div>
-    </>
+    </div>
+  );
+}
+
+/** Each symbol on the page, explained once. */
+function Legend() {
+  const t = useTranslations("legend");
+  return (
+    <section aria-labelledby="legend-heading">
+      <h2 id="legend-heading" className="sr-only">
+        {t("heading")}
+      </h2>
+      <dl className="legend">
+        <div>
+          <span className="sym" aria-hidden="true">
+            <i className="sym-road" />
+          </span>
+          <dt>{t("road")}</dt>
+          <dd>{t("roadBody")}</dd>
+        </div>
+        <div>
+          <span className="sym" aria-hidden="true">
+            <i className="sym-tick" />
+          </span>
+          <dt>{t("ticks")}</dt>
+          <dd>{t("ticksBody")}</dd>
+        </div>
+        <div>
+          <span className="sym sym-note" aria-hidden="true">
+            55%
+          </span>
+          <dt className="italic text-note">{t("assumed")}</dt>
+          <dd>{t("assumedBody")}</dd>
+        </div>
+        <div>
+          <span className="sym" aria-hidden="true">
+            <i className="sym-range" />
+          </span>
+          <dt>{t("range")}</dt>
+          <dd>{t("rangeBody")}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }

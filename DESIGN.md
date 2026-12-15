@@ -69,10 +69,10 @@ Labels and headings are sentence case. Nothing is uppercase or letter-spaced.
 
 - Container: 1300px max, 40px side padding (18px under 760px).
 - Order on the home page: header, trip title, strip map, stops row, the three parts on the rail, legend, compare, saved trips, link to how the calculation works, footer.
-- Strip map: full container width, 360px tall from 760px, a 1000:370 box below. Credits sit inside the strip's bottom-right corner on wide screens and under it on narrow ones.
+- Strip map: full container width. With the map it is 360px tall from 760px and 260px below; the straight road alone is 240px and 200px. Credits sit inside the map's bottom-left corner on wide screens and under it on narrow ones.
 - Stops row: one field per place, wrapping in a grid of `minmax(220px, 1fr)` columns, with the route actions (add a stop, draw the route, type the distance instead) at the end and the total distance in bold.
 - The three parts: from 1100px, three columns (`1fr 1.25fr 1fr`, 44px gap) under a horizontal 4px red rail with an open circle over the first part and a filled circle over the last. Below 1100px, one column (max 720px) with the rail running down the left edge, 34px in from the text.
-- Legend: four columns from 760px, two below. It explains the road, blue italic, km/L and the range once.
+- Legend: four columns from 760px, two below. Each entry starts with its sample (red road, a tick, a blue italic figure, a range bar) and explains it once. The km/L source is on the car itself.
 
 ## Components
 
@@ -91,7 +91,7 @@ Labels and headings are sentence case. Nothing is uppercase or letter-spaced.
 
 - **Strip, empty:** the schematic road with an open circle labelled with the first place (or "Saída" in `ink-2`) and a filled dot with the last place (or "Chegada").
 - **Strip, distance typed:** the schematic road with the distance on it.
-- **Strip, route found:** the MapLibre map (OpenFreeMap positron, land and water retinted) with the route in `road` over a white casing, an open circle at the start, small open circles at the stops, a filled dot at the end, and the leg distances.
+- **Strip, route found:** the MapLibre map (OpenFreeMap positron; background set to `land`, water fills to `#c9d7d8`, the base map's own names at 50% opacity) with the route in `road` over a white casing, an open circle at the start, small open circles at the stops, a filled dot at the end, the place names and the leg distances. North stays up: rotation and pitch are off, so ticks keep their angle.
 - **Strip, loading:** the schematic road stays; the route actions say what is happening.
 - **Route or map failure:** the message under the stops with a button to type the distance; the schematic road keeps working.
 - **Result, idle:** under the prices: what a missing price means for the answer.

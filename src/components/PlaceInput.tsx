@@ -29,12 +29,14 @@ export function PlaceInput({
   onChange,
   placeholder,
   ref,
+  invalid,
 }: {
   id: string;
   value: string;
   onChange: (text: string, at?: LatLng) => void;
   placeholder: string;
   ref?: Ref<HTMLInputElement>;
+  invalid?: boolean;
 }) {
   const t = useTranslations("route");
   const locale = useLocale();
@@ -128,10 +130,11 @@ export function PlaceInput({
         onKeyDown={onKeyDown}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
+        aria-invalid={invalid || undefined}
         className="field"
       />
-      <div hidden={!showList} className="absolute left-0 right-0 top-full z-30 border-2 border-t-0 border-ink bg-board">
-        <ul id={listId} role="listbox" aria-label={t("suggestions")}>
+      <div hidden={!showList} className="listbox">
+        <ul id={listId} role="listbox" aria-label={t("suggestions")} className="m-0 list-none p-0">
           {suggestions.map((s, i) => (
             <li
               key={s.key}
@@ -141,14 +144,13 @@ export function PlaceInput({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(s)}
               onMouseMove={() => setActive(i)}
-              className={`cursor-pointer border-b-2 border-slat px-3 py-2.5 ${i === active ? "bg-slat shadow-[inset_4px_0_0_var(--color-ink)]" : ""}`}
             >
               <span className="block font-semibold">{s.main}</span>
-              {s.secondary && <span className="t-body-sm block text-ink-muted">{s.secondary}</span>}
+              {s.secondary && <span className="src block">{s.secondary}</span>}
             </li>
           ))}
         </ul>
-        <p className="t-body-sm px-3 py-1.5 text-right text-ink-muted" aria-hidden="true">
+        <p className="listbox-foot" aria-hidden="true">
           {t("suggestionsBy")}
         </p>
       </div>

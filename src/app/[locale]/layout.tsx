@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Overpass } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -10,10 +10,10 @@ import { HistoryProvider } from "@/components/HistoryProvider";
 import { coverage } from "@/lib/cars/catalogue";
 import "../globals.css";
 
-const archivo = Archivo({
+const overpass = Overpass({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  style: ["normal", "italic"],
+  variable: "--font-overpass",
   display: "swap",
 });
 
@@ -37,8 +37,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale} className={archivo.variable}>
-      <body className="min-h-dvh flex flex-col">
+    <html lang={locale} className={overpass.variable}>
+      <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           <HistoryProvider>
             <Header />
