@@ -125,8 +125,7 @@
     "nothingFound": "O texto não trouxe detalhes da viagem, então nada mudou.",
     "missing": "O texto não diz, então nada foi chutado:",
     "contradictions": "O texto diz duas coisas diferentes sobre:",
-    "askLoad": "{count, plural, one {Você falou de # passageiro} other {Você falou de # passageiros}} além do motorista. Digite o peso a mais em kg: a conta não chuta peso.",
-    "assumed": "Suposto a partir do texto:"
+    "askLoad": "{count, plural, one {Você falou de # passageiro} other {Você falou de # passageiros}} além do motorista. Digite o peso a mais em kg: a conta não chuta peso."
   },
   "details": {
     "cityShare": "Cidade e estrada",
@@ -143,8 +142,7 @@
     "acOn": "Ligado",
     "acOff": "Desligado",
     "load": "Peso além do motorista",
-    "kgUnit": "kg",
-    "fromAi": "O Gemini preencheu alguns campos a partir do texto. Confira antes de fazer a conta."
+    "kgUnit": "kg"
   },
   "prices": {
     "gasoline": "Gasolina",

@@ -40,8 +40,6 @@ type Details = {
   /** Assumptions still behind the current values; editing a value drops its own. */
   cityAssumed?: "mostly-highway" | "mostly-city";
   loadAssumed?: "adult-weight";
-  /** Some values came from the description: the form says so until the user calculates. */
-  fromAi: boolean;
 };
 
 type Errors = Partial<Record<"car" | "kml" | "distance" | "load" | "priceGasoline" | "priceEthanol", string>>;
@@ -83,7 +81,6 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
     traffic: "normal",
     ac: false,
     loadKg: "0",
-    fromAi: false,
   });
   const [prices, setPrices] = useState({ gasoline: "", ethanol: "" });
   const [errors, setErrors] = useState<Errors>({});
@@ -255,7 +252,6 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
         loadKg: f.extraLoadKg === null ? d.loadKg : String(f.extraLoadKg),
         cityAssumed: f.cityShare === null ? d.cityAssumed : found.assumed.find((a) => a !== "adult-weight"),
         loadAssumed: f.extraLoadKg === null ? d.loadAssumed : found.assumed.find((a) => a === "adult-weight"),
-        fromAi: Object.values(f).some((v) => v !== null),
       }));
       setDescribeStatus("done");
     } catch {
@@ -417,8 +413,8 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
           <section ref={carRef} aria-labelledby="part-start" className="part">
             <h2 id="part-start" className="h-part">
               {t("parts.start")}
-              <span className="h-part-sub">{t("parts.startSub")}</span>
             </h2>
+            <p className="h-part-sub">{t("parts.startSub")}</p>
             <div className="group">
               {car.kind === "catalogue" ? (
                 <CarSheet car={car.car}>
@@ -526,8 +522,8 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
           <section aria-labelledby="part-way" className="part is-way">
             <h2 id="part-way" className="h-part">
               {t("parts.way")}
-              <span className="h-part-sub">{t("parts.waySub")}</span>
             </h2>
+            <p className="h-part-sub">{t("parts.waySub")}</p>
             <div className="group">
               <label htmlFor="trip-description" className="label">
                 {t("describe.label")}
@@ -580,8 +576,6 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
             </div>
 
             <div ref={detailsRef} aria-busy={describeStatus === "loading"}>
-              {details.fromAi && <p className="small mt-5 border-l-4 border-note pl-3">{t("details.fromAi")}</p>}
-
               <fieldset className="group min-w-0">
                 <legend className="label">{t("details.cityShare")}</legend>
                 <label htmlFor="city-share" className="sr-only">
@@ -663,8 +657,8 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
           <section aria-labelledby="part-end" className="part is-end">
             <h2 id="part-end" className="h-part">
               {t("parts.end")}
-              <span className="h-part-sub">{arrived ?? t("parts.endSub")}</span>
             </h2>
+            <p className="h-part-sub">{arrived ?? t("parts.endSub")}</p>
             <div className="group space-y-3">
               <NumberField
                 id="price-gasoline"

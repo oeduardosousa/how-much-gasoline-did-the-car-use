@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useHistory } from "./HistoryProvider";
+import { nameCase } from "./CarInfo";
 import { useFigures } from "./Answer";
 
 /** Saved trips, kept in this browser only. */
@@ -107,7 +108,7 @@ export function HistorySection() {
                     </span>
                   </td>
                   <td className="small max-sm:col-span-2 max-sm:border-0 max-sm:p-0">
-                    {entry.car}, <span className={entry.fuel === "ethanol" ? "text-ethanol" : undefined}>{tf(entry.fuel)}</span>
+                    {nameCase(entry.car)}, <span className={entry.fuel === "ethanol" ? "text-ethanol" : undefined}>{tf(entry.fuel)}</span>
                   </td>
                   <td className="num font-bold sm:text-right max-sm:mt-1 max-sm:border-0 max-sm:p-0">
                     <span className="small muted mr-2 font-normal sm:hidden">{t("litres")}</span>

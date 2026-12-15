@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, Marker, LngLatBounds } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { decodePolyline, type LatLng } from "@/lib/maps/route";
 import { pointAlong } from "@/lib/trip/ticks";
@@ -13,6 +13,7 @@ const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 /** Required by the openrouteservice terms; OpenFreeMap/OpenStreetMap credits come from the style. */
 const ROUTE_ATTRIBUTION = "Route © openrouteservice by HeiGIT";
 /** DESIGN.md: land, water, road and casing. */
+/** MapLibre paints need literal colours: these mirror the land, water, road and white tokens. */
 const LAND = "#e6eadf";
 const WATER = "#c9d7d8";
 const ROAD = "#c42a1e";
@@ -32,6 +33,9 @@ function el(className: string, text?: string): HTMLElement {
 export function shortPlace(label: string): string {
   return label.split(",")[0].trim() || label.trim();
 }
+
+/** Instant: the route line is the news, not a camera move. */
+const FRAME = { padding: { top: 44, bottom: 52, left: 56, right: 56 }, maxZoom: 13, duration: 0 } as const;
 
 /**
  * MapLibre map with the route, its stops, leg distances and, after a result,
@@ -56,6 +60,10 @@ export function RouteMapView({
   const tickMarkers = useRef<Marker[]>([]);
   const [ready, setReady] = useState(false);
   const [path, setPath] = useState<LatLng[]>([]);
+  /** The route's bounds, kept so a resized map can frame it again. */
+  const framed = useRef<LngLatBounds | null>(null);
+  /** Once the user pans or zooms, a resize keeps their view. */
+  const userMoved = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,6 +97,12 @@ export function RouteMapView({
         created.touchZoomRotate.disableRotation();
         created.keyboard.disableRotation();
         map.current = created;
+        created.on("movestart", (e) => {
+          if (e.originalEvent) userMoved.current = true;
+        });
+        created.on("resize", () => {
+          if (framed.current && !userMoved.current) created?.fitBounds(framed.current, FRAME);
+        });
         let loaded = false;
         created.on("load", () => {
           loaded = true;
@@ -165,8 +179,9 @@ export function RouteMapView({
       placeMarkers.current = marks;
       const bounds = new LngLatBounds();
       line.forEach((p) => bounds.extend([p.lng, p.lat]));
-      // Instant: the route line is the news, not a camera move.
-      m.fitBounds(bounds, { padding: { top: 44, bottom: 52, left: 56, right: 56 }, maxZoom: 13, duration: 0 });
+      framed.current = bounds;
+      userMoved.current = false;
+      m.fitBounds(bounds, FRAME);
       setPath(line);
     })();
     return () => {
@@ -181,6 +196,19 @@ export function RouteMapView({
     tickMarkers.current = [];
     if (!ready || !m || !ticks || path.length < 2) return;
     let cancelled = false;
+    // Hide a tick's figure when it would cover a place name, a stop or a leg distance.
+    const declutter = () => {
+      const root = box.current;
+      if (!root) return;
+      const taken = [...root.querySelectorAll<HTMLElement>(".mk, .mk-label, .mk-leg")].map((e) => e.getBoundingClientRect());
+      root.querySelectorAll<HTMLElement>(".mk-tick span").forEach((span) => {
+        const r = span.getBoundingClientRect();
+        const hit = r.width > 0 && taken.some((o) => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
+        span.classList.toggle("is-crowded", hit);
+      });
+    };
+    m.on("moveend", declutter);
+    m.on("resize", declutter);
     (async () => {
       const { Marker } = await import("maplibre-gl");
       if (cancelled) return;
@@ -197,9 +225,12 @@ export function RouteMapView({
         node.append(document.createElement("i"), Object.assign(document.createElement("span"), { textContent: mark.label }));
         return [new Marker({ element: node }).setLngLat([p.at.lng, p.at.lat]).addTo(m)];
       });
+      requestAnimationFrame(declutter);
     })();
     return () => {
       cancelled = true;
+      m.off("moveend", declutter);
+      m.off("resize", declutter);
     };
   }, [ready, path, ticks]);
 

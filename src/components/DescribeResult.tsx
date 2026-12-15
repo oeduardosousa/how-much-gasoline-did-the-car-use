@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ExtractAssumption, ExtractField, ExtractResult } from "@/lib/trip/extract";
+import type { ExtractField, ExtractResult } from "@/lib/trip/extract";
 
 const LABEL_KEY: Record<ExtractField, string> = {
   cityShare: "details.cityShare",
@@ -23,12 +23,6 @@ export function focusField(field: ExtractField) {
   el?.scrollIntoView({ block: "center", behavior: "auto" });
 }
 
-const ASSUMED_FIELD: Record<ExtractAssumption, ExtractField> = {
-  "mostly-highway": "cityShare",
-  "mostly-city": "cityShare",
-  "adult-weight": "extraLoadKg",
-};
-
 function FieldLinks({ fields }: { fields: ExtractField[] }) {
   const t = useTranslations();
   return (
@@ -44,27 +38,16 @@ function FieldLinks({ fields }: { fields: ExtractField[] }) {
   );
 }
 
-/** What Gemini read, what the text did not say, and what it said two ways. Nothing is guessed. */
+/**
+ * What the text did not say and what it said two ways. Assumptions are not
+ * repeated here: each one is written under the field it set.
+ */
 export function DescribeResult({ result }: { result: ExtractResult }) {
   const t = useTranslations("describe");
-  const tfac = useTranslations("factors");
   const found = Object.values(result.fields).filter((v) => v !== null).length;
   return (
     <div className="mt-3 space-y-2 border-l-4 border-hair pl-4 small">
       <p>{found > 0 ? t("done") : t("nothingFound")}</p>
-      {result.assumed.length > 0 && (
-        <div>
-          <p className="font-semibold">{t("assumed")}</p>
-          <ul className="mt-1 space-y-1">
-            {result.assumed.map((a) => (
-              <li key={a}>
-                <span className="italic text-note">{tfac(a)}</span>
-                <FieldLinks fields={[ASSUMED_FIELD[a]]} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       {result.contradictions.length > 0 && (
         <div>
           <p className="font-semibold">{t("contradictions")}</p>

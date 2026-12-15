@@ -125,8 +125,7 @@
     "nothingFound": "The text has no trip details, so nothing changed.",
     "missing": "The text does not say, so nothing was guessed:",
     "contradictions": "The text says two different things about:",
-    "askLoad": "{count, plural, one {You mentioned # passenger} other {You mentioned # passengers}} besides the driver. Type the extra weight in kg: the sum does not guess weights.",
-    "assumed": "Assumed from the text:"
+    "askLoad": "{count, plural, one {You mentioned # passenger} other {You mentioned # passengers}} besides the driver. Type the extra weight in kg: the sum does not guess weights."
   },
   "details": {
     "cityShare": "City and highway",
@@ -143,8 +142,7 @@
     "acOn": "On",
     "acOff": "Off",
     "load": "Weight besides the driver",
-    "kgUnit": "kg",
-    "fromAi": "Gemini filled in some fields from the text. Check them before you do the sum."
+    "kgUnit": "kg"
   },
   "prices": {
     "gasoline": "Gasoline",

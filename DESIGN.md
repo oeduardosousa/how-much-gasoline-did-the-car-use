@@ -38,10 +38,13 @@ All colours are tokens in `src/app/globals.css` (`@theme`). Components use the t
 | `ink-2` | `#4b5550` | Labels, secondary lines, source lines. 7:1 on `page`. |
 | `hair` | `#c7cdc3` | Rules between rows and sections. Decorative only, never the only boundary of a control. |
 | `field` | `#69736d` | Input and segmented-control borders (1.5px). 4.5:1 on `page`. |
-| `road` | `#c42a1e` | The road (route line, rail, primary button). White text on it is 6.4:1. |
-| `road-dark` | `#8f1d14` | Leg distances on the map, error text. 9:1 on `page`. |
+| `road` | `#c42a1e` | The road (route line, rail, primary button). White text on it is 5.7:1. |
+| `road-dark` | `#8f1d14` | Leg distances on the map, error text. 8.3:1 on `page`. |
 | `note` | `#235a8c` | Assumptions (always italic), links, focus ring. 6.7:1 on `page`. |
-| `ethanol` | `#276b35` | Ethanol figures and its line in the fuel table. Gasoline is `ink`. |
+| `ethanol` | `#276b35` | Ethanol figures and its line in the fuel table. Gasoline is `ink`. 6:1 on `page`. |
+| `water` | `#c9d7d8` | Water on the strip map. |
+| `hatch` | `#8d968f` | The city share, hatched like built-up areas on a printed map (on white, 3px stripes at 135°). |
+| `placeholder` | `#6b746f` | Placeholder text in fields. 4.8:1 on white. |
 
 Proportion: mostly `page` and `ink`; `land` only in the strip; `road` appears as lines and exactly one filled button per screen; `note` only where something is assumed or linked.
 

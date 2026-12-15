@@ -13,6 +13,9 @@
   --color-note: #235a8c;
   --color-ethanol: #276b35;
   --color-white: #ffffff;
+  --color-water: #c9d7d8; /* map water; RouteMapView passes the same value to MapLibre */
+  --color-hatch: #8d968f; /* city share hatching, like built-up areas on a printed map */
+  --color-placeholder: #6b746f;
 
   --font-sans: var(--font-overpass), system-ui, sans-serif;
 
@@ -46,6 +49,13 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-note);
   outline-offset: 2px;
+}
+
+/* No single word left alone on a paragraph's last line. */
+p,
+dd,
+li {
+  text-wrap: pretty;
 }
 
 .num {
@@ -220,7 +230,7 @@ body {
     color: var(--color-ink);
   }
   .field::placeholder {
-    color: #6b746f;
+    color: var(--color-placeholder);
     font-weight: 400;
   }
   .field:focus {
@@ -402,7 +412,7 @@ body {
       bottom: 8px;
       z-index: 2;
       padding: 1px 6px;
-      color: #2f3834;
+      color: var(--color-ink-2);
       background: rgb(255 255 255 / 0.85);
     }
   }
@@ -612,6 +622,10 @@ body {
       0 0 3px var(--color-white),
       0 0 3px var(--color-white),
       0 0 3px var(--color-white);
+  }
+  /* A tick keeps its bar but drops its figure where it would sit on a place name. */
+  .mk-tick span.is-crowded {
+    visibility: hidden;
   }
   .tick-in {
     animation: tick-in 180ms var(--ease-out) both;
@@ -861,14 +875,14 @@ body {
   .split::-webkit-slider-runnable-track {
     height: 14px;
     background:
-      repeating-linear-gradient(135deg, #8d968f 0 3px, var(--color-white) 3px 6px) 0 0 / var(--v) 100% no-repeat,
+      repeating-linear-gradient(135deg, var(--color-hatch) 0 3px, var(--color-white) 3px 6px) 0 0 / var(--v) 100% no-repeat,
       var(--color-road);
     box-shadow: inset 0 0 0 1.5px var(--color-field);
   }
   .split::-moz-range-track {
     height: 14px;
     background:
-      repeating-linear-gradient(135deg, #8d968f 0 3px, var(--color-white) 3px 6px) 0 0 / var(--v) 100% no-repeat,
+      repeating-linear-gradient(135deg, var(--color-hatch) 0 3px, var(--color-white) 3px 6px) 0 0 / var(--v) 100% no-repeat,
       var(--color-road);
     box-shadow: inset 0 0 0 1.5px var(--color-field);
   }
@@ -905,8 +919,9 @@ body {
     cursor: pointer;
   }
   .check input {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
     accent-color: var(--color-ink);
   }
 
@@ -1025,6 +1040,10 @@ body {
   .legend dd {
     margin: 0;
   }
+  .hatch {
+    background: repeating-linear-gradient(135deg, var(--color-hatch) 0 3px, var(--color-white) 3px 6px);
+  }
+
   /* Every entry starts with its sample, all on one line height, like a map key. */
   .legend .sym {
     display: flex;
