@@ -33,6 +33,8 @@ export const routeResultSchema = z.object({
   legs: z.array(z.object({ distanceKm: z.number().nonnegative(), start: latLng, end: latLng })).min(1),
   totalKm: z.number().nonnegative(),
   polyline: z.string(),
+  /** Share of the distance read as city from the route's speeds (0 to 1); null when the route has no usable steps. */
+  cityShare: z.number().min(0).max(1).nullable(),
 });
 export type RouteResult = z.infer<typeof routeResultSchema>;
 
@@ -55,6 +57,25 @@ export function metresToKm(metres: number): number {
 /** Total from the unrounded leg metres, so rounding each leg does not add up errors. */
 export function totalKm(legMetres: number[]): number {
   return metresToKm(legMetres.reduce((sum, m) => sum + m, 0));
+}
+
+/** Assumption (approved 2026-12-14), registered in ../estimate/sources.ts. */
+export const CITY_MAX_KMH = 60;
+
+/**
+ * City share from the route itself: a stretch whose average speed, as the route
+ * service models it, is up to CITY_MAX_KMH counts as city, a faster one as
+ * highway. Null when no stretch has both a distance and a duration.
+ */
+export function cityShareFromSteps(steps: { distance: number; duration: number }[]): number | null {
+  let city = 0;
+  let total = 0;
+  for (const { distance, duration } of steps) {
+    if (!(distance > 0 && duration > 0)) continue;
+    total += distance;
+    if (Math.round((distance / duration) * 3.6) <= CITY_MAX_KMH) city += distance;
+  }
+  return total > 0 ? city / total : null;
 }
 
 /**

@@ -18,7 +18,6 @@ export function Footer({ minYear, maxYear }: { minYear: number; maxYear: number 
         <div className="space-y-3">
           <p>{t("sources", { min: minYear, max: maxYear })}</p>
           <p>{t("routes")}</p>
-          <p>{t("gemini")}</p>
         </div>
       </div>
     </footer>

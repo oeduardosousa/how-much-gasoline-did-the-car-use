@@ -114,10 +114,9 @@
     "count": "{count} de {max}",
     "read": "Preencher pelo texto",
     "reading": "Lendo o texto…",
-    "notice": "Quem lê o texto é o Google Gemini. No plano gratuito, o Google pode usar o texto para melhorar os produtos dele.",
     "empty": "Escreva algumas palavras sobre a viagem.",
     "tooLong": "Use até {max} caracteres.",
-    "error": "O Gemini não respondeu. O texto ficou aqui; preencha os campos abaixo.",
+    "error": "Não deu para ler o texto. Ele ficou aqui; preencha os campos abaixo.",
     "fillManually": "Preencher eu mesmo",
     "done": "Campos preenchidos pelo texto. Confira antes de fazer a conta.",
     "rateLimited": "Muitos textos em pouco tempo. Espere um minuto ou preencha os campos abaixo.",
@@ -209,6 +208,7 @@
     "aggressive-likely": "Para o valor provável com direção agressiva, o meio dessas faixas: 25% a menos na cidade e 22,5% a menos na estrada.",
     "heavy-traffic": "Com trânsito pesado, a parte de estrada usa o consumo de cidade do carro, porque o anda e para se comporta como o ciclo urbano.",
     "no-credit": "Trânsito tranquilo, direção calma e ar desligado não dão bônus: o consumo do Inmetro já representa o uso comum.",
+    "route-speeds": "Lido das velocidades da rota: trechos de até 60 km/h contam como cidade; os mais rápidos, como estrada.",
     "mostly-highway": "“Quase tudo estrada”, sem número, vira 20% cidade e 80% estrada.",
     "mostly-city": "“Quase tudo cidade”, sem número, vira 80% cidade e 20% estrada.",
     "adult-weight": "Cada adulto a mais, sem peso dito, conta como 75 kg. Bagagem e crianças ficam de fora: some você."
@@ -254,24 +254,12 @@
     "body": "Da tabela do Inmetro ao preço da viagem, com um carro de exemplo e a fonte de cada ajuste.",
     "link": "Ver a conta passo a passo"
   },
-  "legend": {
-    "heading": "Legenda",
-    "road": "Estrada vermelha",
-    "roadBody": "A rota do openrouteservice, ou uma linha reta quando você digita a distância.",
-    "ticks": "Traços na estrada",
-    "ticksBody": "Onde o tanque terá gasto cada tantos litros, se o consumo for o provável.",
-    "assumed": "Azul itálico",
-    "assumedBody": "O que a conta supõe. Dá para mudar.",
-    "range": "Faixa",
-    "rangeBody": "9 em cada 10 motoristas ficam dentro dela, segundo o Inmetro."
-  },
   "footer": {
     "estimate": "Toda conta aqui é estimativa, com faixa. Não é medição.",
     "method": "Como a conta é feita",
     "credit": "Projeto de portfólio, sem vínculo com o Inmetro nem com distribuidoras de combustível.",
     "sources": "Consumo: tabelas PBE Veicular do Inmetro de {min} a {max} (CC BY-ND 3.0, números extraídos com atribuição). Ajustes: Inmetro, U.S. DOE e AFDC.",
-    "routes": "Rotas e busca de lugares © openrouteservice, da HeiGIT (CC BY-SA 4.0). Mapa OpenFreeMap © OpenMapTiles. Dados de mapa © colaboradores do OpenStreetMap.",
-    "gemini": "O texto da viagem é lido pelo Google Gemini. No plano gratuito, o Google pode usar o texto para melhorar os produtos dele."
+    "routes": "Rotas e busca de lugares © openrouteservice, da HeiGIT (CC BY-SA 4.0). Mapa OpenFreeMap © OpenMapTiles. Dados de mapa © colaboradores do OpenStreetMap."
   },
   "story": {
     "back": "Voltar para a calculadora",
@@ -284,7 +272,7 @@
       },
       "s2": {
         "title": "Cidade e estrada",
-        "body": "A distância se divide em uma parte de cidade e uma de estrada, e cada parte usa o seu consumo. Sem saber a divisão, vale 55% cidade, a mistura por trás do consumo combinado do Inmetro."
+        "body": "A distância se divide em uma parte de cidade e uma de estrada, e cada parte usa o seu consumo. Sem saber a divisão, vale 55% cidade, a mistura por trás do consumo combinado do Inmetro. Numa rota desenhada, ela vem das velocidades: até 60 km/h conta como cidade, uma suposição que dá para mudar."
       },
       "s3": {
         "title": "Os ajustes",

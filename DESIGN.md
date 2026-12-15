@@ -21,7 +21,6 @@ Everything else stays quiet so the road stands out.
 | Red route with white casing on pale land | Federal roads on the Mapa Rodoviário Federal (Ministério dos Transportes, 2024): road class by colour and weight, land as a flat tint. |
 | Form laid out along the trip (Na saída, No caminho, Na chegada) | AAA TripTik strip maps: the notes sit beside the road where they apply, not in numbered steps. |
 | Blue italic for assumptions | Water names on printed maps: a separate, quieter layer set in spaced blue italic. |
-| A legend at the bottom instead of a helper line under every field | The legend box of a printed map: each symbol is explained once. |
 | km/L as a small fuel × city/highway table with its source line | The Inmetro PBE Veicular table, where the numbers come from. |
 | Overpass | A road-sign grotesque (it descends from Highway Gothic): legible at small sizes, wide numerals, and it has a real italic for the assumption layer. |
 | Litre ticks along the route | Mile markers on a road: distance read as something you pass. |
@@ -71,11 +70,10 @@ Labels and headings are sentence case. Nothing is uppercase or letter-spaced.
 ## Layout
 
 - Container: 1300px max, 40px side padding (18px under 760px).
-- Order on the home page: header, trip title, strip map, stops row, the three parts on the rail, legend, compare, saved trips, link to how the calculation works, footer.
+- Order on the home page: header, trip title, strip map, stops row, the three parts on the rail, compare, saved trips, link to how the calculation works, footer.
 - Strip map: full container width. With the map it is 360px tall from 760px and 260px below; the straight road alone is 240px and 200px. Credits sit inside the map's bottom-left corner on wide screens and under it on narrow ones.
 - Stops row: one field per place, wrapping in a grid of `minmax(220px, 1fr)` columns, with the route actions (add a stop, draw the route, type the distance instead) at the end and the total distance in bold.
 - The three parts: from 1100px, three columns (`1fr 1.25fr 1fr`, 44px gap) under a horizontal 4px red rail with an open circle over the first part and a filled circle over the last. Below 1100px, one column (max 720px) with the rail running down the left edge, 34px in from the text.
-- Legend: four columns from 760px, two below. Each entry starts with its sample (red road, a tick, a blue italic figure, a range bar) and explains it once. The km/L source is on the car itself.
 
 ## Components
 
@@ -120,7 +118,7 @@ Motion must explain a change. Everything else is instant.
 - Use the words drivers use: fazer a conta, trecho, parada, rodar, abastecer, tanque, cidade, estrada, km/L.
 - No reassurance, no self-praise, no slogans, no em dashes, no lists of three for rhythm.
 - Every result is called an estimate and shows its range. Every figure names its source, or is marked as an assumption in blue italic.
-- Credits that the services require (openrouteservice, OpenStreetMap, OpenFreeMap) and the Gemini data notice are always visible where the service is used and in the footer.
+- Credits that the services require (openrouteservice, OpenStreetMap, OpenFreeMap) are always visible where the service is used and in the footer. The Gemini data notice was removed from the site (owner decision, 2026-12-14).
 
 ## Accessibility
 

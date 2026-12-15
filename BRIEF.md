@@ -22,13 +22,13 @@ The project must prove four things, equally:
 - Car catalogue: brand, model, version, year, engine, transmission, fuel type, city and highway km/L for gasoline and ethanol, with source and table date. Only from official sources (see Assumptions).
 - Interface copy in `en`, `pt-BR`, `es`, from translation files.
 - A short "how this is calculated" explanation, with every adjustment factor cited or marked as an assumption.
-- A footer notice that trip descriptions are sent to Google (Gemini) and may be used under its free-tier terms.
+- No on-site notice about Gemini reading trip descriptions (owner decision, 2026-12-14); the README says it.
 - No testimonials, user counts, partner logos or real fuel-company branding.
 
 ## Features
 
 1. **Pick a car.** Searchable by brand, model, year and version. If a car has no data, the user types their own km/L; the app never guesses silently. The car picker states plainly that the catalogue only holds cars from 2009 onwards (the first year Inmetro published), so older cars need their own km/L. It also says that not every model is listed. For a missing car, the app can work out km/L from two fill-ups (distance driven ÷ litres of the second fill), and a search with no match offers this. The year range shown comes from the car JSON's coverage metadata, not a hard-coded number, so it stays true if a year is added or dropped.
-2. **Route.** Place autocomplete (openrouteservice) for origin, destination and up to 10 ordered stops (add, remove, reorder). Total and per-leg distance, route drawn on the map (MapLibre with OpenFreeMap tiles). Or type the distance manually.
+2. **Route.** Place autocomplete (openrouteservice) for origin, destination and up to 10 ordered stops (add, remove, reorder). Total and per-leg distance, route drawn on the map (MapLibre with OpenFreeMap tiles). Or type the distance manually. A drawn route fills the city/highway split from its speeds (up to 60 km/h is city, an approved assumption); a description or the slider overrides it.
 3. **Describe the trip in your own words.** Gemini extracts city/highway share, traffic, air conditioning and load. Missing essentials are asked for, not guessed.
 4. **Review extracted details.** Every extracted field is editable before calculating.
 5. **Result.** Litres (likely value and range), trip cost in R$, and how it was calculated. Labelled as an estimate.
@@ -84,7 +84,7 @@ Package manager: npm. Node: current LTS. Versions: current stable at scaffold ti
 - No official API gives Brazilian fuel consumption. Inmetro (PBE Veicular) publishes PDF tables; they are imported by a script and spot-checked. FIPE lists cars and prices, not consumption.
 - Inmetro tables will not cover every car, year or version; those cars use user-entered km/L.
 - The project must never cost money. Google Maps was dropped because it needs a billing account. openrouteservice's free Standard plan (0 €, no card) allows 2,000 routes and 3,000 place searches a day; at the limit the app falls back to typed distance. Its terms require the credit "© openrouteservice by HeiGIT | Data from OpenStreetMap". Gemini uses a project without billing for the same reason.
-- Gemini free-tier limits vary by model; free-tier prompts may be used by Google to improve its products, so the site says so.
+- Gemini free-tier limits vary by model; free-tier prompts may be used by Google to improve its products. The site no longer says so (owner decision, 2026-12-14).
 - Adjustment factors (traffic, A/C, load, style) need a cited source; any factor without one is an assumption the owner approves before use.
 
 ## Open questions

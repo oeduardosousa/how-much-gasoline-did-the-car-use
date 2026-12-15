@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodePolyline, MAX_STOPS, metresToKm, routeRequestSchema, totalKm } from "./route";
+import { decodePolyline, MAX_STOPS, metresToKm, routeRequestSchema, totalKm, cityShareFromSteps } from "./route";
 
 const place = (text: string) => ({ text });
 
@@ -59,5 +59,20 @@ describe("decodePolyline", () => {
     expect(decodePolyline("")).toEqual([]);
     expect(decodePolyline("_p~iF")).toEqual([]);
     expect(decodePolyline("\u0000\u0001")).toEqual([]);
+  });
+});
+
+describe("cityShareFromSteps", () => {
+  const at = (kmh: number, distance: number) => ({ distance, duration: distance / (kmh / 3.6) });
+
+  it("counts stretches up to 60 km/h as city, faster ones as highway", () => {
+    expect(cityShareFromSteps([at(30, 2_000), at(60, 1_000), at(100, 7_000)])).toBeCloseTo(0.3);
+    expect(cityShareFromSteps([at(62, 1_000)])).toBe(0);
+  });
+
+  it("skips stretches without a distance or a duration, and says null when none is left", () => {
+    expect(cityShareFromSteps([{ distance: 0, duration: 0 }, at(40, 500)])).toBe(1);
+    expect(cityShareFromSteps([{ distance: 100, duration: 0 }])).toBeNull();
+    expect(cityShareFromSteps([])).toBeNull();
   });
 });

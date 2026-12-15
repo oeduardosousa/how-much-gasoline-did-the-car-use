@@ -114,10 +114,9 @@
     "count": "{count} of {max}",
     "read": "Fill in from the text",
     "reading": "Reading the text…",
-    "notice": "The text is read by Google Gemini. On the free plan, Google may use it to improve its products.",
     "empty": "Write a few words about the trip.",
     "tooLong": "Use up to {max} characters.",
-    "error": "Gemini did not answer. Your text stays here; fill in the fields below.",
+    "error": "The text could not be read. It stays here; fill in the fields below.",
     "fillManually": "Fill in myself",
     "done": "Fields filled in from the text. Check them before you do the sum.",
     "rateLimited": "Too many texts in a short time. Wait a minute or fill in the fields below.",
@@ -209,6 +208,7 @@
     "aggressive-likely": "For the likely value with aggressive driving, the middle of those ranges: 25% less in the city and 22.5% less on the highway.",
     "heavy-traffic": "In heavy traffic, the highway part uses the car's city km/L, because stop-and-go behaves like the city cycle.",
     "no-credit": "Light traffic, calm driving and the air off earn no bonus: Inmetro's km/L already stands for ordinary use.",
+    "route-speeds": "Read from the route's speeds: stretches up to 60 km/h count as city, faster ones as highway.",
     "mostly-highway": "“Mostly highway”, with no figure, is read as 20% city and 80% highway.",
     "mostly-city": "“Mostly city”, with no figure, is read as 80% city and 20% highway.",
     "adult-weight": "Each extra adult with no weight given counts as 75 kg. Luggage and children are left out: add them yourself."
@@ -254,24 +254,12 @@
     "body": "From Inmetro's table to the price of the trip, with an example car and the source of each adjustment.",
     "link": "See the sum step by step"
   },
-  "legend": {
-    "heading": "Legend",
-    "road": "Red road",
-    "roadBody": "The route from openrouteservice, or a straight line when you type the distance.",
-    "ticks": "Ticks on the road",
-    "ticksBody": "Where the tank will have used each so many litres, at the likely km/L.",
-    "assumed": "Blue italic",
-    "assumedBody": "What the sum assumes. You can change it.",
-    "range": "Range",
-    "rangeBody": "9 in 10 drivers land inside it, according to Inmetro."
-  },
   "footer": {
     "estimate": "Every result here is an estimate with a range, not a measurement.",
     "method": "How the sum is done",
     "credit": "A portfolio project, not linked to Inmetro or to any fuel distributor.",
     "sources": "Fuel economy: Inmetro PBE Veicular tables from {min} to {max} (CC BY-ND 3.0, figures extracted with attribution). Adjustments: Inmetro, U.S. DOE and AFDC.",
-    "routes": "Routes and place search © openrouteservice by HeiGIT (CC BY-SA 4.0). Map OpenFreeMap © OpenMapTiles. Map data © OpenStreetMap contributors.",
-    "gemini": "Trip descriptions are read by Google Gemini. On the free plan, Google may use them to improve its products."
+    "routes": "Routes and place search © openrouteservice by HeiGIT (CC BY-SA 4.0). Map OpenFreeMap © OpenMapTiles. Map data © OpenStreetMap contributors."
   },
   "story": {
     "back": "Back to the calculator",
@@ -284,7 +272,7 @@
       },
       "s2": {
         "title": "City and highway",
-        "body": "The distance splits into a city part and a highway part, each at its own km/L. When the split is unknown, it is 55% city, the mix behind Inmetro's combined figure."
+        "body": "The distance splits into a city part and a highway part, each at its own km/L. When the split is unknown, it is 55% city, the mix behind Inmetro's combined figure. A drawn route is read from its speeds: up to 60 km/h counts as city, an assumption you can change."
       },
       "s3": {
         "title": "The adjustments",

@@ -34,6 +34,8 @@ type CarChoice = { kind: "none" } | { kind: "catalogue"; car: Car } | { kind: "m
 type Details = {
   cityUnknown: boolean;
   cityPct: number;
+  /** The visitor or their description set the split, so a route no longer fills it. */
+  cityChosen?: boolean;
   traffic: Traffic;
   ac: boolean;
   loadKg: string;
@@ -52,6 +54,9 @@ const FIELD_FOR_ERROR: Record<keyof Errors, string> = {
   priceGasoline: "price-gasoline",
   priceEthanol: "price-ethanol",
 };
+
+/** Only called when the sum is done, never while rendering. */
+const newSnapshotId = () => `${Date.now()}`;
 
 export function Calculator({ coverage }: { coverage: { min: number; max: number } }) {
   const t = useTranslations();
@@ -160,6 +165,13 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
   const distanceKm =
     route.mode === "manual" ? parseLocaleNumber(route.manualKm, thousands) : route.route && route.status === "done" ? route.route.totalKm : null;
 
+  // A drawn route fills the split until the visitor or their description sets it.
+  const routeShare = route.mode === "route" && route.status === "done" ? (route.route?.cityShare ?? null) : null;
+  const fromRoute = !details.cityChosen && routeShare !== null;
+  const split = fromRoute
+    ? { unknown: false, pct: Math.round(routeShare * 20) * 5, assumed: "route-speeds" as const }
+    : { unknown: details.cityUnknown, pct: details.cityPct, assumed: details.cityAssumed };
+
   // Compares parsed values, so reformatting a field on blur ("4.19" → "4,19") is not a change.
   const inputsKey = JSON.stringify({
     car: car.kind === "catalogue" ? car.car.id : car.kind,
@@ -167,11 +179,11 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
     activeFuel,
     distanceKm,
     mode: route.mode,
-    city: details.cityUnknown ? null : details.cityPct,
+    city: split.unknown ? null : split.pct,
     traffic: details.traffic,
     ac: details.ac,
     load: parseLocaleNumber(details.loadKg || "0", thousands),
-    assumed: [details.cityAssumed, details.loadAssumed],
+    assumed: [split.assumed, details.loadAssumed],
     prices: [parseLocaleNumber(prices.gasoline), parseLocaleNumber(prices.ethanol)],
   });
 
@@ -247,6 +259,7 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
       setDetails((d) => ({
         cityUnknown: f.cityShare === null ? d.cityUnknown : false,
         cityPct: f.cityShare === null ? d.cityPct : Math.round(f.cityShare * 100),
+        cityChosen: f.cityShare === null ? d.cityChosen : true,
         traffic: f.traffic ?? d.traffic,
         ac: f.airConditioning ?? d.ac,
         loadKg: f.extraLoadKg === null ? d.loadKg : String(f.extraLoadKg),
@@ -292,7 +305,7 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
     if (!kml || distanceKm === null) return;
     const conditions: TripConditions = {
       distanceKm,
-      cityShare: details.cityUnknown ? undefined : details.cityPct / 100,
+      cityShare: split.unknown ? undefined : split.pct / 100,
       traffic: details.traffic,
       airConditioning: details.ac,
       extraLoadKg: parseLocaleNumber(details.loadKg || "0", thousands) ?? 0,
@@ -304,7 +317,7 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
     const result = computeTrip(conditions, kml, activeFuel, parsedPrices);
     const places = route.places.map((p) => p.name.trim()).filter(Boolean);
     setSnapshot({
-      id: `${Date.now()}`,
+      id: newSnapshotId(),
       result,
       distanceKm,
       kmlSource: car.kind === "catalogue" ? "inmetro" : "manual",
@@ -314,7 +327,7 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
       routeLabel: route.mode === "route" ? places.map(shortPlace).join(" → ") : t("history.manualRoute"),
       conditions,
       assumed: [
-        details.cityUnknown ? undefined : details.cityAssumed,
+        split.unknown ? undefined : split.assumed,
         conditions.extraLoadKg ? details.loadAssumed : undefined,
       ].filter((a) => a !== undefined),
       prices: parsedPrices,
@@ -379,7 +392,7 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
     };
   }, [snapshot, stale, t]);
 
-  const shownCity = details.cityUnknown ? Math.round(DEFAULT_CITY_SHARE * 100) : details.cityPct;
+  const shownCity = split.unknown ? Math.round(DEFAULT_CITY_SHARE * 100) : split.pct;
   const arrived =
     snapshot && !stale
       ? found && to
@@ -538,7 +551,7 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
                   if (describeStatus === "empty" || describeStatus === "long") setDescribeStatus("idle");
                 }}
                 placeholder={t("describe.placeholder")}
-                aria-describedby="describe-note describe-count describe-error"
+                aria-describedby="describe-count describe-error"
                 aria-invalid={describeStatus === "empty" || describeStatus === "long" || undefined}
                 className="field"
               />
@@ -554,9 +567,6 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
                   {t("describe.count", { count: description.length, max: DESCRIPTION_MAX })}
                 </p>
               </div>
-              <p id="describe-note" className="src mt-2">
-                {t("describe.notice")}
-              </p>
               {(describeStatus === "error" || describeStatus === "rate-limited" || describeStatus === "not-trip") && (
                 <Notice
                   action={
@@ -588,9 +598,9 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
                   max={100}
                   step={5}
                   value={shownCity}
-                  disabled={details.cityUnknown}
+                  disabled={split.unknown}
                   aria-valuetext={t("details.cityShareValue", { city: shownCity, highway: 100 - shownCity })}
-                  onChange={(e) => setDetails({ ...details, cityPct: Number(e.target.value), cityAssumed: undefined })}
+                  onChange={(e) => setDetails({ ...details, cityUnknown: false, cityChosen: true, cityPct: Number(e.target.value), cityAssumed: undefined })}
                   className="split"
                   style={{ "--v": `${shownCity}%` } as CSSProperties}
                 />
@@ -602,15 +612,18 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
                   <input
                     id="city-unknown"
                     type="checkbox"
-                    checked={details.cityUnknown}
-                    onChange={(e) => setDetails({ ...details, cityUnknown: e.target.checked })}
+                    checked={split.unknown}
+                    onChange={(e) =>
+                      // Unticking keeps the figure on screen, so the slider does not jump.
+                      setDetails({ ...details, cityUnknown: e.target.checked, cityChosen: true, cityPct: shownCity, cityAssumed: undefined })
+                    }
                   />
                   <span>{t("details.cityShareUnknown")}</span>
                 </label>
-                {details.cityUnknown ? (
+                {split.unknown ? (
                   <p className="src">{t("details.cityDefault")}</p>
                 ) : (
-                  details.cityAssumed && <p className="assumed">{t(`factors.${details.cityAssumed}`)}</p>
+                  split.assumed && <p className="assumed">{t(`factors.${split.assumed}`)}</p>
                 )}
               </fieldset>
 
@@ -698,53 +711,9 @@ export function Calculator({ coverage }: { coverage: { min: number; max: number 
         </div>
       </form>
 
-      <Legend />
-
       <div className="band">
         <CompareCars snapshot={snapshot} />
       </div>
     </div>
-  );
-}
-
-/** Each symbol on the page, explained once. */
-function Legend() {
-  const t = useTranslations("legend");
-  return (
-    <section aria-labelledby="legend-heading">
-      <h2 id="legend-heading" className="sr-only">
-        {t("heading")}
-      </h2>
-      <dl className="legend">
-        <div>
-          <span className="sym" aria-hidden="true">
-            <i className="sym-road" />
-          </span>
-          <dt>{t("road")}</dt>
-          <dd>{t("roadBody")}</dd>
-        </div>
-        <div>
-          <span className="sym" aria-hidden="true">
-            <i className="sym-tick" />
-          </span>
-          <dt>{t("ticks")}</dt>
-          <dd>{t("ticksBody")}</dd>
-        </div>
-        <div>
-          <span className="sym sym-note" aria-hidden="true">
-            55%
-          </span>
-          <dt className="italic text-note">{t("assumed")}</dt>
-          <dd>{t("assumedBody")}</dd>
-        </div>
-        <div>
-          <span className="sym" aria-hidden="true">
-            <i className="sym-range" />
-          </span>
-          <dt>{t("range")}</dt>
-          <dd>{t("rangeBody")}</dd>
-        </div>
-      </dl>
-    </section>
   );
 }

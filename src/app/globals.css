@@ -1016,79 +1016,8 @@ li {
     transform: rotate(-135deg);
   }
 
-  /* Legend */
-  .legend {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 28px;
-    margin-top: 44px;
-    padding-top: 18px;
-    border-top: 1px solid var(--color-hair);
-    font-size: 0.875rem;
-    color: var(--color-ink-2);
-  }
-  @media (min-width: 47.5rem) {
-    .legend {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .legend dt {
-    color: var(--color-ink);
-    font-weight: 700;
-    font-size: 0.9375rem;
-  }
-  .legend dd {
-    margin: 0;
-  }
   .hatch {
     background: repeating-linear-gradient(135deg, var(--color-hatch) 0 3px, var(--color-white) 3px 6px);
-  }
-
-  /* Every entry starts with its sample, all on one line height, like a map key. */
-  .legend .sym {
-    display: flex;
-    align-items: center;
-    height: 22px;
-    margin-bottom: 6px;
-  }
-  .legend .sym i {
-    display: block;
-  }
-  .legend .sym-road {
-    width: 30px;
-    height: 5px;
-    background: var(--color-road);
-  }
-  .legend .sym-tick {
-    width: 4px;
-    height: 22px;
-    background: var(--color-ink);
-  }
-  .legend .sym-range {
-    position: relative;
-    width: 34px;
-    height: 3px;
-    background: var(--color-ink);
-  }
-  .legend .sym-range::before,
-  .legend .sym-range::after {
-    content: "";
-    position: absolute;
-    top: -6px;
-    width: 3px;
-    height: 15px;
-    background: var(--color-ink);
-  }
-  .legend .sym-range::before {
-    left: 0;
-  }
-  .legend .sym-range::after {
-    right: 0;
-  }
-  .legend .sym-note {
-    font-style: italic;
-    font-weight: 600;
-    color: var(--color-note);
   }
 
   /* Sections below the calculator */

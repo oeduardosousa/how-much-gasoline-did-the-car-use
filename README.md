@@ -65,7 +65,7 @@ Every factor is listed with its status in [docs/estimate-factors.md](docs/estima
 - Manual km/L uses one value for both city and highway.
 - Elevation is not taken into account.
 - The free tiers run out. openrouteservice allows 2,000 routes and 3,000 place searches a day, and Gemini has its own quota and is sometimes busy. The app then says so, and typing the distance and details still works.
-- Trip descriptions are sent to Google, which may use free-tier text to improve its products. The site says so next to the text box.
+- Trip descriptions are sent to Google, which may use free-tier text to improve its products. The site itself does not show a notice about it.
 - Rate limits are kept in memory per server instance, so they are best effort.
 
 ## Built with

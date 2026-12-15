@@ -40,6 +40,7 @@ export type FactorId =
   | "aggressive-likely"
   | "heavy-traffic"
   | "no-credit"
+  | "route-speeds"
   | "mostly-highway"
   | "mostly-city"
   | "adult-weight";
@@ -111,6 +112,14 @@ export const FACTORS: Record<FactorId, Factor> = {
     statement:
       "Calm driving, light traffic and no air-conditioning get no bonus over the published figure: Inmetro's figures already represent typical use.",
     sources: ["inmetro-method"],
+  },
+  "route-speeds": {
+    id: "route-speeds",
+    status: "assumption",
+    statement:
+      "City and highway from a drawn route: a stretch whose average speed, as openrouteservice models it, is up to 60 km/h counts as city, a faster one as highway.",
+    sources: [],
+    approvedOn: "2026-12-14",
   },
   "mostly-highway": {
     id: "mostly-highway",

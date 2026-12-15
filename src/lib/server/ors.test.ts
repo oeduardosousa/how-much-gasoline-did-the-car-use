@@ -26,8 +26,9 @@ const directions = {
     {
       summary: { distance: 257_359, duration: 11_000 },
       segments: [
-        { distance: 95_349, duration: 4_000, steps: [] },
-        { distance: 162_010, duration: 7_000, steps: [] },
+        // 36 km/h (city) and 90 km/h (highway).
+        { distance: 95_349, duration: 4_000, steps: [{ distance: 1_000, duration: 100 }] },
+        { distance: 162_010, duration: 7_000, steps: [{ distance: 3_000, duration: 120 }] },
       ],
       geometry: "_p~iF~ps|U_ulLnnqC",
       way_points: [0, 1, 2],
@@ -78,6 +79,7 @@ describe("computeRoute", () => {
     expect(result.totalKm).toBe(257.4);
     expect(result.legs[1]).toMatchObject({ start: CAMPINAS, end: SANTOS });
     expect(result.polyline).toBe("_p~iF~ps|U_ulLnnqC");
+    expect(result.cityShare).toBe(0.25);
 
     // One lookup, only for the place typed without picking a suggestion.
     const urls = fetchImpl.mock.calls.map(([u]) => String(u));

@@ -9,6 +9,7 @@
 import "server-only";
 import { z } from "zod";
 import {
+  cityShareFromSteps,
   metresToKm,
   totalKm,
   type LatLng,
@@ -178,7 +179,14 @@ const directionsSchema = z.object({
     .array(
       z.object({
         // JSON drops zero values, so a 0 m segment may arrive without a distance.
-        segments: z.array(z.object({ distance: z.number().nonnegative().default(0) })),
+        segments: z.array(
+          z.object({
+            distance: z.number().nonnegative().default(0),
+            steps: z
+              .array(z.object({ distance: z.number().nonnegative().default(0), duration: z.number().nonnegative().default(0) }))
+              .default([]),
+          }),
+        ),
         geometry: z.string().optional(),
       }),
     )
@@ -232,5 +240,6 @@ export async function computeRoute(request: RouteRequest, options: Options = {})
     legs: metres.map((m, i) => ({ distanceKm: metresToKm(m), start: points[i], end: points[i + 1] })),
     totalKm: totalKm(metres),
     polyline: route.geometry ?? "",
+    cityShare: cityShareFromSteps(route.segments.flatMap((s) => s.steps)),
   };
 }
