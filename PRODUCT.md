@@ -36,7 +36,7 @@ Planning a trip or reviewing one afterwards; often on a phone. Units: km, litres
 
 ## Brand Commitments
 
-Visual style: Brazilian fuel station signage. Must not look AI-generated. Must not use any real fuel company's brand, colours or logo.
+Visual style: "Roteiro", a printed road map (DESIGN.md, approved 2026-12-14). The trip is a red road on pale land and the form sits along it. Must not look AI-generated. Must not use any real fuel company's or map publisher's brand, colours or logo.
 
 ## Evidence on Hand
 

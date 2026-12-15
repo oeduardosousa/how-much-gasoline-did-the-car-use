@@ -10,7 +10,7 @@
 | AI | Gemini reads the trip description; code does the math |
 | Distance | Google Maps: origin, stops, destination |
 | Features | Trip cost, ethanol vs gasoline, compare two cars, trip history |
-| Visual style | Fuel station signage |
+| Visual style | Printed road map ("Roteiro", DESIGN.md) |
 | Cost | Free tiers, no login, no database, Vercel |
 
 ## Before you start
@@ -48,7 +48,7 @@ I already decided these, so do not ask again:
 - The user picks a car and describes the trip in their own words. Gemini extracts the details; deterministic code calculates.
 - Google Maps for origin, destination and up to 10 stops in order.
 - Features: trip cost, ethanol vs gasoline, compare two cars, trip history in the browser.
-- Visual style: fuel station signage. No generic AI look.
+- Visual style: printed road map ("Roteiro", DESIGN.md). No generic AI look.
 - Free tiers, no login, no database, deploy on Vercel. It is a portfolio project.
 
 Interview me using AskUserQuestion (max 4 questions) only about what is still missing: audience, the portfolio goal, domain, and anything that changes the build.
@@ -94,6 +94,8 @@ Commit each verified part.
 ---
 
 ## Step 3: Design system
+
+> Replaced on 2026-12-14: the signage direction below was revoked and the site redesigned as "Roteiro". DESIGN.md is the current system; the prompt is kept as a record.
 
 Run `/website-design:design-system`, then send:
 

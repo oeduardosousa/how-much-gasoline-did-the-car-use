@@ -13,7 +13,7 @@ A web app that estimates how much fuel a car used, or will use, on a trip, and w
 The project must prove four things, equally:
 
 1. **AI integration done safely.** Gemini extracts trip details with a schema, the server validates them, the description is treated as data, and the model never does the math.
-2. **Front-end and motion craft.** A distinct fuel-station-signage identity, purposeful motion, responsive and accessible.
+2. **Front-end and motion craft.** A distinct printed-road-map identity ("Roteiro", DESIGN.md), motion only where it explains a change, responsive and accessible.
 3. **Data and correctness.** Real Inmetro (PBE Veicular) figures through a repeatable, validated pipeline; pure, unit-tested calculation functions; honest ranges.
 4. **Product thinking.** A clear flow, three languages, empty/loading/error states, and a manual path that keeps working when an API fails or a quota ends.
 
@@ -67,7 +67,7 @@ Units everywhere: km, litres, km/L, R$. Number formatting follows the active loc
 | Validation | **Zod** | One schema validates Gemini output, API inputs and the car JSON. |
 | AI | **Gemini** via the official Google Gen AI SDK, model name from an environment variable | Server-only; structured output with a schema. |
 | Maps | **openrouteservice** (HeiGIT) directions and geocoding, server key; **MapLibre GL JS** with **OpenFreeMap** tiles, no key; **ViaCEP** (server side, no key) for the neighbourhood of Brazilian addresses (owner approval, 2026-12-14) | Free with no card and no paid tier: at the limit requests fail, they are never billed. Changed from Google Maps on 2026-12-14 (owner approval: no payment ever). |
-| Motion | GSAP (+ ScrollTrigger for the story section), Lenis on the story section only | Defined in DESIGN.md (step 3). |
+| Motion | CSS transitions and keyframes only | Defined in DESIGN.md. GSAP and Lenis were removed with the 2026-12-14 redesign: the new design has no scroll-driven motion. |
 | Tests | **Vitest** for units; Playwright for the main flows | Fast pure-function tests; real-browser checks for flows and i18n. |
 | Storage | `localStorage` | Trip history without login or database. |
 
