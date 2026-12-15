@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção B · Roteiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<script>if (location.hash === "#resultado" || location.search.includes("resultado")) document.documentElement.classList.add("done");</script>
+<style>
+  :root {
+    --page: #f6f7f3;
+    --land: #e6eadf;
+    --ink: #1b211f;
+    --ink-2: #4b5550;
+    --hair: #c7cdc3;
+    --road: #c42a1e;        /* the route, like a federal road on the printed map */
+    --road-dark: #8f1d14;
+    --note: #235a8c;        /* annotations, set like water names on a map */
+    --urban: #8d968f;
+    --ethanol: #276b35;
+    --font: "Overpass", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--page); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 0 40px; }
+  header.top { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 0 18px; }
+  .brand { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+  .top nav { display: flex; gap: 26px; font-size: 15px; white-space: nowrap; }
+  .top nav b { font-weight: 700; }
+  h1 { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+  h1 b { color: var(--ink); font-weight: 800; font-size: 34px; letter-spacing: -0.02em; display: block; line-height: 1.1; margin-top: 2px; }
+  .note { color: var(--note); font-style: italic; }
+  a, .link { color: var(--note); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+  /* The strip map */
+  .strip { position: relative; margin-top: 22px; background: var(--land); height: 360px; overflow: hidden; }
+  .strip svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .strip .credit { position: absolute; right: 10px; bottom: 6px; font-size: 12px; color: #2f3834; background: #ffffffd0; padding: 1px 6px; }
+  .strip .north { position: absolute; left: 14px; top: 12px; font-size: 13px; color: var(--ink-2); }
+  .label { font-family: var(--font); font-weight: 700; paint-order: stroke; stroke: var(--land); stroke-width: 6px; stroke-linejoin: round; }
+  .leg { font-family: var(--font); font-weight: 600; font-style: italic; fill: var(--road-dark); paint-order: stroke; stroke: var(--land); stroke-width: 6px; }
+
+  /* Stops under the strip, in order */
+  .stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; column-gap: 28px; align-items: end; padding: 18px 0 0; }
+  .stop label { display: block; font-size: 14px; color: var(--ink-2); }
+  .stop .in { display: flex; align-items: center; height: 48px; padding: 0 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #69736d; font-size: 17px; font-weight: 600; }
+  .stop .in .x { margin-left: auto; color: var(--ink-2); font-weight: 400; font-size: 15px; }
+  .stop.focus .in { box-shadow: inset 0 0 0 2.5px var(--ink); }
+  .route-actions { display: flex; gap: 20px; align-items: center; height: 48px; font-size: 15px; white-space: nowrap; }
+  .total { font-weight: 800; }
+
+  /* Three parts along the road */
+  .legs3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 44px; margin-top: 42px; position: relative; }
+  .rail { position: absolute; left: 0; right: 0; top: 11px; height: 4px; background: var(--road); }
+  .part { position: relative; padding-top: 34px; }
+  .part::before { content: ""; position: absolute; top: 3px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px var(--ink); }
+  .part.end::before { background: var(--ink); }
+  .part.mid::before { display: none; }
+  .part h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; }
+  .part h2 span { display: block; font-size: 15px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-top: 4px; }
+  .group { margin-top: 22px; }
+  .group > .t { font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+  .car-name { font-size: 22px; font-weight: 800; line-height: 1.15; }
+  .car-name small { display: block; font-size: 15px; font-weight: 500; color: var(--ink-2); margin-top: 2px; }
+  table.kml { border-collapse: collapse; margin-top: 12px; font-size: 16px; width: 100%; }
+  table.kml th { font-weight: 500; color: var(--ink-2); text-align: left; font-size: 14px; padding: 0 0 4px; }
+  table.kml td { padding: 6px 0; border-top: 1px solid var(--hair); font-weight: 700; }
+  table.kml td:first-child { font-weight: 600; }
+  table.kml th:not(:first-child), table.kml td:not(:first-child) { text-align: right; }
+  .src { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+  .seg { display: inline-flex; box-shadow: inset 0 0 0 1.5px #69736d; background: #fff; }
+  .seg span { padding: 9px 16px; font-size: 16px; font-weight: 600; }
+  .seg span + span { box-shadow: -1.5px 0 0 #69736d; }
+  .seg .on { background: var(--ink); color: #fff; }
+  textarea { all: unset; display: block; box-sizing: border-box; width: 100%; min-height: 104px; padding: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #69736d; font-size: 17px; line-height: 1.45; }
+  .row2 { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 10px; font-size: 15px; }
+  .btn-s { background: #fff; border: 0; box-shadow: inset 0 0 0 1.5px var(--ink); font: inherit; font-weight: 700; font-size: 15px; padding: 10px 16px; }
+  .split { margin-top: 6px; }
+  .split .bar { display: flex; height: 14px; }
+  .split .bar i { display: block; }
+  .split .city { width: 20%; background: repeating-linear-gradient(135deg, var(--urban) 0 3px, #fff 3px 6px); box-shadow: inset 0 0 0 1.5px var(--urban); }
+  .split .hwy { width: 80%; background: var(--road); }
+  .split .lab { display: flex; justify-content: space-between; font-size: 15px; margin-top: 4px; }
+  .assumed { font-size: 14px; color: var(--note); font-style: italic; margin-top: 2px; }
+  .grid2 { display: grid; grid-template-columns: auto 1fr; gap: 12px 18px; align-items: center; }
+  .grid2 .k { font-size: 15px; color: var(--ink-2); }
+  .money { display: flex; align-items: center; height: 48px; padding: 0 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #69736d; font-size: 18px; font-weight: 700; width: 160px; }
+  .money small { color: var(--ink-2); font-weight: 500; margin-right: 6px; font-size: 15px; }
+  .money small + small { margin: 0 0 0 auto; }
+  .go { margin-top: 26px; background: var(--road); color: #fff; border: 0; font: inherit; font-weight: 800; font-size: 18px; height: 54px; padding: 0 28px; width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; }
+  .waiting { margin-top: 18px; color: var(--ink-2); font-size: 15px; }
+
+  .answer { display: none; }
+  .done .answer { display: block; }
+  .done .ask { display: none; }
+  .answer .big { font-size: 64px; font-weight: 900; letter-spacing: -0.035em; line-height: 0.95; margin-top: 10px; }
+  .answer .big small { font-size: 22px; font-weight: 700; letter-spacing: 0; margin-left: 6px; }
+  .answer .cost { font-size: 30px; font-weight: 800; margin-top: 8px; letter-spacing: -0.01em; }
+  .answer .rng { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+  .answer .est { display: inline-block; margin-top: 12px; font-size: 14px; color: var(--note); font-style: italic; }
+  .vs { margin-top: 22px; border-top: 1px solid var(--hair); }
+  .vs div { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 16px; }
+  .vs div span:not(:first-child) { text-align: right; font-weight: 700; }
+  .vs .eth span:first-child { color: var(--ethanol); font-weight: 700; }
+  .vs-say { font-size: 15px; margin-top: 10px; }
+  .after { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 18px; align-items: center; font-size: 15px; }
+  .btn-p { background: var(--ink); color: #fff; border: 0; font: inherit; font-weight: 700; font-size: 16px; padding: 12px 18px; }
+  .marker { display: none; }
+  .done .marker { display: inline; }
+  .done .compact { display: none; }
+
+  .legend { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 32px; font-size: 14px; color: var(--ink-2); }
+  .legend b { display: block; color: var(--ink); font-size: 15px; font-weight: 700; }
+  .legend .sym { display: inline-block; width: 26px; height: 0; vertical-align: middle; margin-right: 8px; }
+  footer { font-size: 13px; color: var(--ink-2); padding: 34px 0 40px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 18px; }
+    html { font-size: 16px; }
+    .top nav .lang-name { display: none; }
+    h1 b { font-size: 27px; }
+    .strip { height: auto; aspect-ratio: auto; margin: 16px -18px 0; overflow: visible; }
+    .strip svg { position: static; display: block; width: 100%; height: auto; }
+    .strip .label { font-size: 50px; stroke-width: 12px; }
+    .strip .leg { font-size: 38px; stroke-width: 10px; }
+    .strip .north { display: none; }
+    .strip .tick { display: none; }
+    .strip circle { r: 20px; stroke-width: 7px; }
+    .strip svg { margin-top: -6px; }
+    .strip .credit { position: static; display: block; background: none; padding: 4px 18px 8px; }
+    .stops { grid-template-columns: 1fr; row-gap: 10px; }
+    .route-actions { flex-wrap: wrap; height: auto; gap: 6px 18px; }
+    .legs3 { grid-template-columns: minmax(0, 1fr); margin-top: 30px; padding-left: 34px; }
+    .grid2 { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .grid2 .k { margin-top: 10px; }
+    .seg { display: flex; }
+    .seg span { flex: 1; text-align: center; padding: 9px 8px; }
+    .rail { left: 9px; right: auto; top: 12px; bottom: 30px; width: 4px; height: auto; }
+    .part { padding-top: 0; margin-bottom: 36px; }
+    .part::before { left: -34px; top: 4px; }
+    .part.mid::before { display: block; background: var(--page); box-shadow: none; }
+    .money { width: 100%; }
+    .answer .big { font-size: 56px; }
+    .legend { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Calculadora de combustível</span>
+    <nav><span>PT <span class="lang-name">· Português</span> ▾</span><span><b>Viagens</b> 3</span></nav>
+  </header>
+
+  <h1>Roteiro <b>São Paulo → Rio de Janeiro, por Paraty</b></h1>
+
+  <div class="strip" aria-label="Mapa da rota">
+    <svg id="map" viewBox="0 30 1000 370" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="M31.6 318.3L30.5 318.4L30.2 317.4L31.4 314.2L32.2 310.7L32.5 309.5L34.2 309.4L37.4 310.4L40 310.7L42.6 312.4L48.2 305.8L55.5 300L68.8 292.8L83.3 286.3L94.2 281.4L102.5 278.8L110 276.9L112.3 275.7L118.1 274.7L122.5 273.5L125.5 272.1L132.1 268.9L136.6 266.4L141.4 263.9L145.2 261.8L149 260L153.9 260L158.4 258.2L164.7 254.8L172 251.1L179.2 250.4L184.1 249L188 247L196.1 245.2L201.1 243.6L211.5 236.2L216.2 232.9L223.6 227.5L232.4 218.6L241.8 211.6L249.1 207.6L263.2 199.9L276.1 192.8L283.1 188.9L289.2 184.4L296.7 178.8L305.1 174.1L313.2 170.1L320.9 167.9L327.8 163.4L335.2 158L346.9 151.6L357.5 145.8L371.6 138.1L378.1 134.6L389.5 128.3L397.5 122.4L404.2 119.1L407.3 118.2L409.6 115.9L411.8 113.2L412.4 110.9L413.7 108.2L418.6 104.9L421.3 104L422.3 106.2L424.3 107.1L424.9 109.1L423.6 112.4L424.9 114.3L426.2 117.2L428.9 120.1L430.7 121.6L431.8 124.3L433.9 125.8L435.8 126L437.2 126.1L439.2 125.3L440.6 125.1L441.9 124.8L442.7 124.8L443 126.8L443.4 128.6L443.4 129.4L443.4 130.8L444.2 131.5L447.6 133L449.5 133.7L451.9 133.6L453.5 136.5L455.6 138L457.2 139.9L458.7 141.9L460.5 143.2L460.6 144.6L460.3 148.8L462.6 149.9L462.2 152.5L461.9 155L462.9 157.2L463.8 158.4L465.9 159.1L467.1 161.3L467.7 162.9L469.9 166.6L470.3 168.4L472.3 169.4L474.6 172.5L475.3 174L480.1 172.6L481.2 173.7L482.9 175.5L483.2 179.5L484.2 180.9L484.9 181.2L484.6 183.1L485.2 184.1L486 185.1L486.2 185.8L486.7 187.4L487.2 189.1L487.8 189.7L488.7 190L489.8 191L490.4 192.4L490.7 193.5L491.1 194.5L491.9 194.7L492.9 194.8L493.3 195.8L493.9 196.8L494.4 197.5L495.5 197.9L497 196.8L498.4 195.7L499.9 196.7L501.1 197L502 197.8L504 199.3L504 200.1L505 200.4L505.7 199.8L506.5 199L507.6 199.3L507.6 200.2L508.7 201.1L509.8 201L511.8 201.4L512.1 202L512.4 201.5L512.6 202.3L513.5 202.1L514.1 202.3L514.7 202.1L515.3 202.9L515.4 203.3L516.3 203.9L517.1 204.3L517.3 205.5L517.8 206.5L518.9 207L518 207.2L519.2 207.8L519.2 209.3L518.4 210.6L517.8 212L517.5 213.9L517.5 214.8L518.5 214.7L518.7 214.9L518.8 214.5L518.9 215.6L518.9 215.9L519.6 215L519.9 214.8L520.2 215.6L520.6 216.2L520.9 216.7L520.6 217.3L521.2 217.3L522 217.5L522 217.9L522.8 217.6L523.5 217.6L524 217.3L524.4 217.3L525.6 217.6L526.3 217.4L526.9 217L527.2 217.3L528.2 218L529.1 219L530.1 219.3L530.5 219.4L530.8 220.4L531.6 221.2L532.3 222.1L535 222.4L537.2 222.6L539 222.3L540.3 222.9L541.8 223.1L545.6 222.1L546.7 221.8L548.7 221.3L551 220.7L551.3 220.3L551.8 219.4L551.1 219.1L550.3 217.2L548.6 215L547.9 212.2L549.3 210.8L550.3 209.9L551.7 209.8L552 208.6L552.3 205.8L553 202L555.4 201.6L555.4 200.4L555.6 198.5L555.3 196.8L553.1 195.8L552.6 192.5L554 185.1L556.1 181.1L556.1 177L558.4 175.8L561.4 171.8L563.6 170.2L567.2 169.9L570.3 169.8L573.1 170.4L577.3 168.7L580.7 170.3L582.4 169.8L583.1 168.4L584.3 169.6L585.3 170.4L584.9 172.1L585.8 172.5L587.9 171.8L588.7 169.7L591.4 168L598.7 164.2L600.5 161.9L601.9 161.4L602.5 162.2L603 163L605 162.8L606.1 163.2L608.9 163.4L610.7 162.1L612.2 161.4L612.9 158.4L614.5 157.3L616 155.5L616.3 158L617.4 157.6L620.6 157L622.2 158.8L623.9 158.3L625.5 156.4L625 155.5L624.4 153.3L625.7 151.2L626.2 150.1L624.1 149.8L623.6 148.1L625.7 146.3L626.1 144.3L627.3 141L629.5 139.7L632.4 138L634.5 137L636.9 137.6L638.3 136.4L640.6 135.7L644.8 134.1L647.9 133.4L648.7 131.7L651.4 131.3L653.3 130.8L656.9 133.3L657.8 135.9L658.1 137L657.5 139L655.5 139.9L655.9 141.1L656.9 142.6L658.6 142.9L661 143.3L662.4 143.2L664.4 144.4L663.6 145.9L664.2 148.6L664.6 150.8L664 152.1L662.2 153.8L663.1 154.3L663.3 156.1L664.1 156.9L664.9 158L665.5 158.8L667.5 160.3L669.9 158.8L669.8 158L670.9 156.9L672 156L673.5 156.4L673.8 157.3L674.4 158L675.5 156.2L677.2 154.8L678.6 153.4L681.1 152.5L681.6 153.7L683 155.9L681.5 158.7L682.9 159.3L684.1 158.3L686.5 158.2L687.6 159.3L688.3 159.7L687 161.3L685.2 163.9L687.8 163.9L689.9 165.9L690.7 164.6L692.1 166.1L693.1 167.6L694.6 167.8L696.9 165.3L699.4 165.9L701.2 165.1L703.8 166.3L706.3 166.2L709.5 165.2L711.2 163.7L713.8 162.7L716.3 158.8L718.4 156.6L718.1 154.2L719.9 154.2L721.4 151.7L722.2 150.1L721.6 147.6L720.9 145.1L721.5 142.3L726.4 141.5L727.4 141.2L728.2 139.6L729.3 138.6L730.7 138.8L732 137.7L734 138L735.7 137.9L736.3 136.6L738.1 136.1L740.5 137.1L742.6 137.9L744.5 137.3L748.4 136.8L751.2 135.5L754.2 134.6L756.4 133.5L757.6 132L759.1 132.4L760.3 131.9L762.4 131.3L764.1 132.5L767.8 132.2L770.6 132L772.7 130.5L775.6 128.2L779.8 127.7L782.2 126.4L786.3 125.1L789.1 122.9L794.3 120L797.6 117.6L803.8 112.5L805.9 111.3L808.7 113.5L814.5 118.9L823.2 122.9L828.1 124.8L831.1 125.7L833.7 124.6L841.1 122.1L843.6 121.3L849.4 119.8L855.4 117L861.8 116.3L866.7 115.5L871.4 115.2L877.9 115.1L882.9 113.5L890.4 114.6L896.9 115.9L900.1 116.6L904.6 115.3L910.7 112.5L913.2 110.7L917.7 107.7L921.1 106.2L928.1 103.5L931.8 102.8L936 101.5L941.8 105.7L946.8 109L948.5 112.4L948.5 116.9L950.6 120.8L953 122.9L954.8 122.9L956.7 123.7L957.6 125.6L958.8 126.3L964.8 125L968.1 126.8L970 129.6L969.7 129.5L968.8 128.7" fill="none" stroke="#ffffff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+      <path id="route" d="M31.6 318.3L30.5 318.4L30.2 317.4L31.4 314.2L32.2 310.7L32.5 309.5L34.2 309.4L37.4 310.4L40 310.7L42.6 312.4L48.2 305.8L55.5 300L68.8 292.8L83.3 286.3L94.2 281.4L102.5 278.8L110 276.9L112.3 275.7L118.1 274.7L122.5 273.5L125.5 272.1L132.1 268.9L136.6 266.4L141.4 263.9L145.2 261.8L149 260L153.9 260L158.4 258.2L164.7 254.8L172 251.1L179.2 250.4L184.1 249L188 247L196.1 245.2L201.1 243.6L211.5 236.2L216.2 232.9L223.6 227.5L232.4 218.6L241.8 211.6L249.1 207.6L263.2 199.9L276.1 192.8L283.1 188.9L289.2 184.4L296.7 178.8L305.1 174.1L313.2 170.1L320.9 167.9L327.8 163.4L335.2 158L346.9 151.6L357.5 145.8L371.6 138.1L378.1 134.6L389.5 128.3L397.5 122.4L404.2 119.1L407.3 118.2L409.6 115.9L411.8 113.2L412.4 110.9L413.7 108.2L418.6 104.9L421.3 104L422.3 106.2L424.3 107.1L424.9 109.1L423.6 112.4L424.9 114.3L426.2 117.2L428.9 120.1L430.7 121.6L431.8 124.3L433.9 125.8L435.8 126L437.2 126.1L439.2 125.3L440.6 125.1L441.9 124.8L442.7 124.8L443 126.8L443.4 128.6L443.4 129.4L443.4 130.8L444.2 131.5L447.6 133L449.5 133.7L451.9 133.6L453.5 136.5L455.6 138L457.2 139.9L458.7 141.9L460.5 143.2L460.6 144.6L460.3 148.8L462.6 149.9L462.2 152.5L461.9 155L462.9 157.2L463.8 158.4L465.9 159.1L467.1 161.3L467.7 162.9L469.9 166.6L470.3 168.4L472.3 169.4L474.6 172.5L475.3 174L480.1 172.6L481.2 173.7L482.9 175.5L483.2 179.5L484.2 180.9L484.9 181.2L484.6 183.1L485.2 184.1L486 185.1L486.2 185.8L486.7 187.4L487.2 189.1L487.8 189.7L488.7 190L489.8 191L490.4 192.4L490.7 193.5L491.1 194.5L491.9 194.7L492.9 194.8L493.3 195.8L493.9 196.8L494.4 197.5L495.5 197.9L497 196.8L498.4 195.7L499.9 196.7L501.1 197L502 197.8L504 199.3L504 200.1L505 200.4L505.7 199.8L506.5 199L507.6 199.3L507.6 200.2L508.7 201.1L509.8 201L511.8 201.4L512.1 202L512.4 201.5L512.6 202.3L513.5 202.1L514.1 202.3L514.7 202.1L515.3 202.9L515.4 203.3L516.3 203.9L517.1 204.3L517.3 205.5L517.8 206.5L518.9 207L518 207.2L519.2 207.8L519.2 209.3L518.4 210.6L517.8 212L517.5 213.9L517.5 214.8L518.5 214.7L518.7 214.9L518.8 214.5L518.9 215.6L518.9 215.9L519.6 215L519.9 214.8L520.2 215.6L520.6 216.2L520.9 216.7L520.6 217.3L521.2 217.3L522 217.5L522 217.9L522.8 217.6L523.5 217.6L524 217.3L524.4 217.3L525.6 217.6L526.3 217.4L526.9 217L527.2 217.3L528.2 218L529.1 219L530.1 219.3L530.5 219.4L530.8 220.4L531.6 221.2L532.3 222.1L535 222.4L537.2 222.6L539 222.3L540.3 222.9L541.8 223.1L545.6 222.1L546.7 221.8L548.7 221.3L551 220.7L551.3 220.3L551.8 219.4L551.1 219.1L550.3 217.2L548.6 215L547.9 212.2L549.3 210.8L550.3 209.9L551.7 209.8L552 208.6L552.3 205.8L553 202L555.4 201.6L555.4 200.4L555.6 198.5L555.3 196.8L553.1 195.8L552.6 192.5L554 185.1L556.1 181.1L556.1 177L558.4 175.8L561.4 171.8L563.6 170.2L567.2 169.9L570.3 169.8L573.1 170.4L577.3 168.7L580.7 170.3L582.4 169.8L583.1 168.4L584.3 169.6L585.3 170.4L584.9 172.1L585.8 172.5L587.9 171.8L588.7 169.7L591.4 168L598.7 164.2L600.5 161.9L601.9 161.4L602.5 162.2L603 163L605 162.8L606.1 163.2L608.9 163.4L610.7 162.1L612.2 161.4L612.9 158.4L614.5 157.3L616 155.5L616.3 158L617.4 157.6L620.6 157L622.2 158.8L623.9 158.3L625.5 156.4L625 155.5L624.4 153.3L625.7 151.2L626.2 150.1L624.1 149.8L623.6 148.1L625.7 146.3L626.1 144.3L627.3 141L629.5 139.7L632.4 138L634.5 137L636.9 137.6L638.3 136.4L640.6 135.7L644.8 134.1L647.9 133.4L648.7 131.7L651.4 131.3L653.3 130.8L656.9 133.3L657.8 135.9L658.1 137L657.5 139L655.5 139.9L655.9 141.1L656.9 142.6L658.6 142.9L661 143.3L662.4 143.2L664.4 144.4L663.6 145.9L664.2 148.6L664.6 150.8L664 152.1L662.2 153.8L663.1 154.3L663.3 156.1L664.1 156.9L664.9 158L665.5 158.8L667.5 160.3L669.9 158.8L669.8 158L670.9 156.9L672 156L673.5 156.4L673.8 157.3L674.4 158L675.5 156.2L677.2 154.8L678.6 153.4L681.1 152.5L681.6 153.7L683 155.9L681.5 158.7L682.9 159.3L684.1 158.3L686.5 158.2L687.6 159.3L688.3 159.7L687 161.3L685.2 163.9L687.8 163.9L689.9 165.9L690.7 164.6L692.1 166.1L693.1 167.6L694.6 167.8L696.9 165.3L699.4 165.9L701.2 165.1L703.8 166.3L706.3 166.2L709.5 165.2L711.2 163.7L713.8 162.7L716.3 158.8L718.4 156.6L718.1 154.2L719.9 154.2L721.4 151.7L722.2 150.1L721.6 147.6L720.9 145.1L721.5 142.3L726.4 141.5L727.4 141.2L728.2 139.6L729.3 138.6L730.7 138.8L732 137.7L734 138L735.7 137.9L736.3 136.6L738.1 136.1L740.5 137.1L742.6 137.9L744.5 137.3L748.4 136.8L751.2 135.5L754.2 134.6L756.4 133.5L757.6 132L759.1 132.4L760.3 131.9L762.4 131.3L764.1 132.5L767.8 132.2L770.6 132L772.7 130.5L775.6 128.2L779.8 127.7L782.2 126.4L786.3 125.1L789.1 122.9L794.3 120L797.6 117.6L803.8 112.5L805.9 111.3L808.7 113.5L814.5 118.9L823.2 122.9L828.1 124.8L831.1 125.7L833.7 124.6L841.1 122.1L843.6 121.3L849.4 119.8L855.4 117L861.8 116.3L866.7 115.5L871.4 115.2L877.9 115.1L882.9 113.5L890.4 114.6L896.9 115.9L900.1 116.6L904.6 115.3L910.7 112.5L913.2 110.7L917.7 107.7L921.1 106.2L928.1 103.5L931.8 102.8L936 101.5L941.8 105.7L946.8 109L948.5 112.4L948.5 116.9L950.6 120.8L953 122.9L954.8 122.9L956.7 123.7L957.6 125.6L958.8 126.3L964.8 125L968.1 126.8L970 129.6L969.7 129.5L968.8 128.7" fill="none" stroke="#c42a1e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <g id="litres"></g>
+      <circle cx="31.5" cy="318.4" r="10" fill="#fff" stroke="#1b211f" stroke-width="4"/>
+      <circle cx="551.6" cy="220.4" r="10" fill="#fff" stroke="#1b211f" stroke-width="4"/>
+      <circle cx="968.8" cy="128.7" r="11" fill="#1b211f"/>
+      <text class="label" x="22" y="358" font-size="22" fill="#1b211f">São Paulo</text>
+      <text class="label" x="520" y="262" font-size="22" fill="#1b211f">Paraty</text>
+      <text class="label" x="992" y="96" font-size="22" fill="#1b211f" text-anchor="end">Rio de Janeiro</text>
+      <text class="leg num" x="268" y="236" font-size="19">269 km</text>
+      <text class="leg num" x="742" y="232" font-size="19">248,5 km</text>
+    </svg>
+    <span class="north">N ↑</span>
+    <span class="credit">© openrouteservice (HeiGIT) · mapa OpenFreeMap · © OpenStreetMap</span>
+  </div>
+
+  <div class="stops">
+    <div class="stop"><label>Saída</label><div class="in">São Paulo, SP <span class="x">×</span></div></div>
+    <div class="stop"><label>Parada</label><div class="in">Paraty, RJ <span class="x">↑ ↓ ×</span></div></div>
+    <div class="stop focus"><label>Chegada</label><div class="in">Rio de Janeiro, RJ <span class="x">×</span></div></div>
+    <div class="route-actions"><span class="link">+ Parada</span><span class="link">Sei a distância</span><span class="total num">517,4 km</span></div>
+  </div>
+
+  <div class="legs3">
+    <div class="rail" aria-hidden="true"></div>
+
+    <section class="part start">
+      <h2>Na saída <span>O carro e o que tem no tanque</span></h2>
+      <div class="group">
+        <p class="car-name">Chevrolet Onix 1.0 LT <small>2024 · manual de 6 marchas · flex</small></p>
+        <table class="kml num">
+          <tr><th>km/L</th><th>cidade</th><th>estrada</th></tr>
+          <tr><td>Gasolina</td><td>13,3</td><td>16,5</td></tr>
+          <tr><td style="color:var(--ethanol)">Etanol</td><td>9,3</td><td>11,4</td></tr>
+        </table>
+        <p class="src">Inmetro, tabela 2024. <span class="link">Trocar o carro</span></p>
+      </div>
+      <div class="group">
+        <p class="t">No tanque</p>
+        <div class="seg"><span class="on">Gasolina</span><span>Etanol</span></div>
+      </div>
+      <p class="src" style="margin-top:18px">O catálogo vai de 2009 a 2026. Carro fora dele? <span class="link">Use o consumo do seu</span></p>
+    </section>
+
+    <section class="part mid">
+      <h2>No caminho <span>Como vai ser a estrada</span></h2>
+      <div class="group">
+        <p class="t">Conte do seu jeito</p>
+        <textarea aria-label="Conte a viagem do seu jeito">Quase tudo estrada, eu e mais dois adultos, ar ligado o caminho todo.</textarea>
+        <div class="row2"><button class="btn-s">Preencher pelo texto</button><span class="note" style="font-size:13px">Lido pelo Google Gemini, que pode usar o texto para melhorar os produtos dele.</span></div>
+      </div>
+      <div class="group split">
+        <p class="t">Cidade e estrada</p>
+        <div class="bar" aria-hidden="true"><i class="city"></i><i class="hwy"></i></div>
+        <div class="lab num"><span>20% cidade</span><span>80% estrada</span></div>
+        <p class="assumed">Suposto a partir de “quase tudo estrada”. Mude se quiser.</p>
+      </div>
+      <div class="group grid2">
+        <span class="k">Trânsito</span><div class="seg"><span>Tranquilo</span><span class="on">Normal</span><span>Pesado</span></div>
+        <span class="k">Ar</span><div class="seg"><span class="on">Ligado</span><span>Desligado</span></div>
+        <span class="k">Peso a mais</span><div><div class="money num" style="width:140px">150 <small style="margin:0 0 0 auto">kg</small></div><p class="assumed">2 adultos × 75 kg, suposto. Some a bagagem.</p></div>
+      </div>
+    </section>
+
+    <section class="part end">
+      <h2>Na chegada <span class="ask">Quanto custou chegar até aqui</span><span class="answer" style="margin-top:4px">Rio de Janeiro, 517,4 km depois</span></h2>
+      <div class="ask">
+        <div class="group grid2">
+          <span class="k">Gasolina</span><div class="money num"><small>R$</small>6,29<small>/L</small></div>
+          <span class="k">Etanol</span><div class="money num"><small>R$</small>4,19<small>/L</small></div>
+        </div>
+        <button class="go">Fazer a conta <span aria-hidden="true">→</span></button>
+        <p class="waiting">Sem preço, a conta sai só em litros.</p>
+      </div>
+      <div class="answer">
+        <p class="big num">34,0<small>L de gasolina</small></p>
+        <p class="cost num">R$ 213,80</p>
+        <p class="rng num">Pode ficar entre 28,3 e 42,5 L, de R$&nbsp;178,17 a R$&nbsp;267,25.</p>
+        <span class="est">Estimativa. Os traços no mapa marcam cada 10 litros.</span>
+        <div class="vs num">
+          <div><span>Gasolina</span><span>34,0 L</span><span>R$ 213,80</span></div>
+          <div class="eth"><span>Etanol</span><span>49,1 L</span><span>R$ 205,55</span></div>
+        </div>
+        <p class="vs-say">Com etanol a viagem sai <b class="num">R$ 8,25</b> mais barata. Vale até <b class="num">R$ 4,36</b> o litro.</p>
+        <div class="after"><button class="btn-p">Salvar viagem</button><span class="link">Comparar com outro carro</span><span class="link">Como chegamos aqui</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="legend">
+    <div><span class="sym" style="border-top:4px solid var(--road)"></span><b>Rota</b>Distância do openrouteservice.</div>
+    <div><span class="sym" style="border-top:3px dotted var(--note)"></span><b style="color:var(--note);font-style:italic">Em azul itálico</b>O que supomos. Dá pra mudar.</div>
+    <div><b>km/L</b>Do Inmetro, ou o que você digitar.</div>
+    <div><b>Faixa</b>9 em cada 10 motoristas ficam nela (Inmetro).</div>
+  </div>
+  <footer>Toda conta aqui é estimativa, não medição. Consumo: Inmetro PBE Veicular. Rotas © openrouteservice by HeiGIT, dados © colaboradores do OpenStreetMap; mapa OpenFreeMap © OpenMapTiles. Projeto de portfólio, sem vínculo com o Inmetro.</footer>
+</div>
+<script>
+  // Mockup only: tick marks every 10 L along the route, at 10/34.0 of its length each.
+  if (document.documentElement.classList.contains("done")) {
+    const path = document.getElementById("route"), g = document.getElementById("litres");
+    const len = path.getTotalLength(), likely = 34.0;
+    for (let l = 10; l < likely; l += 10) {
+      const at = len * (l / likely), p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(len, at + 2));
+      const ang = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2, dx = Math.cos(ang) * 16, dy = Math.sin(ang) * 16;
+      g.insertAdjacentHTML("beforeend", `<line x1="${p.x - dx}" y1="${p.y - dy}" x2="${p.x + dx}" y2="${p.y + dy}" stroke="#1b211f" stroke-width="4"/><text class="label tick num" x="${p.x + dx * 1.5 - 14}" y="${p.y + dy * 1.6 + 26}" font-size="18" fill="#1b211f">${l} L</text>`);
+    }
+  }
+</script>
+</body>
+</html>

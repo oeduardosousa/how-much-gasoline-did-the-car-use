@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção A · Caderneta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<script>if (location.hash === "#resultado" || location.search.includes("resultado")) document.documentElement.classList.add("done");</script>
+<style>
+  :root {
+    --paper: #ffffff;
+    --rule: #c9dcf0;          /* almaço ruling, decorative */
+    --rule-field: #5a85b6;    /* a line you write on: 3.6:1 on white */
+    --margin: #e2474d;        /* the red margin line, decorative */
+    --print: #15181e;         /* published figures and results */
+    --print-2: #535a66;
+    --pen: #2241ad;           /* what you wrote: ballpoint blue */
+    --pencil: #6a6f78;        /* assumptions: erasable */
+    --red-pen: #b3121c;       /* corrections and errors */
+    --row: 34px;
+    --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--paper); color: var(--print); font-family: var(--font); font-size: 17px; line-height: var(--row); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+
+  /* The page is ruled like papel almaço: blue lines every row, red margin line. */
+  .sheet {
+    position: relative;
+    max-width: 1220px; margin: 0 auto; padding: 0 32px 0 128px;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px) var(--row));
+    background-position: 0 calc(var(--row) * 2 - 8px);
+  }
+  .sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 104px; width: 1px; background: var(--margin); box-shadow: 4px 0 0 var(--margin); }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; height: calc(var(--row) * 2); }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+  .brand small { font-weight: 400; color: var(--print-2); font-size: 15px; margin-left: 10px; }
+  .top nav { display: flex; gap: 28px; font-size: 15px; white-space: nowrap; }
+  .top nav a { color: var(--print); text-decoration: none; }
+  .top nav a b { font-weight: 700; }
+
+  h1 { font-size: 30px; line-height: calc(var(--row) * 2); font-weight: 700; letter-spacing: -0.015em; margin-top: 0; }
+  .legend { color: var(--print-2); font-size: 15px; }
+  .legend i { font-style: normal; color: var(--pen); font-weight: 600; }
+  .legend s { text-decoration: none; color: var(--pencil); border-bottom: 1px dashed var(--pencil); }
+  .legend b { font-weight: 700; color: var(--print); }
+
+  /* Ledger head and lines */
+  .ledger { margin-top: var(--row); }
+  .cols { display: grid; grid-template-columns: 84px minmax(0, 2.3fr) minmax(0, 1.6fr) 96px 150px 150px; column-gap: 20px; align-items: end; }
+  .head { color: var(--print-2); font-size: 14px; }
+  .head span:nth-child(n+4) { text-align: right; }
+  .line { min-height: var(--row); }
+  .line > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line .r { text-align: right; }
+  .pen { color: var(--pen); font-style: italic; font-weight: 500; }
+  .date { color: var(--print-2); }
+  .blank { color: #6e7683; }
+  .entry-mark { position: absolute; left: -118px; width: 80px; text-align: right; font-size: 14px; color: var(--print-2); }
+
+  /* The open entry */
+  .entry { position: relative; margin-top: var(--row); }
+  .entry .line.first { font-size: 18px; }
+  .entry .line.first .tag { font-size: 14px; color: var(--pen); font-style: italic; }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; margin-top: var(--row); }
+  .block-title { font-weight: 700; font-size: 17px; }
+  .field { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: start; column-gap: 12px; min-height: var(--row); }
+  .field label { color: var(--print-2); font-size: 15px; }
+  .field .write { background: linear-gradient(var(--rule-field), var(--rule-field)) 0 25px / 100% 1.5px no-repeat; min-height: var(--row); display: block; color: var(--pen); font-style: italic; font-weight: 500; min-width: 0; }
+  .field .write.focus { background: linear-gradient(var(--pen), var(--pen)) 0 25px / 100% 2px no-repeat, linear-gradient(to top, transparent 9px, #e8eefb 9px, transparent); }
+  .field .write .ph { color: #6e7683; font-style: italic; font-weight: 400; }
+  .field .meta { font-size: 14px; color: var(--print-2); white-space: nowrap; }
+  .field .meta b { color: var(--print); font-weight: 600; }
+  .ctl { display: inline-flex; gap: 2px; }
+  .ctl button { width: 30px; height: 30px; border: 0; background: none; color: var(--print-2); font: inherit; font-size: 16px; cursor: pointer; }
+  .ghost { color: var(--pen); font-size: 15px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .actions { display: flex; flex-wrap: wrap; column-gap: 24px; align-items: start; min-height: var(--row); }
+
+  .map { height: calc(var(--row) * 5); margin-top: 0; position: relative; background: #eef2ea; overflow: hidden; outline: 1px solid #b8c4d1; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map .credit { position: absolute; right: 6px; bottom: 2px; font-size: 12px; line-height: 16px; color: #3d4652; background: #ffffffcc; padding: 0 4px; }
+
+  .car { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; }
+  .car .name { font-weight: 700; }
+  .car .kml { display: grid; grid-template-columns: 70px auto; justify-content: start; column-gap: 16px; font-size: 15px; }
+  .car .kml span:first-child { color: var(--print-2); }
+  .src { font-size: 13px; color: var(--print-2); }
+
+  textarea.story { all: unset; display: block; width: 100%; height: calc(var(--row) * 3); color: var(--pen); font-style: italic; font-weight: 500; line-height: var(--row); }
+  .story-note { font-size: 13px; color: var(--print-2); }
+  .chips { display: flex; flex-wrap: wrap; column-gap: 18px; }
+  .opt { color: var(--print-2); }
+  .opt.on { color: var(--pen); font-style: italic; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .pencil { color: var(--pencil); font-style: normal; border-bottom: 1.5px dashed var(--pencil); }
+  .erase { font-size: 13px; color: var(--pencil); margin-left: 8px; text-decoration: underline; text-underline-offset: 4px; }
+  .split { display: flex; align-items: center; gap: 10px; height: 26px; }
+  .split .bar { flex: 1; height: 6px; background: linear-gradient(to right, var(--pencil) 0 20%, #dfe4ea 20% 100%); position: relative; }
+  .split .bar i { position: absolute; left: 20%; top: -7px; width: 2px; height: 20px; background: var(--pencil); }
+
+  .do { display: flex; align-items: center; gap: 24px; height: calc(var(--row) * 2); margin-top: var(--row); transform: translateY(-8px); }
+  .btn { background: var(--print); color: #fff; font: inherit; font-weight: 700; font-size: 17px; border: 0; height: 48px; padding: 0 26px; border-radius: 3px; cursor: pointer; }
+
+  /* Older lines */
+  .past .line { color: var(--print); }
+
+  /* Result (second moment) */
+  .result { display: none; }
+  .done .result { display: block; }
+  .done .waiting { display: none; }
+  .done .form, .done .do { display: none; }
+  .written { font-weight: 700; font-size: 18px; }
+  .range { font-size: 14px; color: var(--print-2); }
+  .numline { position: relative; height: 12px; margin-top: 4px; }
+  .numline::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--print); }
+  .numline i { position: absolute; top: 0; width: 2px; height: 12px; background: var(--print); }
+  .numline b { position: absolute; top: -3px; width: 4px; height: 18px; background: var(--print); }
+  .res-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 56px; margin-top: var(--row); }
+  .big { font-size: 46px; line-height: calc(var(--row) * 2); font-weight: 800; letter-spacing: -0.02em; }
+  .big small { font-size: 22px; font-weight: 700; margin-left: 4px; }
+  .say { font-size: 18px; }
+  .fuels .row { display: grid; grid-template-columns: 120px 1fr 1fr; column-gap: 16px; min-height: var(--row); }
+  .fuels .row .r { text-align: right; }
+  .fuels .row.win { font-weight: 700; }
+  .fuels .row.win .tag { font-weight: 400; font-size: 14px; color: var(--print-2); margin-left: 8px; }
+  .where li { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; min-height: var(--row); font-size: 15px; }
+  .where ul { padding: 0; }
+  .where .who { font-size: 13px; color: var(--print-2); }
+  .where .who.pen { color: var(--pen); }
+  .where .who.pencil { border: 0; color: var(--pencil); }
+  .buttons2 { display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; min-height: calc(var(--row) * 2); margin-top: var(--row); }
+  .btn2 { background: none; border: 1.5px solid var(--print); color: var(--print); font: inherit; font-weight: 700; height: 44px; padding: 0 18px; border-radius: 3px; }
+  footer { color: var(--print-2); font-size: 13px; line-height: var(--row); margin-top: calc(var(--row) * 2); padding-bottom: var(--row); }
+
+  @media (max-width: 760px) {
+    html { font-size: 16px; }
+    .sheet { padding: 0 18px 0 46px; }
+    .sheet::before { left: 30px; box-shadow: none; }
+    .brand small, .top nav .lang-name { display: none; }
+    h1 { font-size: 23px; line-height: var(--row); margin: var(--row) 0; }
+    .brand { font-size: 16px; }
+    .field .meta { white-space: normal; }
+    .car .kml { grid-template-columns: 62px auto; }
+    .head { display: none; }
+    .cols { grid-template-columns: 1fr auto; column-gap: 12px; }
+    .entry .line.first > .date, .past .line > .date { grid-column: 1 / -1; font-size: 14px; }
+    .line .hide-m { display: none; }
+    .entry-mark { display: none; }
+    .form, .res-grid { grid-template-columns: 1fr; }
+    .form > div + div, .res-grid > div + div { margin-top: var(--row); }
+    .field { grid-template-columns: 74px minmax(0, 1fr) auto; }
+    .car { grid-template-columns: 1fr; }
+    .car .k { display: none; }
+    .big { font-size: 40px; }
+    .fuels .row { grid-template-columns: 90px 1fr 1fr; }
+    .past .line { grid-template-columns: 1fr auto; }
+    .do .ghost { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="top">
+    <span class="brand">Calculadora de combustível <small>caderneta de viagens</small></span>
+    <nav><a href="#">PT <span class="lang-name">· Português</span> ▾</a><a href="#"><b>Viagens</b> 3</a></nav>
+  </header>
+
+  <h1>Quanto o carro vai gastar na viagem</h1>
+  <p class="legend">Em <i>azul</i>, o que você escreveu. Em <b>preto</b>, números com fonte. A <s>lápis</s>, o que a gente supôs: dá pra apagar.</p>
+
+  <div class="ledger">
+    <div class="cols head line"><span>Data</span><span>Trajeto</span><span>Carro</span><span>Distância</span><span>Litros</span><span>Custo</span></div>
+
+    <!-- The open entry -->
+    <div class="entry">
+      <span class="entry-mark">nova</span>
+      <div class="cols line first">
+        <span class="date num">14 dez</span>
+        <span class="pen">São Paulo → Paraty → Rio de Janeiro</span>
+        <span class="pen hide-m">Onix 1.0 LT 2024</span>
+        <span class="num r hide-m">517,4 km</span>
+        <span class="r num"><span class="waiting blank">—</span><span class="result written">34,0 L</span></span>
+        <span class="r num hide-m"><span class="waiting blank">—</span><span class="result written">R$ 213,80</span></span>
+      </div>
+      <div class="cols line result">
+        <span></span><span class="range hide-m">gasolina · estimativa</span><span class="hide-m"></span><span class="hide-m"></span>
+        <span class="r"><span class="range num">28,3 a 42,5 L</span></span>
+        <span class="r hide-m"><span class="range num">R$ 178 a R$ 267</span></span>
+      </div>
+
+      <div class="form">
+        <div>
+          <p class="block-title">Trajeto</p>
+          <div class="field"><label for="a1">Saída</label><span class="write">São Paulo, SP</span><span class="ctl"><button aria-label="Descer">↓</button></span></div>
+          <div class="field"><label>Parada</label><span class="write">Paraty, RJ</span><span class="ctl"><button aria-label="Subir">↑</button><button aria-label="Descer">↓</button><button aria-label="Remover">×</button></span></div>
+          <div class="field"><label>Chegada</label><span class="write focus">Rio de Janeiro, RJ</span><span class="ctl"><button aria-label="Subir">↑</button></span></div>
+          <div class="actions"><span class="ghost">+ parada</span><span class="ghost">Traçar rota</span><span class="ghost">Já sei a distância</span></div>
+          <div class="map" aria-label="Mapa da rota">
+            <svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <path d="M31.6 318.3L30.5 318.4L30.2 317.4L31.4 314.2L32.2 310.7L32.5 309.5L34.2 309.4L37.4 310.4L40 310.7L42.6 312.4L48.2 305.8L55.5 300L68.8 292.8L83.3 286.3L94.2 281.4L102.5 278.8L110 276.9L112.3 275.7L118.1 274.7L122.5 273.5L125.5 272.1L132.1 268.9L136.6 266.4L141.4 263.9L145.2 261.8L149 260L153.9 260L158.4 258.2L164.7 254.8L172 251.1L179.2 250.4L184.1 249L188 247L196.1 245.2L201.1 243.6L211.5 236.2L216.2 232.9L223.6 227.5L232.4 218.6L241.8 211.6L249.1 207.6L263.2 199.9L276.1 192.8L283.1 188.9L289.2 184.4L296.7 178.8L305.1 174.1L313.2 170.1L320.9 167.9L327.8 163.4L335.2 158L346.9 151.6L357.5 145.8L371.6 138.1L378.1 134.6L389.5 128.3L397.5 122.4L404.2 119.1L407.3 118.2L409.6 115.9L411.8 113.2L412.4 110.9L413.7 108.2L418.6 104.9L421.3 104L422.3 106.2L424.3 107.1L424.9 109.1L423.6 112.4L424.9 114.3L426.2 117.2L428.9 120.1L430.7 121.6L431.8 124.3L433.9 125.8L435.8 126L437.2 126.1L439.2 125.3L440.6 125.1L441.9 124.8L442.7 124.8L443 126.8L443.4 128.6L443.4 129.4L443.4 130.8L444.2 131.5L447.6 133L449.5 133.7L451.9 133.6L453.5 136.5L455.6 138L457.2 139.9L458.7 141.9L460.5 143.2L460.6 144.6L460.3 148.8L462.6 149.9L462.2 152.5L461.9 155L462.9 157.2L463.8 158.4L465.9 159.1L467.1 161.3L467.7 162.9L469.9 166.6L470.3 168.4L472.3 169.4L474.6 172.5L475.3 174L480.1 172.6L481.2 173.7L482.9 175.5L483.2 179.5L484.2 180.9L484.9 181.2L484.6 183.1L485.2 184.1L486 185.1L486.2 185.8L486.7 187.4L487.2 189.1L487.8 189.7L488.7 190L489.8 191L490.4 192.4L490.7 193.5L491.1 194.5L491.9 194.7L492.9 194.8L493.3 195.8L493.9 196.8L494.4 197.5L495.5 197.9L497 196.8L498.4 195.7L499.9 196.7L501.1 197L502 197.8L504 199.3L504 200.1L505 200.4L505.7 199.8L506.5 199L507.6 199.3L507.6 200.2L508.7 201.1L509.8 201L511.8 201.4L512.1 202L512.4 201.5L512.6 202.3L513.5 202.1L514.1 202.3L514.7 202.1L515.3 202.9L515.4 203.3L516.3 203.9L517.1 204.3L517.3 205.5L517.8 206.5L518.9 207L518 207.2L519.2 207.8L519.2 209.3L518.4 210.6L517.8 212L517.5 213.9L517.5 214.8L518.5 214.7L518.7 214.9L518.8 214.5L518.9 215.6L518.9 215.9L519.6 215L519.9 214.8L520.2 215.6L520.6 216.2L520.9 216.7L520.6 217.3L521.2 217.3L522 217.5L522 217.9L522.8 217.6L523.5 217.6L524 217.3L524.4 217.3L525.6 217.6L526.3 217.4L526.9 217L527.2 217.3L528.2 218L529.1 219L530.1 219.3L530.5 219.4L530.8 220.4L531.6 221.2L532.3 222.1L535 222.4L537.2 222.6L539 222.3L540.3 222.9L541.8 223.1L545.6 222.1L546.7 221.8L548.7 221.3L551 220.7L551.3 220.3L551.8 219.4L551.1 219.1L550.3 217.2L548.6 215L547.9 212.2L549.3 210.8L550.3 209.9L551.7 209.8L552 208.6L552.3 205.8L553 202L555.4 201.6L555.4 200.4L555.6 198.5L555.3 196.8L553.1 195.8L552.6 192.5L554 185.1L556.1 181.1L556.1 177L558.4 175.8L561.4 171.8L563.6 170.2L567.2 169.9L570.3 169.8L573.1 170.4L577.3 168.7L580.7 170.3L582.4 169.8L583.1 168.4L584.3 169.6L585.3 170.4L584.9 172.1L585.8 172.5L587.9 171.8L588.7 169.7L591.4 168L598.7 164.2L600.5 161.9L601.9 161.4L602.5 162.2L603 163L605 162.8L606.1 163.2L608.9 163.4L610.7 162.1L612.2 161.4L612.9 158.4L614.5 157.3L616 155.5L616.3 158L617.4 157.6L620.6 157L622.2 158.8L623.9 158.3L625.5 156.4L625 155.5L624.4 153.3L625.7 151.2L626.2 150.1L624.1 149.8L623.6 148.1L625.7 146.3L626.1 144.3L627.3 141L629.5 139.7L632.4 138L634.5 137L636.9 137.6L638.3 136.4L640.6 135.7L644.8 134.1L647.9 133.4L648.7 131.7L651.4 131.3L653.3 130.8L656.9 133.3L657.8 135.9L658.1 137L657.5 139L655.5 139.9L655.9 141.1L656.9 142.6L658.6 142.9L661 143.3L662.4 143.2L664.4 144.4L663.6 145.9L664.2 148.6L664.6 150.8L664 152.1L662.2 153.8L663.1 154.3L663.3 156.1L664.1 156.9L664.9 158L665.5 158.8L667.5 160.3L669.9 158.8L669.8 158L670.9 156.9L672 156L673.5 156.4L673.8 157.3L674.4 158L675.5 156.2L677.2 154.8L678.6 153.4L681.1 152.5L681.6 153.7L683 155.9L681.5 158.7L682.9 159.3L684.1 158.3L686.5 158.2L687.6 159.3L688.3 159.7L687 161.3L685.2 163.9L687.8 163.9L689.9 165.9L690.7 164.6L692.1 166.1L693.1 167.6L694.6 167.8L696.9 165.3L699.4 165.9L701.2 165.1L703.8 166.3L706.3 166.2L709.5 165.2L711.2 163.7L713.8 162.7L716.3 158.8L718.4 156.6L718.1 154.2L719.9 154.2L721.4 151.7L722.2 150.1L721.6 147.6L720.9 145.1L721.5 142.3L726.4 141.5L727.4 141.2L728.2 139.6L729.3 138.6L730.7 138.8L732 137.7L734 138L735.7 137.9L736.3 136.6L738.1 136.1L740.5 137.1L742.6 137.9L744.5 137.3L748.4 136.8L751.2 135.5L754.2 134.6L756.4 133.5L757.6 132L759.1 132.4L760.3 131.9L762.4 131.3L764.1 132.5L767.8 132.2L770.6 132L772.7 130.5L775.6 128.2L779.8 127.7L782.2 126.4L786.3 125.1L789.1 122.9L794.3 120L797.6 117.6L803.8 112.5L805.9 111.3L808.7 113.5L814.5 118.9L823.2 122.9L828.1 124.8L831.1 125.7L833.7 124.6L841.1 122.1L843.6 121.3L849.4 119.8L855.4 117L861.8 116.3L866.7 115.5L871.4 115.2L877.9 115.1L882.9 113.5L890.4 114.6L896.9 115.9L900.1 116.6L904.6 115.3L910.7 112.5L913.2 110.7L917.7 107.7L921.1 106.2L928.1 103.5L931.8 102.8L936 101.5L941.8 105.7L946.8 109L948.5 112.4L948.5 116.9L950.6 120.8L953 122.9L954.8 122.9L956.7 123.7L957.6 125.6L958.8 126.3L964.8 125L968.1 126.8L970 129.6L969.7 129.5L968.8 128.7" fill="none" stroke="#15181e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="31.5" cy="318.4" r="11" fill="#fff" stroke="#15181e" stroke-width="4"/>
+              <circle cx="551.6" cy="220.4" r="11" fill="#fff" stroke="#15181e" stroke-width="4"/>
+              <circle cx="968.8" cy="128.7" r="11" fill="#15181e"/>
+              <text x="40" y="365" font-size="26" fill="#15181e" font-family="Atkinson Hyperlegible Next">São Paulo</text>
+              <text x="560" y="270" font-size="26" fill="#15181e" font-family="Atkinson Hyperlegible Next">Paraty</text>
+              <text x="800" y="100" font-size="26" fill="#15181e" font-family="Atkinson Hyperlegible Next">Rio de Janeiro</text>
+              <text x="300" y="250" font-size="24" fill="#535a66" font-family="Atkinson Hyperlegible Next">269 km</text>
+              <text x="740" y="210" font-size="24" fill="#535a66" font-family="Atkinson Hyperlegible Next">248,5 km</text>
+            </svg>
+            <span class="credit">© openrouteservice · OpenStreetMap · OpenFreeMap</span>
+          </div>
+          <div class="field"><label>Total</label><span class="num" style="font-weight:700">517,4 km</span><span class="meta">rota</span></div>
+
+          <p class="block-title" style="margin-top: var(--row)">Carro</p>
+          <div class="car">
+            <span class="k" style="color:var(--print-2);font-size:15px">Modelo</span>
+            <div>
+              <div class="name">Chevrolet Onix 1.0 LT · 2024 <span class="ghost" style="font-weight:400;margin-left:10px">trocar</span></div>
+              <div class="kml num"><span>Gasolina</span><span><b>13,3</b> cidade · <b>16,5</b> estrada km/L</span></div>
+              <div class="kml num"><span>Etanol</span><span><b>9,3</b> cidade · <b>11,4</b> estrada km/L</span></div>
+              <p class="src">Inmetro, tabela 2024. Catálogo de 2009 a 2026; se o seu não estiver, use o consumo do seu carro.</p>
+            </div>
+          </div>
+          <div class="field"><label>No tanque</label><span class="chips"><span class="opt on">gasolina</span><span class="opt">etanol</span></span><span></span></div>
+        </div>
+
+        <div>
+          <p class="block-title">Como vai ser a viagem</p>
+          <textarea class="story" aria-label="Conte a viagem do seu jeito">Quase tudo estrada, eu e mais dois adultos, ar ligado o caminho todo.</textarea>
+          <div class="actions"><span class="ghost">Preencher pelo texto</span></div>
+          <p class="story-note">Quem lê é o Google Gemini, que pode usar o texto para melhorar os produtos dele.</p>
+          <div class="field"><label>Cidade</label><span class="split"><span class="pencil num">20%</span><span class="bar"><i></i></span><span class="num" style="color:var(--pencil)">80% estrada</span></span><span class="erase">apagar</span></div>
+          <div class="field"><label></label><span class="meta" style="color:var(--pencil)">“quase tudo estrada” lido como 20% cidade</span><span></span></div>
+          <div class="field"><label>Trânsito</label><span class="chips"><span class="opt">tranquilo</span><span class="opt on">normal</span><span class="opt">pesado</span></span><span></span></div>
+          <div class="field"><label>Ar</label><span class="chips"><span class="opt on">ligado</span><span class="opt">desligado</span></span><span></span></div>
+          <div class="field"><label>Peso a mais</label><span class="write"><span class="pencil num">150 kg</span></span><span class="erase">apagar</span></div>
+          <div class="field"><label></label><span class="meta" style="color:var(--pencil)">2 adultos × 75 kg. Some a bagagem.</span><span></span></div>
+
+          <p class="block-title" style="margin-top: var(--row)">Preço do litro</p>
+          <div class="field"><label>Gasolina</label><span class="write num">R$ 6,29</span><span></span></div>
+          <div class="field"><label>Etanol</label><span class="write num">R$ 4,19</span><span></span></div>
+        </div>
+      </div>
+
+      <div class="do"><button class="btn">Fazer a conta</button><span class="ghost">Limpar a linha</span></div>
+
+      <!-- Result -->
+      <div class="result">
+        <div class="res-grid">
+          <div>
+            <p class="say">Vai gastar uns</p>
+            <p class="big num">34,0<small>L de gasolina</small></p>
+            <div class="numline" aria-hidden="true" style="max-width:420px"><i style="left:0"></i><b style="left:40%"></b><i style="right:0"></i></div>
+            <p class="range num" style="max-width:420px;display:flex;justify-content:space-between"><span>28,3 L</span><span>42,5 L</span></p>
+            <p class="say">ou <b class="num">R$ 213,80</b>, podendo ir de R$ 178,17 a R$ 267,25.</p>
+            <p class="range">É estimativa: 9 em cada 10 motoristas ficam nessa faixa.</p>
+
+            <div class="fuels" style="margin-top: var(--row)">
+              <p class="block-title">Etanol ou gasolina</p>
+              <div class="row num"><span>Gasolina</span><span class="r">34,0 L</span><span class="r">R$ 213,80</span></div>
+              <div class="row num win"><span>Etanol</span><span class="r">49,1 L</span><span class="r">R$ 205,55</span></div>
+              <p>Etanol sai <b class="num">R$ 8,25</b> mais barato. Compensa até <b class="num">R$ 4,36</b> o litro.</p>
+            </div>
+            <div class="buttons2"><button class="btn">Guardar na caderneta</button><button class="btn2">Comparar com outro carro</button></div>
+          </div>
+          <div class="where">
+            <p class="block-title">De onde vem cada número</p>
+            <ul>
+              <li><span>Consumo 13,3 cidade, 16,5 estrada</span><span class="who">Inmetro 2024</span></li>
+              <li><span>Distância 517,4 km</span><span class="who">rota</span></li>
+              <li><span class="pen">Gasolina R$ 6,29 · etanol R$ 4,19</span><span class="who pen">você</span></li>
+              <li><span class="pencil">20% cidade, 80% estrada</span><span class="who pencil">suposição</span></li>
+              <li><span class="pencil">150 kg: 2 adultos × 75 kg</span><span class="who pencil">suposição</span></li>
+              <li><span>Cada 45 kg tira cerca de 1% do km/L</span><span class="who">DOE (EUA)</span></li>
+              <li><span>Ar ligado: sem ajuste, já está no número</span><span class="who">Inmetro</span></li>
+              <li><span>Faixa de 20% para mais ou para menos</span><span class="who">Inmetro</span></li>
+            </ul>
+            <p class="ghost" style="text-decoration:none">Ver o método inteiro →</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Earlier lines -->
+    <div class="past" style="margin-top: calc(var(--row) * 2)">
+      <div class="cols line"><span class="date num">02 dez</span><span>São Paulo → Campinas</span><span class="hide-m">Hyundai HB20 1.0 · 2024</span><span class="num r hide-m">99,3 km</span><span class="num r">7,1 L</span><span class="num r hide-m">R$ 44,96</span></div>
+      <div class="cols line"><span class="date num">21 nov</span><span>Distância digitada</span><span class="hide-m">Meu carro</span><span class="num r hide-m">430 km</span><span class="num r">34,4 L</span><span class="num r hide-m">R$ 216,38</span></div>
+    </div>
+  </div>
+
+  <footer>Estimativas, não medições. Consumo: Inmetro PBE Veicular 2009–2026. Rotas © openrouteservice (HeiGIT); mapa OpenFreeMap; dados © colaboradores do OpenStreetMap. Projeto de portfólio, sem vínculo com o Inmetro.</footer>
+</div>
+</body>
+</html>

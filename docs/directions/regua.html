@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção C · Régua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+<script>if (location.search.includes("resultado")) document.documentElement.classList.add("done");</script>
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #141516;
+    --ink-2: #565b62;
+    --hair: #d3d6da;
+    --field: #7a8087;
+    --index: #cf261b;       /* the index line of a printed nomogram */
+    --index-dark: #a2190f;
+    --band: rgba(207, 38, 27, 0.14);
+    --ethanol: #1b7a3a;
+    --font: "Schibsted Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: lining-nums; }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 0 40px; }
+  header.top { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0 14px; border-bottom: 1.5px solid var(--ink); }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .top nav { display: flex; gap: 24px; font-size: 15px; white-space: nowrap; }
+  .link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+  .sec { font-size: 15px; font-weight: 800; }
+
+  /* Trip panel: three compact rows above the scales */
+  .trip { padding: 18px 0 22px; border-bottom: 1px solid var(--hair); }
+  .row { display: grid; column-gap: 16px; row-gap: 14px; align-items: start; }
+  .row + .row { margin-top: 14px; }
+  .r1 { grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) auto; }
+  .r2 { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .r3 { grid-template-columns: minmax(0, 2.3fr) repeat(4, minmax(0, 0.55fr)); }
+  .arrow { padding-top: 32px; text-align: center; color: var(--ink-2); }
+  .f label, .f .lb { display: block; font-size: 13.5px; color: var(--ink-2); margin-bottom: 4px; white-space: nowrap; }
+  .in { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--field); font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .in .x { margin-left: auto; padding-left: 8px; color: var(--ink-2); font-weight: 400; font-size: 14px; }
+  .in .pre { color: var(--ink-2); font-weight: 400; margin-right: 6px; }
+  .in.focus { box-shadow: inset 0 0 0 2px var(--ink); }
+  .in.empty { color: #6b7178; font-weight: 400; }
+  .sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+  .route-links { display: flex; gap: 18px; padding-top: 32px; font-size: 15px; white-space: nowrap; }
+  .seg { display: flex; min-height: 44px; box-shadow: inset 0 0 0 1px var(--field); }
+  .seg span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; padding: 0 10px; }
+  .seg span + span { box-shadow: -1px 0 0 var(--field); }
+  .seg .on { background: var(--ink); color: #fff; }
+  .desc { display: flex; gap: 10px; }
+  .desc .in { flex: 1; white-space: normal; padding: 10px 12px; font-weight: 500; line-height: 1.35; }
+  .btn-s { flex: none; background: #fff; border: 0; box-shadow: inset 0 0 0 1.5px var(--ink); font: inherit; font-weight: 700; font-size: 15px; padding: 0 14px; min-height: 44px; }
+  .gemini { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+  .in .caret { margin-left: auto; padding-left: 6px; font-size: 11px; color: var(--ink-2); }
+
+  /* Car search, open in the entry moment */
+  .car { position: relative; }
+  .list { position: absolute; z-index: 5; left: 0; right: 0; top: 70px; background: #fff; box-shadow: 0 0 0 1px var(--ink), 0 10px 24px rgba(20, 21, 22, 0.14); }
+  .list div { padding: 10px 12px; border-top: 1px solid var(--hair); font-size: 15px; }
+  .list div:first-child { border-top: 0; }
+  .list b { font-weight: 700; }
+  .list small { display: block; font-size: 13px; color: var(--ink-2); }
+  .list .act { background: #eef0f2; box-shadow: inset 3px 0 0 var(--ink); }
+  .list .meta { font-size: 13px; color: var(--ink-2); background: #f6f7f8; }
+
+  /* The scales */
+  .conta { padding-top: 22px; }
+  .conta-head { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  .conta-head p { font-size: 14px; color: var(--ink-2); }
+  .nomo { position: relative; margin-top: 8px; }
+  .readout { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; padding-top: 14px; }
+  .readout b { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+  .readout .eth b { font-size: 21px; color: var(--ethanol); }
+  .readout span span { font-size: 14px; font-weight: 600; margin-left: 5px; }
+  .readout .eth span { color: var(--ethanol); }
+  .nomo + .nomo { border-top: 1px solid var(--hair); margin-top: 4px; }
+  .nomo svg { display: block; width: 100%; overflow: visible; }
+  .sc { stroke: var(--ink); stroke-width: 1.4; }
+  .tk { stroke: var(--ink); stroke-width: 1; }
+  .tl { font: 500 13px var(--font); fill: var(--ink); }
+  .nm { font: 800 16px var(--font); fill: var(--ink); }
+  .un { font: 400 13px var(--font); fill: var(--ink-2); }
+  .halo { paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+  .fan { fill: var(--band); }
+  .rng { fill: var(--index); opacity: 0.5; }
+  .ix { stroke-width: 2.5; stroke-linecap: round; }
+  .ix.gas { stroke: var(--index); }
+  .ix.eth { stroke: var(--ethanol); stroke-width: 1.75; }
+  .dot { fill: #fff; stroke-width: 2.5; }
+  .dot.gas { stroke: var(--index); }
+  .dot.eth { stroke: var(--ethanol); }
+  .chip { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+  .chip.gas { stroke: var(--index); }
+  .chip.eth { stroke: var(--ethanol); }
+  .ld { stroke: var(--ink); stroke-width: 1; }
+  .ld.gas { stroke: var(--index); }
+  .ld.eth { stroke: var(--ethanol); }
+  .ptr { fill: var(--ink); }
+  .ptr.gas { fill: var(--index); }
+  .ptr.eth { fill: var(--ethanol); }
+  .ct { font: 700 15px var(--font); fill: var(--ink); }
+  .ct.gas { fill: var(--index-dark); }
+  .ct.eth { fill: var(--ethanol); }
+  .res { font: 800 32px var(--font); letter-spacing: -0.02em; }
+  .res.gas { fill: var(--ink); }
+  .res.eth { font-size: 22px; fill: var(--ethanol); }
+  .res .rs { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+  .ghost { font: 500 15px var(--font); fill: var(--ink-2); }
+  .faded { opacity: 0.38; }
+
+  .after { display: none; padding: 18px 0 0; border-top: 1px solid var(--hair); margin-top: 6px; }
+  .done .after { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px 48px; }
+  .after p { font-size: 15.5px; max-width: 62ch; }
+  .after .est { color: var(--ink-2); }
+  .after b { font-weight: 800; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; font-size: 15px; }
+  .btn-p { background: var(--ink); color: #fff; border: 0; font: inherit; font-weight: 700; font-size: 16px; padding: 12px 18px; }
+  details { font-size: 15px; grid-column: 1 / -1; border-top: 1px solid var(--hair); padding-top: 12px; margin-top: 8px; }
+  summary { font-weight: 700; cursor: pointer; }
+  .waiting { font-size: 15px; color: var(--ink-2); padding: 12px 0 0; }
+  .done .waiting { display: none; }
+  footer { font-size: 13px; color: var(--ink-2); padding: 34px 0 40px; margin-top: 30px; border-top: 1px solid var(--hair); }
+  .dock { display: none; }
+
+  html:not(.done) .r-only, .done .e-only { display: none !important; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 18px; }
+    .top nav .lang-name { display: none; }
+    .brand { font-size: 17px; }
+    .r1, .r2, .r3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .r1 .f, .r1 .route-links { grid-column: 1 / -1; }
+    .arrow { display: none; }
+    .route-links { padding-top: 0; gap: 18px; }
+    .r2 .car, .r2 .tank { grid-column: 1 / -1; }
+    .r3 .f:first-child { grid-column: 1 / -1; }
+    .desc { flex-direction: column; }
+    .btn-s { align-self: flex-start; }
+    .done .after { grid-template-columns: minmax(0, 1fr); }
+    .dock { display: flex; position: fixed; left: 0; right: 0; bottom: 0; justify-content: space-between; align-items: center; padding: 12px 18px; background: #fff; box-shadow: 0 -1.5px 0 var(--ink); font-size: 16px; z-index: 9; }
+    .dock b { font-weight: 800; }
+    body { padding-bottom: 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">Calculadora de combustível</h1>
+    <nav><span>PT <span class="lang-name">· Português</span> ▾</span><span class="link">Viagens (3)</span></nav>
+  </header>
+
+  <section class="trip" aria-label="A viagem">
+    <div class="row r1">
+      <div class="f"><label>Saída</label><div class="in">São Paulo, SP <span class="x">×</span></div></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="f"><label>Parada</label><div class="in">Paraty, RJ <span class="x">↑ ↓ ×</span></div></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="f"><label>Chegada</label><div class="in">Rio de Janeiro, RJ <span class="x">×</span></div></div>
+      <div class="route-links"><span class="link">+ Parada</span><span class="link">Ver no mapa</span><span class="link">Sei a distância</span></div>
+    </div>
+
+    <div class="row r2">
+      <div class="f car">
+        <label>Carro</label>
+        <div class="in focus e-only">onix 1.0 2024</div>
+        <div class="list e-only num" role="listbox">
+          <div class="meta">4 versões. O catálogo vai de 2009 a 2026.</div>
+          <div><b>Chevrolet Onix 10MT HB</b> 2024<small>1.0 12V · manual de 6 · flex · 13,3 / 16,5 km/L</small></div>
+          <div class="act"><b>Chevrolet Onix 10MT LT1</b> 2024<small>1.0 12V · manual de 6 · flex · 13,3 / 16,5 km/L</small></div>
+          <div><b>Chevrolet Onix 10MT LT2</b> 2024<small>1.0 12V · manual de 6 · flex · 13,3 / 16,5 km/L</small></div>
+          <div><b>Chevrolet Onix 10TAT RS</b> 2024<small>1.0T 12V · automático de 6 · flex · 11,7 / 13,7 km/L</small></div>
+        </div>
+        <div class="in r-only">Chevrolet Onix 10MT LT1 · 2024 <span class="x">×</span></div>
+        <p class="sub r-only num">Inmetro 2024, cidade / estrada: gasolina 13,3 / 16,5; etanol 9,3 / 11,4.</p>
+      </div>
+      <div class="f tank"><span class="lb">No tanque</span><div class="seg"><span class="on">Gasolina</span><span>Etanol</span></div></div>
+      <div class="f"><label>Gasolina, R$/L</label><div class="in num e-only empty">R$</div><div class="in num r-only"><span class="pre">R$</span>6,29</div></div>
+      <div class="f"><label>Etanol, R$/L</label><div class="in num e-only empty">R$</div><div class="in num r-only"><span class="pre">R$</span>4,19</div></div>
+    </div>
+
+    <div class="row r3">
+      <div class="f">
+        <label>Conte a viagem</label>
+        <div class="desc">
+          <div class="in e-only empty">Ex.: quase tudo estrada, 3 adultos, ar ligado</div>
+          <div class="in r-only">Quase tudo estrada, eu e mais dois adultos, ar ligado o caminho todo.</div>
+          <button class="btn-s">Preencher pelo texto</button>
+        </div>
+        <p class="gemini">Lido pelo Google Gemini, que pode usar o texto para melhorar os produtos dele.</p>
+      </div>
+      <div class="f"><label>Na cidade</label><div class="in num"><span class="e-only">55%</span><span class="r-only">20%</span><span class="caret">▾</span></div><p class="sub">suposto</p></div>
+      <div class="f"><label>Trânsito</label><div class="in">Normal <span class="caret">▾</span></div></div>
+      <div class="f"><label>Ar</label><div class="in"><span class="e-only">Desligado</span><span class="r-only">Ligado</span><span class="caret">▾</span></div></div>
+      <div class="f"><label>Peso a mais</label><div class="in num"><span class="e-only">0</span><span class="r-only">150</span>&nbsp;kg</div><p class="sub r-only">2 adultos × 75 kg, suposto</p></div>
+    </div>
+  </section>
+
+  <section class="conta" aria-label="A conta">
+    <div class="conta-head"><h2 class="sec">A conta</h2><p>Cada reta liga dois valores e corta a escala do meio no resultado.</p></div>
+    <figure class="nomo" id="n1" aria-label="Distância dividida pelo consumo dá os litros"></figure>
+    <figure class="nomo" id="n2" aria-label="Litros vezes o preço dá o custo"></figure>
+    <p class="waiting">Falta escolher o carro e digitar o preço do litro.</p>
+    <div class="after">
+      <p class="est num">Estimativa. A faixa vermelha é a margem do Inmetro, onde ficam 9 em cada 10 motoristas: de 28,3 a 42,5&nbsp;L, ou R$&nbsp;178,17 a R$&nbsp;267,25.</p>
+      <p class="num">Com etanol a viagem sai <b>R$&nbsp;8,25</b> mais barata. O etanol compensa até <b>R$&nbsp;4,36</b> o litro.</p>
+      <div class="actions"><button class="btn-p">Salvar viagem</button><span class="link">Comparar com outro carro</span><span class="link">Como funciona</span></div>
+      <details><summary>De onde vem cada número</summary></details>
+    </div>
+  </section>
+
+  <footer>Toda conta aqui é estimativa, não medição. Consumo: Inmetro PBE Veicular. Rotas © openrouteservice by HeiGIT, dados © colaboradores do OpenStreetMap; mapa OpenFreeMap © OpenMapTiles. Projeto de portfólio, sem vínculo com o Inmetro.</footer>
+</div>
+<div class="dock num"><span class="e-only">Falta o carro e o preço</span><span class="r-only"><b>34,0 L</b> · <b>R$ 213,80</b></span><span class="link">Ver a conta</span></div>
+
+<script>
+// Mockup only. Draws two parallel-scale nomograms at the page's real width.
+// Positions follow the nomogram rule: for outer scales with modulus m, the middle scale has modulus m/2.
+const done = document.documentElement.classList.contains("done");
+const L = Math.log10;
+const FONT = "'Schibsted Grotesk'";
+const ctx = document.createElement("canvas").getContext("2d");
+const tw = (s, font) => { ctx.font = font; return ctx.measureText(s).width; };
+const nf = (v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+const CFG = {
+  n1: {
+    op: "div",
+    top: { min: 100, max: 2000, name: "Distância", unit: "km · openrouteservice", narrow: "Distância, km",
+      majors: [100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000], small: [100, 200, 500, 1000, 2000],
+      minors: [[100, 200, 10], [200, 500, 20], [500, 1000, 50], [1000, 2000, 100]] },
+    bottom: { min: 6, max: 25, name: "Consumo", unit: "km/L · Inmetro", narrow: "Consumo, km/L",
+      majors: [6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25], small: [6, 8, 10, 15, 20, 25],
+      minors: [[6, 10, 0.2], [10, 20, 0.5], [20, 25, 1]] },
+    mid: { name: "Litros", unit: "L · estimativa", narrow: "Litros",
+      majors: [5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300], small: [10, 20, 50, 100, 200],
+      minors: [[3, 10, 0.5], [10, 20, 1], [20, 50, 2], [50, 100, 5], [100, 200, 10], [200, 400, 20]] },
+  },
+  n2: {
+    op: "mul",
+    top: { min: 10, max: 100, name: "Litros", unit: "L", narrow: "Litros",
+      majors: [10, 15, 20, 30, 40, 50, 60, 70, 80, 100], small: [10, 20, 50, 100],
+      minors: [[10, 20, 1], [20, 50, 2], [50, 100, 5]] },
+    bottom: { min: 3, max: 8, name: "Preço", unit: "R$ por litro", narrow: "Preço, R$/L",
+      majors: [3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8], small: [3, 4, 5, 6, 7, 8],
+      minors: [[3, 8, 0.1]] },
+    mid: { name: "Custo", unit: "R$ · estimativa", narrow: "Custo, R$",
+      majors: [30, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800], small: [50, 100, 200, 400, 800],
+      minors: [[30, 50, 2], [50, 100, 5], [100, 200, 10], [200, 500, 20], [500, 1000, 50]] },
+  },
+};
+
+// Real figures: Onix 10MT LT1 2024, 517,4 km, 20% city, A/C on, 150 kg (engine output).
+const DATA = {
+  n1: done ? {
+    top: [{ v: 517.4, t: "517,4 km" }],
+    bottom: [{ v: 15.22, t: "15,2 km/L", c: "gas" }, { v: 10.55, t: "10,5 km/L", c: "eth" }],
+    lines: [
+      { c: "gas", a: 517.4, b: 15.22, r: 34.0, big: "34,0 L", small: "gasolina", fan: { a: [517.4, 517.4], b: [12.18, 18.26], r: [28.33, 42.49] } },
+      { c: "eth", a: 517.4, b: 10.55, r: 49.06, big: "49,1 L", small: "etanol" },
+    ],
+  } : { top: [{ v: 517.4, t: "517,4 km" }], bottom: [], lines: [], ghost: { at: "bottom", t: "Escolha o carro" } },
+  n2: done ? {
+    top: [{ v: 33.99, t: "34,0 L", c: "gas" }, { v: 49.06, t: "49,1 L", c: "eth" }],
+    bottom: [{ v: 6.29, t: "R$ 6,29", c: "gas" }, { v: 4.19, t: "R$ 4,19", c: "eth" }],
+    lines: [
+      { c: "gas", a: 33.99, b: 6.29, r: 213.8, big: "R$ 213,80", small: "gasolina", fan: { a: [28.33, 42.49], b: [6.29, 6.29], r: [178.17, 267.25] } },
+      { c: "eth", a: 49.06, b: 4.19, r: 205.55, big: "R$ 205,55", small: "etanol" },
+    ],
+  } : { top: [], bottom: [], lines: [], faded: true, ghost: { at: "mid", t: "Com o carro e o preço, o custo aparece aqui." } },
+};
+
+function steps(list, lo, hi) {
+  const out = new Set();
+  for (const [a, b, s] of list) for (let i = 0; ; i++) { const v = +(a + i * s).toFixed(4); if (v > b + 1e-9) break; if (v >= lo - 1e-9 && v <= hi + 1e-9) out.add(v); }
+  return [...out];
+}
+
+function draw(fig, cfg, data) {
+  const W = fig.clientWidth, wide = W >= 720;
+  const gut = wide ? 170 : 0, pad = wide ? 30 : 14;
+  const yT = 100, yB = wide ? 280 : 270, yM = (yT + yB) / 2;
+  const x0 = gut + pad, x1 = W - pad;
+  const { top, bottom, mid } = cfg;
+  const m = (x1 - x0) / L(top.max / top.min);
+  const T = (v) => x0 + m * L(v / top.min);
+  const cb = (x0 + x1) / 2, mb = (L(bottom.min) + L(bottom.max)) / 2;
+  const B = cfg.op === "div" ? (v) => cb - m * (L(v) - mb) : (v) => cb + m * (L(v) - mb);
+  const K = cfg.op === "div" ? (x0 - m * L(top.min) + cb + m * mb) / 2 : (x0 - m * L(top.min) + cb - m * mb) / 2;
+  const M = (r) => K + (m / 2) * L(r);
+  const mMin = Math.pow(10, (x0 - K) / (m / 2)), mMax = Math.pow(10, (x1 - K) / (m / 2));
+  const P = [], over = [];
+  let maxY = yB + 40;
+
+  function scale(sc, pos, lo, hi, y, dir) {
+    const xa = pos(lo), xb = pos(hi);
+    P.push(`<line class="sc" x1="${Math.min(xa, xb)}" x2="${Math.max(xa, xb)}" y1="${y}" y2="${y}"/>`);
+    const majors = (wide ? sc.majors : sc.small).filter((v) => v >= lo - 1e-9 && v <= hi + 1e-9);
+    const majX = majors.map(pos);
+    let last = -1e9;
+    for (const x of steps(sc.minors, lo, hi).map(pos).sort((a, b) => a - b)) {
+      if (x - last < 4 || majX.some((q) => Math.abs(q - x) < 3)) continue;
+      P.push(`<line class="tk" x1="${x}" x2="${x}" y1="${y}" y2="${y + dir * 5}"/>`); last = x;
+    }
+    let end = -1e9;
+    for (const [x, v] of majors.map((v) => [pos(v), v]).sort((a, b) => a[0] - b[0])) {
+      P.push(`<line class="tk" x1="${x}" x2="${x}" y1="${y}" y2="${y + dir * 10}"/>`);
+      const s = nf(v), w = tw(s, `500 13px ${FONT}`);
+      if (x - w / 2 < end + 8) continue; end = x + w / 2;
+      P.push(`<text class="tl" x="${x}" y="${dir < 0 ? y - 15 : y + 26}" text-anchor="middle">${s}</text>`);
+    }
+    if (wide) {
+      P.push(`<text class="nm" x="0" y="${y + 1}">${sc.name}</text><text class="un" x="0" y="${y + 19}">${sc.unit}</text>`);
+    } else {
+      over.push(`<text class="un halo" x="${x0}" y="${dir < 0 ? y + 20 : y - 9}" style="fill:var(--ink);font-weight:700">${sc.narrow}</text>`);
+    }
+  }
+
+  scale(top, T, top.min, top.max, yT, -1);
+  scale(mid, M, mMin, mMax, yM, 1);
+  scale(bottom, B, bottom.min, bottom.max, yB, 1);
+  const scales = P.splice(0);
+
+  // Range fans and index lines
+  for (const l of data.lines) {
+    if (l.fan) {
+      P.push(`<polygon class="fan" points="${T(l.fan.a[0])},${yT} ${T(l.fan.a[1])},${yT} ${B(l.fan.b[1])},${yB} ${B(l.fan.b[0])},${yB}"/>`);
+      P.push(`<rect class="rng" x="${M(l.fan.r[0])}" y="${yM - 4}" width="${M(l.fan.r[1]) - M(l.fan.r[0])}" height="8"/>`);
+    }
+  }
+  for (const l of data.lines) P.push(`<line class="ix ${l.c}" x1="${T(l.a)}" y1="${yT}" x2="${B(l.b)}" y2="${yB}"/>`);
+
+  // Value chips on the outer scales; stagger when they would touch
+  function chips(list, pos, y, dir) {
+    const placed = [];
+    for (const d of list) {
+      const x = pos(d.v), w = tw(d.t, `700 15px ${FONT}`) + 20, h = 28;
+      let level = 0;
+      while (placed.some((p) => p.level === level && !(x + w / 2 + 6 < p.l || x - w / 2 - 6 > p.r))) level++;
+      const cx = Math.max(w / 2 + 1, Math.min(W - w / 2 - 1, x));
+      placed.push({ l: cx - w / 2, r: cx + w / 2, level });
+      const cy = y + dir * (50 + level * 36);
+      maxY = Math.max(maxY, cy + h / 2 + 4);
+      const c = d.c || "";
+      P.push(`<line class="ld ${c}" x1="${x}" x2="${x}" y1="${y + dir * 9}" y2="${cy - dir * h / 2}"/>`);
+      P.push(`<path class="ptr ${c}" d="M${x} ${y} l-5 ${dir * 9} h10 z"/>`);
+      P.push(`<rect class="chip ${c}" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"/>`);
+      P.push(`<text class="ct ${c}" x="${cx}" y="${cy + 5}" text-anchor="middle">${d.t}</text>`);
+    }
+  }
+  chips(data.top, T, yT, -1);
+  chips(data.bottom, B, yB, 1);
+
+  // Readings where the lines cut the middle scale: larger value to the right
+  const rs = [...data.lines].sort((a, b) => a.r - b.r);
+  rs.forEach((l, i) => {
+    const x = M(l.r), side = rs.length > 1 && i === 0 ? -1 : 1;
+    const anchor = side > 0 ? "start" : "end";
+    P.push(`<circle class="dot ${l.c}" cx="${x}" cy="${yM}" r="5"/>`);
+    if (wide) over.push(`<text class="res ${l.c} halo" x="${x + side * 12}" y="${yM - 14}" text-anchor="${anchor}">${l.big}<tspan class="rs" dx="6">${l.small}</tspan></text>`);
+  });
+
+  if (data.ghost) {
+    const gy = data.ghost.at === "bottom" ? yB + 60 : yM - (wide ? 18 : 36);
+    maxY = Math.max(maxY, gy + 14);
+    over.push(`<text class="ghost halo" x="${cb}" y="${gy}" text-anchor="middle">${data.ghost.t}</text>`);
+  }
+
+  const H = Math.ceil(maxY + 8);
+  const readout = !wide && data.lines.length ? `<p class="readout">${data.lines.map((l) => `<span class="${l.c}"><b>${l.big}</b><span>${l.small}</span></span>`).join("")}</p>` : "";
+  fig.innerHTML = readout + `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true"><g class="${data.faded ? "faded" : ""}">${scales.join("")}</g>${P.join("")}${over.join("")}</svg>`;
+}
+
+function render() { draw(document.getElementById("n1"), CFG.n1, DATA.n1); draw(document.getElementById("n2"), CFG.n2, DATA.n2); }
+document.fonts.ready.then(render);
+addEventListener("resize", render);
+</script>
+</body>
+</html>
